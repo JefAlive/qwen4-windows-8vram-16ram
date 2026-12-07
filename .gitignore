@@ -1,8 +1,12 @@
 /llama/
+/rustingstrata/
 /Qwen4-35B-A3B-GGUF/
+/loras/
 *.gguf
 *.zip
+*.whl
 *.exe
 *.dll
 Thumbs.db
 .DS_Store
+benchmark*.md
