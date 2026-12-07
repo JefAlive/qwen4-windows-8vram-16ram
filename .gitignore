@@ -1,0 +1,8 @@
+/llama/
+/Qwen4-35B-A3B-GGUF/
+*.gguf
+*.zip
+*.exe
+*.dll
+Thumbs.db
+.DS_Store
