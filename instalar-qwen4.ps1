@@ -9,12 +9,12 @@ $ModelDir  = Join-Path $BaseDir "Qwen4-35B-A3B-GGUF"
 $LoraDir   = Join-Path $BaseDir "loras"
 
 # Opcoes para 8GB VRAM + 16GB RAM (8V16D):
-#   "UD-IQ2_XS"  -> 24.5 GB download | 13.0 GB ativos | ~93.8% precisao (ideal no RustingStrata)
-#   "UD-IQ2_XXS" -> 23.4 GB download | 11.9 GB ativos | mais folga na RAM (fallback seguro)
+#   "UD-IQ2_XXS" -> 23.4 GB download | 11.9 GB ativos | ~93.6% precisao (padrao atual, mais folga de RAM)
+#   "UD-IQ2_XS"  -> 24.5 GB download | 13.0 GB ativos | ~93.8% precisao (um pouco mais de qualidade)
 #   "UD-IQ3_XXS" -> 28.7 GB download | 17.2 GB ativos | muito apertado em 16 GB no Windows
-$Quant = "UD-IQ2_XS"
+$Quant = "UD-IQ2_XXS"
 
-$BaixarVisao     = $false  # $false economiza ~0.90 GB (recomendado p/ codigo em 8V16D)
+$BaixarVisao     = $true   # $true baixa o mmproj (~0.90 GB) e habilita o reconhecimento de imagens do proprio Qwen4
 $BaixarLlamaCpp  = $true   # Mantem llama.cpp como fallback / uso com LoRA
 $BaixarLoRAPi    = $true   # Baixa Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf (~88.7 MB)
 $ConfigurarPiWSL = $false   # Instala Node 22+ e @earendil-works/pi-coding-agent no Ubuntu WSL
@@ -323,7 +323,7 @@ modelsData.providers['qwen4-local'] = {
       id: 'qwen4-35b',
       name: 'Qwen4-35B-A3B Local (8V16D)',
       reasoning: true,
-      input: ['text'],
+      input: ['text', 'image'],
       contextWindow: 32768,
       maxTokens: 8192,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
@@ -370,7 +370,7 @@ $ModoRapido   = $false           # $true = Non-thinking | $false = Thinking (cod
 $UsarMTP      = $true            # Decodificacao especulativa nativa
 $KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) ou "q8"
 $Contexto     = 32768            # 32768 recomendado p/ Pi em 8V16D
-$UsarVisao    = $false           # $false economiza ~0.9 GB de VRAM/RAM p/ codigo
+$UsarVisao    = __USAR_VISAO__   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $Porta        = __PORTA__
 $ExporParaWSL = $true            # Escuta em 0.0.0.0 e atualiza ~/.pi/agent/models.json no Ubuntu WSL
 $WslDistro    = "__WSL_DISTRO__" # Vazio = distro padrao
@@ -389,6 +389,15 @@ $QuantNome   = "__QUANT__"
 
 $BindHost = if ($ExporParaWSL) { "0.0.0.0" } else { "127.0.0.1" }
 $env:PATH = "$StrataDir;$env:PATH"
+
+if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
+    Write-Host "Reconhecimento de imagens: baixando mmproj-BF16.gguf (~0.90 GB)..." -ForegroundColor Yellow
+    New-Item -ItemType Directory -Force -Path (Split-Path $MmprojFile -Parent) | Out-Null
+    curl.exe -L -C - --fail -o $MmprojFile "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-BF16.gguf"
+    if (-not (Test-Path $MmprojFile)) {
+        Write-Warning "Nao foi possivel baixar $MmprojFile; iniciando sem reconhecimento de imagens."
+    }
+}
 
 if ($ExporParaWSL -and (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
     Write-Host "[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)..." -ForegroundColor Cyan
@@ -414,9 +423,11 @@ if ($Motor -eq "rustingstrata") {
     )
     if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
     if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile) }
+    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
     if ($ModoRapido) {
-        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0")
+        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
+    } elseif ($QuantNome -match 'IQ1_|IQ2_XXS') {
+        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
     } else {
         $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
     }
@@ -466,11 +477,13 @@ if ($Motor -eq "rustingstrata") {
 '@
 
 $usarMoeCacheStr = if ($Quant -eq "UD-IQ3_XXS") { '$false' } else { '$true' }
+$usarVisaoStr   = if (Test-Path $mmprojPath) { '$true' } else { '$false' }
 $runScript = $runScript.
     Replace("__QUANT__", $Quant).
     Replace("__PORTA__", "$Porta").
     Replace("__WSL_DISTRO__", $WslDistro).
     Replace("__USAR_MOE_CACHE__", $usarMoeCacheStr).
+    Replace("__USAR_VISAO__", $usarVisaoStr).
     Replace("__STRATA_DIR__", $StrataDir).
     Replace("__STRATA_EXE__", $strataExe).
     Replace("__LLAMA_SERVER__", "$LlamaDir\llama-server.exe").

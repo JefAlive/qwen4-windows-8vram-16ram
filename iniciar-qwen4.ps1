@@ -1,13 +1,14 @@
-﻿# === OPCOES RAPIDAS DE EXECUCAO (8V16D) ===
+﻿# === OPCOES RAPIDAS DE EXECUCAO (8V16D + Pi no WSL) ===
 $Motor        = "rustingstrata"  # "rustingstrata" (max vel.) | "llama" (estavel / ideal se ligar LoRA)
 $UsarLoRAPi   = $false           # $true ativa a LoRA do Pi (em 8GB VRAM recomenda-se $Motor = "llama")
 $ModoRapido   = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
 $UsarMTP      = $true            # Decodificacao especulativa nativa
 $KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) ou "q8"
-$Contexto     = 32768            # 32768 recomendado p/ Pi em 8V16D
-$UsarVisao    = $false           # $false economiza ~0.9 GB de VRAM/RAM p/ codigo
+$Contexto     = 65536            # 65536 recomendado p/ Pi em 8V16D (KV q4 ~+180MB vs 32k)
+$UsarVisao    = $true   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $Porta        = 8081
-$ExporParaWSL = $true            # Apenas escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
+$ExporParaWSL = $true            # Escuta em 0.0.0.0 e atualiza ~/.pi/agent/models.json no Ubuntu WSL
+$WslDistro    = "" # Vazio = distro padrao
 
 # Ajustes especificos para fallback llama.cpp (Ryzen 9 7900 + RTX 4060 Ti 8GB)
 $UsarMoECache = $true
@@ -16,13 +17,29 @@ $MoECacheMiB  = 2560
 $StrataDir   = "C:\Users\T-GAMER\Qwen4\rustingstrata"
 $StrataExe   = "C:\Users\T-GAMER\Qwen4\rustingstrata\rustingstrata.exe"
 $LlamaServer = "C:\Users\T-GAMER\Qwen4\llama\llama-server.exe"
-$ModelFile   = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XS\Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+$ModelFile   = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
 $LoraFile    = "C:\Users\T-GAMER\Qwen4\loras\Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf"
 $MmprojFile  = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
-$QuantNome   = "UD-IQ2_XS"
+$QuantNome   = "UD-IQ2_XXS"
 
 $BindHost = if ($ExporParaWSL) { "0.0.0.0" } else { "127.0.0.1" }
 $env:PATH = "$StrataDir;$env:PATH"
+
+if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
+    Write-Host "Reconhecimento de imagens: baixando mmproj-BF16.gguf (~0.90 GB)..." -ForegroundColor Yellow
+    New-Item -ItemType Directory -Force -Path (Split-Path $MmprojFile -Parent) | Out-Null
+    curl.exe -L -C - --fail -o $MmprojFile "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-BF16.gguf"
+    if (-not (Test-Path $MmprojFile)) {
+        Write-Warning "Nao foi possivel baixar $MmprojFile; iniciando sem reconhecimento de imagens."
+    }
+}
+
+if ($ExporParaWSL -and (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
+    Write-Host "[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)..." -ForegroundColor Cyan
+    $wslArgs = @()
+    if ($WslDistro) { $wslArgs += @("-d", $WslDistro) }
+    & wsl.exe @wslArgs bash -lc "if [ -f ~/.pi/agent/sync-url.mjs ]; then node ~/.pi/agent/sync-url.mjs $Porta; fi"
+}
 
 if ($Motor -eq "rustingstrata") {
     if ($UsarLoRAPi) {
@@ -41,9 +58,11 @@ if ($Motor -eq "rustingstrata") {
     )
     if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
     if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile) }
+    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
     if ($ModoRapido) {
-        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0")
+        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
+    } elseif ($QuantNome -match 'IQ1_|IQ2_XXS') {
+        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
     } else {
         $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
     }
