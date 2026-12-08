@@ -17,7 +17,10 @@ param(
     [string]$Model = "",
     [int]$Runs = 3,
     [int]$LongReps = 500,
-    [string]$OutputFile = ""
+    [string]$OutputFile = "",
+    [string]$Engine = "auto",
+    [string]$QuantHint = "UD-IQ2_XS",
+    [int]$CtxHint = 32768
 )
 
 $ErrorActionPreference = "Stop"
@@ -125,6 +128,14 @@ try {
 
 $props = $null
 try { $props = Invoke-RestMethod -Uri "$BaseUrl/props" -TimeoutSec 20 } catch { Write-Warn2 "Nao consegui ler /props (seguindo sem metadados do modelo)." }
+
+if ($props) {
+    $detectedEngine = "llama.cpp"
+} else {
+    $detectedEngine = if ($Engine -ne "auto") { $Engine } else { "RustingStrata" }
+    $nCtx = $CtxHint
+    $quant = $QuantHint
+}
 
 $script:modelId = $Model
 try {

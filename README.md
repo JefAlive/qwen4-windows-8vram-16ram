@@ -1,14 +1,14 @@
 # Qwen4 no Windows
 
 Roda o **Qwen4-35B-A3B** localmente no Windows via **llama.cpp (CUDA)** com API compatível com OpenAI em `http://127.0.0.1:8081`.  
-Perfil base testado: **8 GB VRAM + 16 GB RAM**.
+Perfil base testado: **8 GB VRAM + 16 GB RAM** (padrão atual: `UD-IQ2_XXS` para mais folga de RAM).
 
 ## Instalação e Uso
 
 No **PowerShell** (dentro da pasta do repositório):
 
 ```powershell
-# 1. Baixa llama.cpp + modelo (~24 GB) em %USERPROFILE%\Qwen4 e gera os caminhos do usuário
+# 1. Baixa llama.cpp + modelo (~23 GB, UD-IQ2_XXS) em %USERPROFILE%\Qwen4 e gera os caminhos do usuário
 powershell -ExecutionPolicy Bypass -File .\instalar-qwen4.ps1
 
 # 2. Inicia o servidor (mantenha aberto)
@@ -29,13 +29,13 @@ Se quiser que sua IA (Claude Code, Codex, Cursor, etc.) ajuste tudo para a sua m
 ### Referência rápida de parâmetros
 
 - **`instalar-qwen4.ps1`**:
-  - `$Quant`: `UD-IQ2_XXS` (menos memória), `UD-IQ2_XS` (padrão), `UD-IQ3_XXS` (mais RAM/VRAM).
-  - `$BaixarVisao`: `$true` inclui suporte a imagem (`mmproj-BF16.gguf`, +~0,9 GB).
+  - `$Quant`: `UD-IQ2_XXS` (padrão, menor uso de RAM), `UD-IQ2_XS` (mais qualidade, mais RAM), `UD-IQ3_XXS` (apertado em 16 GB).
+  - `$BaixarVisao`: `$true` (padrão) baixa o `mmproj-BF16.gguf` (+~0,9 GB) para análise de imagens.
 - **`iniciar-qwen4.ps1`**:
   - `$ModoRapido`: `$true` (respostas diretas) | `$false` (raciocínio/código).
   - `$UsarMTP`: decodificação especulativa (testar ligado/desligado).
   - `$UsarMoECache` / `$MoECacheMiB`: cache MoE na VRAM (reduza de `2560` para `2048` ou `1536` se travar/estourar VRAM).
-  - `-c`: contexto (`65536`, `32768`, `16384`).
+  - `-c`: contexto (`32768` padrão; `65536`/`16384` opcionais) — reduzir ajuda na folga de RAM.
   - `-t` / `-tb`: threads da CPU (testar próximo aos núcleos físicos).
   - `-b` / `-ub`: batch size (reduzir se o prefill ficar instável).
 - **`benchmark-qwen4.ps1`**:
