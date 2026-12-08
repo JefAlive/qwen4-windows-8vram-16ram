@@ -7,8 +7,7 @@ $KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) 
 $Contexto     = 65536            # 65536 recomendado p/ Pi em 8V16D (KV q4 ~+180MB vs 32k)
 $UsarVisao    = $true   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $Porta        = 8081
-$ExporParaWSL = $true            # Escuta em 0.0.0.0 e atualiza ~/.pi/agent/models.json no Ubuntu WSL
-$WslDistro    = "" # Vazio = distro padrao
+$ExporParaWSL = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
 
 # Ajustes especificos para fallback llama.cpp (Ryzen 9 7900 + RTX 4060 Ti 8GB)
 $UsarMoECache = $true
@@ -18,7 +17,7 @@ $StrataDir   = "C:\Users\T-GAMER\Qwen4\rustingstrata"
 $StrataExe   = "C:\Users\T-GAMER\Qwen4\rustingstrata\rustingstrata.exe"
 $LlamaServer = "C:\Users\T-GAMER\Qwen4\llama\llama-server.exe"
 $ModelFile   = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
-$LoraFile    = "C:\Users\T-GAMER\Qwen4\loras\Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf"
+$LoraFile    = "C:\Users\T-GAMER\Qwen4\loras\Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
 $MmprojFile  = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
 $QuantNome   = "UD-IQ2_XXS"
 
@@ -34,12 +33,6 @@ if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
     }
 }
 
-if ($ExporParaWSL -and (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
-    Write-Host "[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)..." -ForegroundColor Cyan
-    $wslArgs = @()
-    if ($WslDistro) { $wslArgs += @("-d", $WslDistro) }
-    & wsl.exe @wslArgs bash -lc "if [ -f ~/.pi/agent/sync-url.mjs ]; then node ~/.pi/agent/sync-url.mjs $Porta; fi"
-}
 
 if ($Motor -eq "rustingstrata") {
     if ($UsarLoRAPi) {
@@ -54,6 +47,8 @@ if ($Motor -eq "rustingstrata") {
         "--ctx", "$Contexto",
         "--kv", $KvCache,
         "--parallel", "1",
+        "--chunk", "1024",
+        "--threads", "6",
         "--mtp", $(if ($UsarMTP) { "1" } else { "0" })
     )
     if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
@@ -81,7 +76,7 @@ if ($Motor -eq "rustingstrata") {
         "--load-mode", "none", "--lazy-mode", "on",
         "-ot", "per_layer_token_embd=CPU",
         "-c", "$Contexto", "-ctk", $kvLlama, "-ctv", $kvLlama,
-        "-b", "2048", "-ub", "1024",
+        "-b", "2048", "-ub", "2048",
         "-t", "12", "-tb", "16",
         "--cache-ram", "0",
         "--host", $BindHost, "--port", "$Porta"
@@ -92,7 +87,7 @@ if ($Motor -eq "rustingstrata") {
         $ArgsList += @("-ot", "blk\.(1[0-9]|2[0-9]|3[0-9]|40)\.ffn_.*_exps\.=CPU")
     }
     if ($UsarMTP) {
-        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "1", "--spec-draft-n-ubatch", "16")
+        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--spec-draft-n-ubatch", "16")
     }
     if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
     if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--no-mmproj-offload") }

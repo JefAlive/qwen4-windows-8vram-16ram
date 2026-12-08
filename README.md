@@ -1,6 +1,6 @@
 # Qwen4 no Windows
 
-Roda o **Qwen4-35B-A3B** localmente no Windows via **llama.cpp (CUDA)** com API compatível com OpenAI em `http://127.0.0.1:8081`.  
+Roda o **Qwen4-35B-A3B** localmente no Windows via **RustingStrata (CUDA)** (com fallback para **llama.cpp**) com API compatível com OpenAI em `http://127.0.0.1:8081`.  
 Perfil base testado: **8 GB VRAM + 16 GB RAM** (padrão atual: `UD-IQ2_XXS`, com mais folga de RAM).
 Inclui o **reconhecimento de imagens do próprio Qwen4** via `mmproj-BF16.gguf` (o mesmo modelo atende texto e imagem).
 
@@ -61,3 +61,13 @@ Se quiser que sua IA (Claude Code, Codex, Cursor, etc.) ajuste tudo para a sua m
   - `-b` / `-ub`: batch size (reduzir se o prefill ficar instável).
 - **`benchmark-qwen4.ps1`**:
   - Flags opcionais: `-Runs 5 -LongReps 800 -OutputFile .\meu-benchmark.md`.
+
+## Pi no Ubuntu WSL + Atualizacoes aplicadas
+
+- O `iniciar-qwen4.ps1` nao invoca mais o `wsl.exe` (evita travamentos ao iniciar via terminal ou `qwen4-tray.toml`).
+- Para o `pi` no Ubuntu WSL sempre achar o IP atual do Windows automaticamente, adicione ao `~/.bashrc`:
+
+      alias pi='[ -f ~/.pi/agent/sync-url.mjs ] && node ~/.pi/agent/sync-url.mjs 8081 >/dev/null; command pi'
+
+- MTP configurado com `--mtp 2` (`--spec-draft-n-max 2` no `llama.cpp`) para aproveitar a atualizacao oficial do MTP da Qwen4/Unsloth (+15-20% de decode).
+- LoRA do Pi atualizada para a **v3** (`Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf`). Em 8 GB VRAM, use `$Motor = "llama"` caso ative `$UsarLoRAPi = $true`.

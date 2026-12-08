@@ -19,8 +19,8 @@ param(
     [int]$LongReps = 500,
     [string]$OutputFile = "",
     [string]$Engine = "auto",
-    [string]$QuantHint = "UD-IQ2_XS",
-    [int]$CtxHint = 32768
+    [string]$QuantHint = "UD-IQ2_XXS",
+    [int]$CtxHint = 65536
 )
 
 $ErrorActionPreference = "Stop"
@@ -346,7 +346,7 @@ if ($props) {
     }
 }
 
-$quant = "n/a"
+if (-not $quant) { $quant = "n/a" }
 if ($modelFile -match '(UD-)?(IQ\d[A-Z_]*|Q\d[_A-Z0-9]*)') { $quant = $Matches[0] }
 
 $gpuList = @($script:gpuPeak.Values)
@@ -402,6 +402,7 @@ $md += "## Modelo e contexto"
 $md += ""
 $md += "| Item | Valor |"
 $md += "|---|---|"
+$md += "| Motor | " + $detectedEngine + " |"
 $md += "| Arquivo | " + $modelFile + " |"
 $md += "| Quantizacao | " + $quant + " |"
 $md += "| Contexto (n_ctx) | " + (Fmt $nCtx 0) + " tokens |"

@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 # === CONFIGURACAO ===
@@ -16,7 +16,7 @@ $Quant = "UD-IQ2_XXS"
 
 $BaixarVisao     = $true   # $true baixa o mmproj (~0.90 GB) e habilita o reconhecimento de imagens do proprio Qwen4
 $BaixarLlamaCpp  = $true   # Mantem llama.cpp como fallback / uso com LoRA
-$BaixarLoRAPi    = $true   # Baixa Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf (~88.7 MB)
+$BaixarLoRAPi    = $true   # Baixa Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf (~108.4 MB)
 $ConfigurarPiWSL = $false   # Instala Node 22+ e @earendil-works/pi-coding-agent no Ubuntu WSL
 $WslDistro       = ""      # Vazio = distro padrao do WSL (ex: "Ubuntu")
 $CalibrarStrata  = $false   # Calibra o RustingStrata para a sua 4060 Ti (1x por modelo)
@@ -63,7 +63,8 @@ if (-not (Test-Path $strataExe)) {
     Write-Host "  Baixando RustingStrata $($sRelease.tag_name)..." -ForegroundColor Yellow
     curl.exe -L --fail -o $strataExe $sAsset.browser_download_url
 } else {
-    Write-Host "  [OK] rustingstrata.exe ja presente." -ForegroundColor DarkGreen
+    Write-Host "  [OK] rustingstrata.exe ja presente. Verificando update..." -ForegroundColor DarkGreen
+    try { & $strataExe update } catch { Write-Warning "Nao foi possivel atualizar rustingstrata automaticamente: $($_.Exception.Message)" }
 }
 
 if (-not (Get-HostNvrtc)) {
@@ -183,13 +184,13 @@ if ($BaixarVisao) {
 }
 
 # 4. LoRA especifica do Pi (v2.0)
-$loraFile = Join-Path $LoraDir "Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf"
+$loraFile = Join-Path $LoraDir "Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
 if ($BaixarLoRAPi) {
-    Write-Host "[4/6] Baixando LoRA especifica do Pi (jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA v2)..." -ForegroundColor Cyan
+    Write-Host "[4/6] Baixando LoRA especifica do Pi (jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA v3)..." -ForegroundColor Cyan
     $loraTree = Invoke-RestMethod "https://huggingface.co/api/models/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA/tree/main"
     $loraMeta = $null
     foreach ($item in $loraTree) {
-        if ($item.path -eq "Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf") {
+        if ($item.path -eq "Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf") {
             $loraMeta = $item
             break
         }
@@ -203,7 +204,7 @@ if ($BaixarLoRAPi) {
     if ((Test-Path $loraFile) -and ($loraSize -eq 0 -or (Get-Item $loraFile).Length -eq $loraSize)) {
         Write-Host "  [OK] LoRA ja baixada: $(Split-Path $loraFile -Leaf)" -ForegroundColor DarkGreen
     } else {
-        curl.exe -L -C - --fail -o $loraFile "https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA/resolve/main/Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf"
+        curl.exe -L -C - --fail -o $loraFile "https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
     }
 }
 
@@ -324,7 +325,7 @@ modelsData.providers['qwen4-local'] = {
       name: 'Qwen4-35B-A3B Local (8V16D)',
       reasoning: true,
       input: ['text', 'image'],
-      contextWindow: 32768,
+      contextWindow: 65536,
       maxTokens: 8192,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
     }
@@ -369,11 +370,10 @@ $UsarLoRAPi   = $false           # $true ativa a LoRA do Pi (em 8GB VRAM recomen
 $ModoRapido   = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
 $UsarMTP      = $true            # Decodificacao especulativa nativa
 $KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) ou "q8"
-$Contexto     = 32768            # 32768 recomendado p/ Pi em 8V16D
+$Contexto     = 65536            # 65536 recomendado p/ Pi em 8V16D (KV q4 ~+180MB vs 32k)
 $UsarVisao    = __USAR_VISAO__   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $Porta        = __PORTA__
-$ExporParaWSL = $true            # Escuta em 0.0.0.0 e atualiza ~/.pi/agent/models.json no Ubuntu WSL
-$WslDistro    = "__WSL_DISTRO__" # Vazio = distro padrao
+$ExporParaWSL = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
 
 # Ajustes especificos para fallback llama.cpp (Ryzen 9 7900 + RTX 4060 Ti 8GB)
 $UsarMoECache = __USAR_MOE_CACHE__
@@ -399,12 +399,6 @@ if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
     }
 }
 
-if ($ExporParaWSL -and (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
-    Write-Host "[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)..." -ForegroundColor Cyan
-    $wslArgs = @()
-    if ($WslDistro) { $wslArgs += @("-d", $WslDistro) }
-    & wsl.exe @wslArgs bash -lc "if [ -f ~/.pi/agent/sync-url.mjs ]; then node ~/.pi/agent/sync-url.mjs $Porta; fi"
-}
 
 if ($Motor -eq "rustingstrata") {
     if ($UsarLoRAPi) {
@@ -419,8 +413,8 @@ if ($Motor -eq "rustingstrata") {
         "--ctx", "$Contexto",
         "--kv", $KvCache,
         "--parallel", "1",
-        "--mtp", $(if ($UsarMTP) { "1" } else { "0" })
     )
+    if (-not $UsarMTP) { $ArgsList += @("--mtp", "0") }
     if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
     if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
     if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
@@ -446,7 +440,7 @@ if ($Motor -eq "rustingstrata") {
         "--load-mode", "none", "--lazy-mode", "on",
         "-ot", "per_layer_token_embd=CPU",
         "-c", "$Contexto", "-ctk", $kvLlama, "-ctv", $kvLlama,
-        "-b", "2048", "-ub", "1024",
+        "-b", "2048", "-ub", "2048",
         "-t", "12", "-tb", "16",
         "--cache-ram", "0",
         "--host", $BindHost, "--port", "$Porta"
@@ -457,7 +451,7 @@ if ($Motor -eq "rustingstrata") {
         $ArgsList += @("-ot", "blk\.(1[0-9]|2[0-9]|3[0-9]|40)\.ffn_.*_exps\.=CPU")
     }
     if ($UsarMTP) {
-        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "1", "--spec-draft-n-ubatch", "16")
+        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--spec-draft-n-ubatch", "16")
     }
     if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
     if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--no-mmproj-offload") }
@@ -481,7 +475,6 @@ $usarVisaoStr   = if (Test-Path $mmprojPath) { '$true' } else { '$false' }
 $runScript = $runScript.
     Replace("__QUANT__", $Quant).
     Replace("__PORTA__", "$Porta").
-    Replace("__WSL_DISTRO__", $WslDistro).
     Replace("__USAR_MOE_CACHE__", $usarMoeCacheStr).
     Replace("__USAR_VISAO__", $usarVisaoStr).
     Replace("__STRATA_DIR__", $StrataDir).
