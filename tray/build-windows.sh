@@ -5,6 +5,16 @@ cd "$(dirname "$0")"
 echo "==> Verificando toolchain..."
 command -v cargo >/dev/null || { echo "Instale Rust: https://rustup.rs"; exit 1; }
 
+# Evita um lld-link "shim" quebrado em ~/.local/bin (converte para GNU ld.lld
+# e quebra o link MSVC com "undefined symbol: WinMain"). O lld-link correto
+# fica em /usr/bin; cargo-xwin chama "lld-link" pelo PATH.
+case "$(command -v lld-link 2>/dev/null)" in
+  "$HOME/.local/bin/"*)
+    echo "==> Aviso: lld-link em ~/.local/bin parece inválido; usando /usr/bin."
+    PATH="/usr/bin:$PATH"
+    ;;
+esac
+
 if ! cargo xwin --version >/dev/null 2>&1; then
   echo "==> cargo-xwin não encontrado. Instale com:"
   echo "    cargo install cargo-xwin"
@@ -22,8 +32,12 @@ echo "==> Compilando (release, Windows MSVC via cargo-xwin)..."
 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-1}" cargo xwin build --release --target "$TARGET"
 
 OUT="target/$TARGET/release/qwen4-tray.exe"
+ROOT_DIR="$(cd .. && pwd)"
+
+echo "==> Copiando .exe para a raiz do projeto..."
+cp -f "$OUT" "$ROOT_DIR/qwen4-tray.exe"
+
 echo ""
 echo "OK: $OUT"
-echo "Copie o .exe (e opcionalmente qwen4-tray.toml) para a pasta do projeto no Windows:"
-echo "  C:\\Users\\T-GAMER\\Qwen4\\qwen4-tray.exe"
+echo "Copiado para: $ROOT_DIR/qwen4-tray.exe"
 echo "Depois é só dar 2 cliques no .exe."

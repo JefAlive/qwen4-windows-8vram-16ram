@@ -1,8 +1,6 @@
 # Config do Qwen4 Tray (fica ao lado do qwen4-tray.exe)
 # Caminho do script (relativo a este .exe ou absoluto). Ajuste se mover o .exe.
 script = "iniciar-qwen4.ps1"
-# Porta do servidor (usada pelo menu "Abrir UI")
-port = 8081
 # Nome exibido no tray
 name = "Qwen4"
 # Iniciar o servidor automaticamente ao abrir o tray

@@ -4,10 +4,12 @@ Mini app de bandeja (system tray) para subir o Qwen4 com 2 cliques no Windows.
 Ele inicia o `iniciar-qwen4.ps1` oculto, mostra menu na bandeja e para o servidor ao sair.
 
 ## O que faz
-- **Iniciar servidor** / **Parar servidor** (mata a árvore de processos)
-- **Abrir UI** (`http://localhost:8081`)
-- **Abrir log** (`qwen4-tray.log` ao lado do `.exe`)
+- **Iniciar** / **Parar** (mata a árvore de processos)
+- **Logs** (abre `qwen4-tray.log` ao lado do `.exe`)
+- **Sair** (para o servidor e fecha o tray)
 - `autostart`: sobe o servidor automaticamente ao abrir (configurável)
+
+O ícone da bandeja e do `.exe` é o logo do Qwen (`assets/qwen.ico`), e cada opção do menu tem seu próprio ícone (`assets/menu/`).
 
 ## Build (cross-compile a partir do Ubuntu/WSL, via cargo-xwin)
 
@@ -22,6 +24,7 @@ cd tray
 ```
 
 > Requer Rust instalado (`rustup`). O script adiciona o target `x86_64-pc-windows-msvc` automaticamente.
+> Para embutir o ícone no `.exe`, é preciso um compilador de recursos (`llvm-rc` ou `rc.exe`; o `build.rs` procura automaticamente, ou respeita a variável `RC`).
 
 ## Instalação no Windows
 
@@ -34,7 +37,6 @@ Para iniciar com o Windows: `Win+R` → `shell:startup` → crie um atalho para 
 ## Config (`qwen4-tray.toml`, ao lado do .exe)
 ```toml
 script = "iniciar-qwen4.ps1"  # relativo ao .exe ou caminho absoluto
-port = 8081                    # porta da UI
 name = "Qwen4"
 autostart = true               # inicia o servidor ao abrir o tray
 ```
@@ -42,4 +44,4 @@ autostart = true               # inicia o servidor ao abrir o tray
 ## Notas
 - O script é executado via `powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden`; edite `iniciar-qwen4.ps1` normalmente para mudar modelo/porta/parâmetros.
 - Log em `qwen4-tray.log` (mesma pasta do `.exe`).
-- Para mudar a porta, alinhe `port` no `.toml` com `$Porta` no `iniciar-qwen4.ps1`.
+- Assets de ícone em `assets/` (fonte `.svg`, `.png` renderizados e `qwen.ico`).

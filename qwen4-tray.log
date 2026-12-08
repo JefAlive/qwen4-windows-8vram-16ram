@@ -1,0 +1,36 @@
+[2026-12-08 20:59:25 UTC] === Qwen4 Tray iniciando ===
+[2026-12-08 20:59:25 UTC] iniciado pid=9024 script=C:\Users\T-GAMER\Qwen4\iniciar-qwen4.ps1
+[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)...
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[17:59:26] listening on http://0.0.0.0:8081/ (models folder: C:\Users\T-GAMER\AppData\Local\rusting_strata\models)
+[17:59:26] loading C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+[17:59:26] RustingStrata v1.8.0 is out (this is 1.7.0): run `rustingstrata update` to install it
+[17:59:27] cuda device 0: NVIDIA GeForce RTX 4060 Ti, sm_89
+[17:59:28] note: not calibrated on this machine, the defaults are used. Run `rustingstrata calibrate --model C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` once to tune them.
+[17:59:37] expert profile: C:\Users\T-GAMER\AppData\Local\rusting_strata\profile-qwen4exp-40x256-912.f32
+[17:59:55] GPU memory: 3570 MB for weights and state (KV 360 MB for 65536 tokens, prefill 1142 MB), 3347 of 10496 experts on the GPU in 2969 MB
+[17:59:56] settings: ctx 65536, kv q4, chunk 4096 (default), mtp 1 (flag), short 32 (default), threads 12 (default), cache-ram 4096 MB
+[17:59:59] warm-up: 512 tokens in 3.6 s
+[17:59:59] loaded qwen4-35b
+[18:00:53] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=1408 tok stream=true tools=4
+[18:00:53] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[18:01:01] decode: 15.3 tok/s, 32 tok
+[18:01:02] done: key=open model=qwen4-35b prompt=1408 tok (0 cached) -> 40 tok in 1.52 s, decode 26.4 tok/s, prefill 189.9 tok/s, expert hit rate 54.5%, MTP drafts accepted 14/20 (70.0%), finish=stop
+[2026-12-08 21:01:09 UTC] stop pid=9024 status=exit code: 0
+[2026-12-08 21:01:18 UTC] stop ignorado: nao esta rodando
+[2026-12-08 21:12:51 UTC] === Qwen4 Tray iniciando ===
+[2026-12-08 21:12:51 UTC] iniciado pid=17788 script=C:\Users\T-GAMER\Qwen4\iniciar-qwen4.ps1
+[WSL] Sincronizando baseUrl do Pi (~/.pi/agent/models.json)...
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[18:12:51] listening on http://0.0.0.0:8081/ (models folder: C:\Users\T-GAMER\AppData\Local\rusting_strata\models)
+[18:12:51] loading C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+[18:12:52] RustingStrata v1.8.0 is out (this is 1.7.0): run `rustingstrata update` to install it
+[18:12:52] cuda device 0: NVIDIA GeForce RTX 4060 Ti, sm_89
+[18:12:52] note: not calibrated on this machine, the defaults are used. Run `rustingstrata calibrate --model C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` once to tune them.
+[18:12:54] expert profile: C:\Users\T-GAMER\AppData\Local\rusting_strata\profile-qwen4exp-40x256-912.f32
+[18:13:10] GPU memory: 3570 MB for weights and state (KV 360 MB for 65536 tokens, prefill 1142 MB), 3347 of 10496 experts on the GPU in 2969 MB
+[18:13:11] settings: ctx 65536, kv q4, chunk 4096 (default), mtp 1 (flag), short 32 (default), threads 12 (default), cache-ram 4096 MB
+[18:13:14] warm-up: 512 tokens in 2.9 s
+[18:13:14] loaded qwen4-35b
+[2026-12-08 21:15:38 UTC] stop pid=17788 status=exit code: 0
+[2026-12-08 21:15:44 UTC] stop ignorado: nao esta rodando

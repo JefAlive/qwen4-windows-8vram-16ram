@@ -1,0 +1,7 @@
+# Config do Qwen4 Tray
+# Caminho do script (relativo a este .exe ou absoluto)
+script = "iniciar-qwen4.ps1"
+# Nome exibido no tray
+name = "Qwen4"
+# Iniciar o servidor automaticamente ao abrir o tray
+autostart = true
