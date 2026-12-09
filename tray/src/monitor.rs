@@ -480,6 +480,12 @@ fn mbps(bps: f64) -> f64 {
     bps / (1024.0 * 1024.0)
 }
 
+/// Alinha o texto a direita dentro de uma largura fixa (funciona bem com fonte
+/// monoespacada, imitando as colunas alinhadas do gerenciador de tarefas).
+fn rpad(text: &str, width: usize) -> String {
+    format!("{:>width$}", text)
+}
+
 struct MonitorApp {
     rx: Receiver<Snapshot>,
     latest: Option<Snapshot>,
@@ -493,13 +499,21 @@ impl MonitorApp {
         }
     }
 
-    fn row_line(
+    fn metric_row(
         ui: &mut egui::Ui,
-        label: &str,
+        name: &str,
         g: &GroupStats,
         ram_total: u64,
         vram_total: Option<u64>,
+        strong: bool,
     ) {
+        let dim = g.count == 0;
+        let text_color = if dim {
+            egui::Color32::from_gray(130)
+        } else {
+            egui::Color32::LIGHT_GRAY
+        };
+
         let ram_pct = if ram_total > 0 {
             g.ram_bytes as f32 / ram_total as f32 * 100.0
         } else {
@@ -513,7 +527,7 @@ impl MonitorApp {
             _ => "--".into(),
         };
         let disk = format!(
-            "{:.1} / {:.1} MB/s",
+            "{:.1} / {:.1}",
             mbps(g.disk_read_bps),
             mbps(g.disk_write_bps)
         );
@@ -522,24 +536,32 @@ impl MonitorApp {
             .map(|v| format!("{:.1}%", v))
             .unwrap_or_else(|| "--".into());
         let ram = format!("{:.2} GB ({:.0}%)", gb(g.ram_bytes), ram_pct);
+        let cpu = format!("{:.1}%", g.cpu_pct);
 
-        ui.horizontal(|ui| {
-            ui.add(
-                egui::Label::new(egui::RichText::new(label).size(13.0))
-                    .wrap_mode(egui::TextWrapMode::Extend),
-            );
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(egui::RichText::new(disk).monospace().size(12.0));
-                ui.separator();
-                ui.label(egui::RichText::new(ram).monospace().size(12.0));
-                ui.separator();
-                ui.label(egui::RichText::new(vram_txt).monospace().size(12.0));
-                ui.separator();
-                ui.label(egui::RichText::new(gpu).monospace().size(12.0));
-                ui.separator();
-                ui.label(egui::RichText::new(format!("{:.1}%", g.cpu_pct)).monospace().size(12.0));
-            });
-        });
+        let name_color = if strong {
+            egui::Color32::from_rgb(235, 236, 240)
+        } else {
+            text_color
+        };
+        let mut name_rt = egui::RichText::new(name).size(13.0).color(name_color);
+        if strong {
+            name_rt = name_rt.strong();
+        }
+        ui.label(name_rt);
+
+        let cell = |ui: &mut egui::Ui, text: String, width: usize| {
+            let mut rt = egui::RichText::new(rpad(&text, width)).monospace().size(12.0);
+            if dim {
+                rt = rt.color(egui::Color32::from_gray(130));
+            }
+            ui.add(egui::Label::new(rt));
+        };
+        cell(ui, cpu, 6);
+        cell(ui, ram, 17);
+        cell(ui, vram_txt, 17);
+        cell(ui, gpu, 6);
+        cell(ui, disk, 16);
+        ui.end_row();
     }
 }
 
@@ -612,82 +634,97 @@ impl eframe::App for MonitorApp {
         });
         ui.separator();
 
-        // ---- lista de processos ----
+        // ---- tabela de processos (estilo gerenciador de tarefas) ----
         egui::ScrollArea::vertical().show(ui, |ui| {
-            for (label, g) in &snap.groups {
-                ui.add_space(4.0);
-                ui.label(RichText::new(label).strong().size(14.0));
-                ui.separator();
-                if g.count > 0 {
-                    Self::row_line(
+            egui::Grid::new("proc_table")
+                .num_columns(6)
+                .spacing([8.0, 3.0])
+                .striped(true)
+                .min_row_height(19.0)
+                .show(ui, |ui| {
+                    // cabecalho das colunas numericas (mesma largura que as celulas)
+                    let head = |ui: &mut egui::Ui, t: &str, w: usize| {
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(rpad(t, w)).weak().monospace().size(12.0),
+                            ),
+                        );
+                    };
+                    ui.label(RichText::new("Processo").strong().size(13.0));
+                    head(ui, "CPU %", 6);
+                    head(ui, "Memória", 17);
+                    head(ui, "VRAM", 17);
+                    head(ui, "GPU", 6);
+                    head(ui, "Disco R/W MB/s", 16);
+                    ui.end_row();
+
+                    for (label, g) in &snap.groups {
+                        let name = if g.count > 0 {
+                            format!("{} · {} proc", label, g.count)
+                        } else {
+                            format!("{} · 0 proc", label)
+                        };
+                        Self::metric_row(ui, &name, g, ram_total, vram_total, true);
+
+                        // subitens do Qwen4 (processos individuais)
+                        if label == "Qwen4" {
+                            for row in &snap.qwen4_rows {
+                                let sub = GroupStats {
+                                    cpu_pct: row.cpu_pct,
+                                    gpu_pct: row.gpu_pct,
+                                    ram_bytes: row.ram_bytes,
+                                    vram_bytes: row.vram_bytes,
+                                    disk_read_bps: 0.0,
+                                    disk_write_bps: 0.0,
+                                    count: 0,
+                                };
+                                Self::metric_row(
+                                    ui,
+                                    &format!("    {}", row.label),
+                                    &sub,
+                                    ram_total,
+                                    vram_total,
+                                    false,
+                                );
+                            }
+                            if let Some(m) = &snap.model {
+                                let mut parts: Vec<String> = Vec::new();
+                                if let Some(w) = m.weights_mb {
+                                    parts.push(format!("modelos {} MB", w));
+                                }
+                                if let Some(kv) = m.kv_mb {
+                                    parts.push(format!("contexto (KV) {} MB", kv));
+                                }
+                                if let Some(p) = m.prefill_mb {
+                                    parts.push(format!("prefill {} MB", p));
+                                }
+                                if let Some((on, total)) = m.experts_on_gpu {
+                                    parts.push(format!("experts {} / {} na GPU", on, total));
+                                }
+                                if !parts.is_empty() {
+                                    ui.add_space(2.0);
+                                    ui.label(
+                                        RichText::new(format!("GPU: {}", parts.join(" · ")))
+                                            .weak()
+                                            .size(12.0),
+                                    );
+                                    ui.end_row();
+                                }
+                            }
+                        }
+                    }
+
+                    // outros processos (somados)
+                    ui.add_space(4.0);
+                    Self::metric_row(
                         ui,
-                        &format!("{} ({} processos)", label, g.count),
-                        g,
+                        &format!("Outros processos · {} proc", snap.others.count),
+                        &snap.others,
                         ram_total,
                         vram_total,
+                        true,
                     );
-                } else {
-                    ui.label(egui::RichText::new(format!("{} (0 processos)", label)).weak());
-                }
-            }
-
-            // subitens do Qwen4 (processos individuais)
-            ui.add_space(4.0);
-            for row in &snap.qwen4_rows {
-                let g = GroupStats {
-                    cpu_pct: row.cpu_pct,
-                    gpu_pct: row.gpu_pct,
-                    ram_bytes: row.ram_bytes,
-                    vram_bytes: row.vram_bytes,
-                    disk_read_bps: 0.0,
-                    disk_write_bps: 0.0,
-                    count: 0,
-                };
-                ui.horizontal(|ui| {
-                    ui.indent("sub", |ui| {
-                        Self::row_line(
-                            ui,
-                            &format!("- {}", row.label),
-                            &g,
-                            ram_total,
-                            vram_total,
-                        );
-                    });
                 });
-            }
-            if let Some(m) = &snap.model {
-                let mut parts: Vec<String> = Vec::new();
-                if let Some(w) = m.weights_mb {
-                    parts.push(format!("modelos {} MB", w));
-                }
-                if let Some(kv) = m.kv_mb {
-                    parts.push(format!("contexto (KV) {} MB", kv));
-                }
-                if let Some(p) = m.prefill_mb {
-                    parts.push(format!("prefill {} MB", p));
-                }
-                if let Some((on, total)) = m.experts_on_gpu {
-                    parts.push(format!("experts {} / {} na GPU", on, total));
-                }
-                if !parts.is_empty() {
-                    ui.horizontal(|ui| {
-                        ui.indent("gpu", |ui| {
-                            ui.label(RichText::new(format!("GPU: {}", parts.join(" · "))).weak().size(12.0));
-                        });
-                    });
-                }
-            }
-
-            ui.add_space(6.0);
-            ui.separator();
-            ui.label(RichText::new("Outros processos").strong().size(14.0));
-            Self::row_line(
-                ui,
-                &format!("somados ({} processos)", snap.others.count),
-                &snap.others,
-                ram_total,
-                vram_total,
-            );
 
             // ---- estatisticas do modelo ----
             ui.add_space(10.0);
@@ -754,8 +791,8 @@ pub fn run_monitor(log_path: PathBuf) -> eframe::Result {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([760.0, 560.0])
-            .with_min_inner_size([480.0, 340.0])
+            .with_inner_size([1100.0, 620.0])
+            .with_min_inner_size([700.0, 360.0])
             .with_title("Qwen4 - Monitor do sistema"),
         ..Default::default()
     };
@@ -765,10 +802,11 @@ pub fn run_monitor(log_path: PathBuf) -> eframe::Result {
         options,
         Box::new(move |cc| {
             let mut visuals = egui::Visuals::dark();
-            visuals.panel_fill = egui::Color32::from_rgb(24, 26, 32);
-            visuals.window_fill = egui::Color32::from_rgb(24, 26, 32);
-            visuals.extreme_bg_color = egui::Color32::from_rgb(16, 17, 22);
-            visuals.faint_bg_color = egui::Color32::from_rgb(32, 35, 44);
+            // tema mais escuro, quase preto, como na referencia (task manager)
+            visuals.panel_fill = egui::Color32::from_rgb(17, 18, 23);
+            visuals.window_fill = egui::Color32::from_rgb(17, 18, 23);
+            visuals.extreme_bg_color = egui::Color32::from_rgb(11, 12, 16);
+            visuals.faint_bg_color = egui::Color32::from_rgb(25, 27, 33); // faixas zebradas
             visuals.selection.bg_fill = egui::Color32::from_rgb(56, 97, 203);
             cc.egui_ctx.set_visuals(visuals);
             Ok(Box::new(MonitorApp::new(rx)) as Box<dyn eframe::App>)

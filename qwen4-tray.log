@@ -2457,3 +2457,1588 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
 [01:42:49] decode: 17.5 tok/s, 680 tok
 [01:42:52] decode: 43.4 tok/s, 770 tok
 [01:42:54] decode: 24.2 tok/s, 820 tok
+[01:42:55] done: key=open model=qwen4-35b prompt=24335 tok (16305 cached) -> 890 tok in 23.91 s, decode 37.2 tok/s, prefill 615.8 tok/s, expert hit rate 92.2%, MTP drafts accepted 240/368 (65.2%), finish=tool_calls
+[01:42:55] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=26907 tok stream=true tools=4
+[01:42:55] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:42:58] prefill: 389.0 tok/s, 1024 tok
+[01:43:00] decode: 32.7 tok/s, 68 tok
+[01:43:02] decode: 50.8 tok/s, 173 tok
+[01:43:04] decode: 57.8 tok/s, 293 tok
+[01:43:06] decode: 48.6 tok/s, 394 tok
+[01:43:08] decode: 58.8 tok/s, 516 tok
+[01:43:10] decode: 52.0 tok/s, 624 tok
+[01:43:12] decode: 53.0 tok/s, 734 tok
+[01:43:14] decode: 60.7 tok/s, 860 tok
+[01:43:16] done: key=open model=qwen4-35b prompt=26907 tok (25225 cached) -> 972 tok in 17.15 s, decode 56.7 tok/s, prefill 485.2 tok/s, expert hit rate 93.1%, MTP drafts accepted 304/432 (70.4%), finish=tool_calls
+[01:43:16] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=28351 tok stream=true tools=4
+[01:43:16] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:43:18] decode: 34.3 tok/s, 71 tok
+[01:43:20] decode: 22.0 tok/s, 115 tok
+[01:43:23] decode: 62.5 tok/s, 246 tok
+[01:43:25] decode: 65.5 tok/s, 382 tok
+[01:43:27] decode: 61.8 tok/s, 510 tok
+[01:43:29] decode: 63.1 tok/s, 641 tok
+[01:43:31] decode: 66.5 tok/s, 779 tok
+[01:43:33] decode: 65.6 tok/s, 915 tok
+[01:43:35] decode: 62.8 tok/s, 1046 tok
+[01:43:37] decode: 61.1 tok/s, 1173 tok
+[01:43:39] decode: 65.0 tok/s, 1308 tok
+[01:43:41] decode: 64.0 tok/s, 1441 tok
+[01:43:43] done: key=open model=qwen4-35b prompt=28351 tok (27880 cached) -> 1562 tok in 26.22 s, decode 59.6 tok/s, prefill 478.9 tok/s, expert hit rate 93.5%, MTP drafts accepted 474/686 (69.1%), finish=tool_calls
+[01:43:43] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=30112 tok stream=true tools=4
+[01:43:43] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:43:45] decode: 34.8 tok/s, 72 tok
+[01:43:47] decode: 51.2 tok/s, 178 tok
+[01:43:50] decode: 46.3 tok/s, 274 tok
+[01:43:52] decode: 54.9 tok/s, 388 tok
+[01:43:53] done: key=open model=qwen4-35b prompt=30112 tok (29913 cached) -> 456 tok in 8.82 s, decode 51.7 tok/s, prefill 366.6 tok/s, expert hit rate 95.1%, MTP drafts accepted 98/170 (57.6%), finish=tool_calls
+[01:43:53] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=30940 tok stream=true tools=4
+[01:43:53] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:43:54] decode: 1.0 tok/s, 1 tok
+[01:43:56] decode: 50.3 tok/s, 105 tok
+[01:43:58] done: key=open model=qwen4-35b prompt=30940 tok (30569 cached) -> 221 tok in 3.93 s, decode 56.2 tok/s, prefill 398.7 tok/s, expert hit rate 92.3%, MTP drafts accepted 72/99 (72.7%), finish=tool_calls
+[01:45:18] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=31423 tok stream=true tools=4
+[01:45:18] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:45:20] decode: 20.2 tok/s, 42 tok
+[01:45:22] decode: 63.4 tok/s, 174 tok
+[01:45:23] done: key=open model=qwen4-35b prompt=31423 tok (31162 cached) -> 184 tok in 3.02 s, decode 60.9 tok/s, prefill 197.3 tok/s, expert hit rate 90.9%, MTP drafts accepted 66/85 (77.6%), finish=tool_calls
+[01:46:26] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=32200 tok stream=true tools=4
+[01:46:26] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:46:29] decode: 17.3 tok/s, 36 tok
+[01:46:31] decode: 55.0 tok/s, 150 tok
+[01:46:33] decode: 40.0 tok/s, 233 tok
+[01:46:35] decode: 37.8 tok/s, 311 tok
+[01:46:37] decode: 2.4 tok/s, 316 tok
+[01:46:39] decode: 20.4 tok/s, 358 tok
+[01:46:41] decode: 35.7 tok/s, 432 tok
+[01:46:43] decode: 43.9 tok/s, 523 tok
+[01:46:45] done: key=open model=qwen4-35b prompt=32200 tok (31607 cached) -> 638 tok in 17.20 s, decode 37.1 tok/s, prefill 405.8 tok/s, expert hit rate 94.7%, MTP drafts accepted 164/259 (63.3%), finish=tool_calls
+[01:46:45] decode: 55.9 tok/s, 638 tok
+[01:46:49] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=32983 tok stream=true tools=4
+[01:46:49] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:46:51] decode: 37.5 tok/s, 78 tok
+[01:46:53] decode: 57.3 tok/s, 197 tok
+[01:46:55] decode: 58.2 tok/s, 318 tok
+[01:46:57] decode: 54.0 tok/s, 430 tok
+[01:46:59] decode: 54.6 tok/s, 543 tok
+[01:47:01] decode: 58.7 tok/s, 665 tok
+[01:47:03] decode: 61.4 tok/s, 793 tok
+[01:47:05] decode: 72.4 tok/s, 944 tok
+[01:47:08] decode: 80.2 tok/s, 1112 tok
+[01:47:08] done: key=open model=qwen4-35b prompt=32983 tok (32839 cached) -> 1157 tok in 18.45 s, decode 62.7 tok/s, prefill 157.1 tok/s, expert hit rate 88.1%, MTP drafts accepted 430/527 (81.6%), finish=tool_calls
+[01:47:08] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34166 tok stream=true tools=4
+[01:47:08] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:47:10] decode: 34.4 tok/s, 49 tok
+[01:47:10] done: key=open model=qwen4-35b prompt=34166 tok (34141 cached) -> 71 tok in 1.30 s, decode 54.5 tok/s, prefill 71.7 tok/s, expert hit rate 82.7%, MTP drafts accepted 33/38 (86.8%), finish=tool_calls
+[01:47:10] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34357 tok stream=true tools=4
+[01:47:10] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:47:12] decode: 32.5 tok/s, 57 tok
+[01:47:14] decode: 71.5 tok/s, 206 tok
+[01:47:14] done: key=open model=qwen4-35b prompt=34357 tok (34237 cached) -> 231 tok in 3.63 s, decode 63.5 tok/s, prefill 244.8 tok/s, expert hit rate 88.1%, MTP drafts accepted 91/111 (82.0%), finish=tool_calls
+[01:47:39] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34705 tok stream=true tools=4
+[01:47:39] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:47:41] decode: 45.6 tok/s, 95 tok
+[01:47:42] done: key=open model=qwen4-35b prompt=34705 tok (34589 cached) -> 146 tok in 2.14 s, decode 68.3 tok/s, prefill 166.2 tok/s, expert hit rate 89.4%, MTP drafts accepted 63/75 (84.0%), finish=tool_calls
+[01:47:42] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34941 tok stream=true tools=4
+[01:47:42] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:47:43] decode: 45.5 tok/s, 50 tok
+[01:47:44] done: key=open model=qwen4-35b prompt=34941 tok (34852 cached) -> 133 tok in 1.65 s, decode 80.6 tok/s, prefill 253.8 tok/s, expert hit rate 90.2%, MTP drafts accepted 62/69 (89.9%), finish=tool_calls
+[01:47:56] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=35091 tok stream=true tools=4
+[01:47:56] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:47:58] decode: 41.6 tok/s, 86 tok
+[01:48:00] decode: 49.1 tok/s, 188 tok
+[01:48:01] done: key=open model=qwen4-35b prompt=35091 tok (35075 cached) -> 213 tok in 4.75 s, decode 44.9 tok/s, prefill 40.4 tok/s, expert hit rate 91.8%, MTP drafts accepted 68/92 (73.9%), finish=tool_calls
+[01:48:01] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=35319 tok stream=true tools=4
+[01:48:01] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:02] decode: 53.8 tok/s, 53 tok
+[01:48:03] done: key=open model=qwen4-35b prompt=35319 tok (35305 cached) -> 130 tok in 2.22 s, decode 58.7 tok/s, prefill 140.4 tok/s, expert hit rate 92.3%, MTP drafts accepted 53/62 (85.5%), finish=tool_calls
+[01:48:03] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=35483 tok stream=true tools=4
+[01:48:03] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:04] decode: 29.1 tok/s, 19 tok
+[01:48:06] decode: 68.5 tok/s, 161 tok
+[01:48:07] done: key=open model=qwen4-35b prompt=35483 tok (35449 cached) -> 244 tok in 3.51 s, decode 69.5 tok/s, prefill 150.5 tok/s, expert hit rate 91.8%, MTP drafts accepted 95/114 (83.3%), finish=tool_calls
+[01:48:08] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=35860 tok stream=true tools=4
+[01:48:08] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:10] decode: 63.1 tok/s, 131 tok
+[01:48:12] decode: 40.6 tok/s, 215 tok
+[01:48:14] done: key=open model=qwen4-35b prompt=35860 tok (35728 cached) -> 373 tok in 5.95 s, decode 62.7 tok/s, prefill 304.1 tok/s, expert hit rate 92.9%, MTP drafts accepted 138/175 (78.9%), finish=tool_calls
+[01:48:14] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=36284 tok stream=true tools=4
+[01:48:14] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:16] decode: 53.4 tok/s, 111 tok
+[01:48:18] done: key=open model=qwen4-35b prompt=36284 tok (36233 cached) -> 228 tok in 3.32 s, decode 68.6 tok/s, prefill 213.9 tok/s, expert hit rate 93.2%, MTP drafts accepted 74/100 (74.0%), finish=tool_calls
+[01:48:23] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=50190 tok stream=true tools=4
+[01:48:23] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:25] prefill: 467.1 tok/s, 1024 tok
+[01:48:27] prefill: 717.3 tok/s, 3072 tok
+[01:48:29] prefill: 803.8 tok/s, 5120 tok
+[01:48:32] prefill: 846.6 tok/s, 7168 tok
+[01:48:34] prefill: 872.3 tok/s, 9216 tok
+[01:48:36] prefill: 890.0 tok/s, 11264 tok
+[01:48:38] prefill: 902.4 tok/s, 13312 tok
+[01:48:40] decode: 38.0 tok/s, 79 tok
+[01:48:42] done: key=open model=qwen4-35b prompt=50190 tok (36512 cached) -> 205 tok in 3.12 s, decode 65.6 tok/s, prefill 891.6 tok/s, expert hit rate 93.8%, MTP drafts accepted 59/83 (71.1%), finish=tool_calls
+[01:48:46] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=50467 tok stream=true tools=4
+[01:48:46] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:49] decode: 50.5 tok/s, 105 tok
+[01:48:51] decode: 65.0 tok/s, 240 tok
+[01:48:53] decode: 62.2 tok/s, 369 tok
+[01:48:54] done: key=open model=qwen4-35b prompt=50467 tok (50395 cached) -> 490 tok in 7.42 s, decode 66.0 tok/s, prefill 146.9 tok/s, expert hit rate 95.1%, MTP drafts accepted 157/223 (70.4%), finish=tool_calls
+[01:48:54] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=50972 tok stream=true tools=4
+[01:48:54] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:48:55] decode: 36.2 tok/s, 12 tok
+[01:48:57] decode: 61.0 tok/s, 139 tok
+[01:48:59] done: key=open model=qwen4-35b prompt=50972 tok (50958 cached) -> 272 tok in 4.22 s, decode 64.5 tok/s, prefill 152.6 tok/s, expert hit rate 93.3%, MTP drafts accepted 107/127 (84.3%), finish=tool_calls
+[01:49:00] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51288 tok stream=true tools=4
+[01:49:00] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:49:02] decode: 36.9 tok/s, 75 tok
+[01:49:04] done: key=open model=qwen4-35b prompt=51288 tok (51245 cached) -> 181 tok in 3.02 s, decode 59.9 tok/s, prefill 148.9 tok/s, expert hit rate 94.7%, MTP drafts accepted 64/82 (78.0%), finish=tool_calls
+[01:49:04] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51686 tok stream=true tools=4
+[01:49:04] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:49:04] decode: 6.6 tok/s, 5 tok
+[01:49:06] decode: 69.8 tok/s, 150 tok
+[01:49:09] decode: 60.2 tok/s, 275 tok
+[01:49:09] done: key=open model=qwen4-35b prompt=51686 tok (51470 cached) -> 304 tok in 4.64 s, decode 65.5 tok/s, prefill 364.5 tok/s, expert hit rate 93.8%, MTP drafts accepted 105/139 (75.5%), finish=tool_calls
+[01:49:10] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=52081 tok stream=true tools=4
+[01:49:10] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:49:11] decode: 34.2 tok/s, 30 tok
+[01:49:13] decode: 60.7 tok/s, 156 tok
+[01:49:15] decode: 63.9 tok/s, 289 tok
+[01:49:17] decode: 63.3 tok/s, 421 tok
+[01:49:19] decode: 50.2 tok/s, 525 tok
+[01:49:21] decode: 65.6 tok/s, 661 tok
+[01:49:23] decode: 48.6 tok/s, 762 tok
+[01:49:25] decode: 59.7 tok/s, 886 tok
+[01:49:27] decode: 51.2 tok/s, 992 tok
+[01:49:29] decode: 54.5 tok/s, 1105 tok
+[01:49:30] done: key=open model=qwen4-35b prompt=52081 tok (51990 cached) -> 1129 tok in 19.47 s, decode 58.0 tok/s, prefill 257.6 tok/s, expert hit rate 94.3%, MTP drafts accepted 337/489 (68.9%), finish=tool_calls
+[01:49:32] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=10121 tok stream=true tools=0
+[01:49:32] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:49:34] prefill: 34.4 tok/s, 75 tok
+[01:49:36] prefill: 257.5 tok/s, 1099 tok
+[01:49:38] prefill: 495.2 tok/s, 3147 tok
+[01:49:40] prefill: 494.7 tok/s, 4171 tok
+[01:49:42] prefill: 493.9 tok/s, 5195 tok
+[01:49:44] prefill: 493.1 tok/s, 6219 tok
+[01:49:46] prefill: 562.2 tok/s, 8267 tok
+[01:49:48] decode: 21.6 tok/s, 45 tok
+[01:49:50] decode: 73.5 tok/s, 198 tok
+[01:49:53] decode: 72.6 tok/s, 349 tok
+[01:49:55] decode: 67.8 tok/s, 490 tok
+[01:49:57] decode: 60.5 tok/s, 616 tok
+[01:49:59] decode: 53.0 tok/s, 726 tok
+[01:50:01] decode: 30.0 tok/s, 788 tok
+[01:50:03] decode: 60.7 tok/s, 914 tok
+[01:50:05] decode: 65.4 tok/s, 1050 tok
+[01:50:06] done: key=open model=qwen4-35b prompt=10121 tok (0 cached) -> 1116 tok in 18.90 s, decode 59.1 tok/s, prefill 636.5 tok/s, expert hit rate 92.1%, MTP drafts accepted 417/546 (76.4%), finish=stop
+[01:50:07] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=5774 tok stream=true tools=4
+[01:50:07] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:50:09] prefill: 389.0 tok/s, 1024 tok
+[01:50:11] prefill: 651.3 tok/s, 3072 tok
+[01:50:13] decode: 44.6 tok/s, 93 tok
+[01:50:15] decode: 55.8 tok/s, 209 tok
+[01:50:17] decode: 57.7 tok/s, 329 tok
+[01:50:19] done: key=open model=qwen4-35b prompt=5774 tok (1400 cached) -> 401 tok in 6.94 s, decode 57.8 tok/s, prefill 836.9 tok/s, expert hit rate 92.2%, MTP drafts accepted 136/182 (74.7%), finish=tool_calls
+[01:50:19] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=6190 tok stream=true tools=4
+[01:50:19] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[01:50:20] decode: 36.6 tok/s, 24 tok
+[01:50:22] decode: 56.8 tok/s, 142 tok
+[01:50:24] decode: 60.7 tok/s, 268 tok
+[01:50:26] decode: 61.4 tok/s, 396 tok
+[01:50:28] decode: 68.7 tok/s, 539 tok
+[01:50:30] decode: 59.7 tok/s, 663 tok
+[01:50:30] done: key=open model=qwen4-35b prompt=6190 tok (6176 cached) -> 668 tok in 11.01 s, decode 60.7 tok/s, prefill 145.9 tok/s, expert hit rate 94.6%, MTP drafts accepted 225/312 (72.1%), finish=stop
+[2026-12-09 04:53:32 UTC] stop pid=22412 status=exit code: 0
+[2026-12-09 04:53:35 UTC] stop ignorado: nao esta rodando
+[2026-12-09 04:57:42 UTC] === Qwen4 Tray iniciando ===
+[2026-12-09 04:57:42 UTC] iniciado pid=16904 script=C:\Users\T-GAMER\Qwen4\iniciar-qwen4.ps1
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[01:57:43] listening on http://0.0.0.0:8081/ (models folder: C:\Users\T-GAMER\AppData\Local\rusting_strata\models)
+[01:57:43] loading C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+[01:57:43] RustingStrata v1.8.1 is out (this is 1.8.0): run `rustingstrata update` to install it
+[01:57:43] cuda device 0: NVIDIA GeForce RTX 4060 Ti, sm_89
+[01:57:44] calibration: C:\Users\T-GAMER\AppData\Local\rusting_strata\strata-Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.json
+[01:57:46] expert profile: C:\Users\T-GAMER\AppData\Local\rusting_strata\profile-qwen4exp-40x256-912.f32
+[01:57:48] GPU memory: 2745 MB for weights and state (KV 360 MB for 65536 tokens, prefill 346 MB), 4273 of 10496 experts on the GPU in 3791 MB
+[01:57:49] settings: ctx 65536, kv q4, chunk 1024 (flag), mtp 1 (flag), short 32 (calibration), threads 6 (flag), cache-ram 4096 MB
+[01:57:51] warm-up: 512 tokens in 2.5 s
+[01:57:51] loaded qwen4-35b
+[02:00:56] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=6929 tok stream=true tools=4
+[02:00:56] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:01:02] prefill: 219.9 tok/s, 1400 tok
+[02:01:04] prefill: 286.6 tok/s, 2424 tok
+[02:01:06] prefill: 327.2 tok/s, 3448 tok
+[02:01:08] prefill: 355.9 tok/s, 4472 tok
+[02:01:10] prefill: 444.8 tok/s, 6520 tok
+[02:01:12] decode: 30.2 tok/s, 63 tok
+[02:01:13] done: key=open model=qwen4-35b prompt=6929 tok (0 cached) -> 100 tok in 2.11 s, decode 47.5 tok/s, prefill 452.3 tok/s, expert hit rate 60.2%, MTP drafts accepted 43/51 (84.3%), finish=tool_calls
+[02:01:13] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=7260 tok stream=true tools=4
+[02:01:13] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:01:14] decode: 11.5 tok/s, 15 tok
+[02:01:17] decode: 47.8 tok/s, 114 tok
+[02:01:18] done: key=open model=qwen4-35b prompt=7260 tok (7029 cached) -> 222 tok in 4.51 s, decode 49.2 tok/s, prefill 272.3 tok/s, expert hit rate 84.3%, MTP drafts accepted 65/95 (68.4%), finish=tool_calls
+[02:01:22] cuda device 0: NVIDIA GeForce RTX 4060 Ti, sm_89
+[02:01:25] image: 17x13 tokens encoded in 2.6 s
+[02:01:25] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=7738 tok stream=true tools=4
+[02:01:25] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:01:33] prefill: 69.7 tok/s, 1024 tok
+[02:01:35] prefill: 122.1 tok/s, 2048 tok
+[02:01:38] prefill: 162.9 tok/s, 3072 tok
+[02:01:40] prefill: 196.2 tok/s, 4096 tok
+[02:01:42] prefill: 267.3 tok/s, 6144 tok
+[02:01:44] prefill: 285.8 tok/s, 7168 tok
+[02:01:46] decode: 25.9 tok/s, 54 tok
+[02:01:48] decode: 50.4 tok/s, 159 tok
+[02:01:50] decode: 54.8 tok/s, 273 tok
+[02:01:52] done: key=open model=qwen4-35b prompt=7738 tok (0 cached) -> 380 tok in 7.55 s, decode 50.3 tok/s, prefill 404.5 tok/s, expert hit rate 81.3%, finish=tool_calls
+[02:01:52] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=8292 tok stream=true tools=4
+[02:01:52] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:01:54] decode: 30.8 tok/s, 64 tok
+[02:01:55] done: key=open model=qwen4-35b prompt=8292 tok (7734 cached) -> 84 tok in 1.45 s, decode 58.1 tok/s, prefill 651.3 tok/s, expert hit rate 85.5%, finish=tool_calls
+[02:01:55] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=9526 tok stream=true tools=4
+[02:01:55] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:01:59] decode: 38.9 tok/s, 81 tok
+[02:02:01] decode: 51.4 tok/s, 188 tok
+[02:02:01] done: key=open model=qwen4-35b prompt=9526 tok (8288 cached) -> 222 tok in 4.15 s, decode 53.5 tok/s, prefill 558.8 tok/s, expert hit rate 88.5%, finish=tool_calls
+[02:02:01] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=11020 tok stream=true tools=4
+[02:02:01] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:02:05] decode: 28.2 tok/s, 59 tok
+[02:02:07] decode: 56.2 tok/s, 176 tok
+[02:02:07] done: key=open model=qwen4-35b prompt=11020 tok (9522 cached) -> 195 tok in 3.46 s, decode 56.3 tok/s, prefill 627.4 tok/s, expert hit rate 84.6%, finish=tool_calls
+[02:02:07] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=14365 tok stream=true tools=4
+[02:02:07] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:02:09] prefill: 584.2 tok/s, 1024 tok
+[02:02:11] prefill: 534.9 tok/s, 2048 tok
+[02:02:13] decode: 22.5 tok/s, 47 tok
+[02:02:15] decode: 50.1 tok/s, 151 tok
+[02:02:17] decode: 45.2 tok/s, 245 tok
+[02:02:19] decode: 52.3 tok/s, 354 tok
+[02:02:21] decode: 50.0 tok/s, 458 tok
+[02:02:24] decode: 52.0 tok/s, 566 tok
+[02:02:26] decode: 51.9 tok/s, 674 tok
+[02:02:28] decode: 50.9 tok/s, 780 tok
+[02:02:30] decode: 49.9 tok/s, 884 tok
+[02:02:32] decode: 49.5 tok/s, 987 tok
+[02:02:34] decode: 52.3 tok/s, 1096 tok
+[02:02:36] decode: 52.6 tok/s, 1205 tok
+[02:02:38] decode: 53.8 tok/s, 1317 tok
+[02:02:40] decode: 58.1 tok/s, 1438 tok
+[02:02:42] decode: 56.1 tok/s, 1555 tok
+[02:02:44] decode: 54.4 tok/s, 1668 tok
+[02:02:46] decode: 58.9 tok/s, 1791 tok
+[02:02:48] decode: 47.6 tok/s, 1890 tok
+[02:02:51] decode: 59.1 tok/s, 2013 tok
+[02:02:53] decode: 52.5 tok/s, 2122 tok
+[02:02:55] decode: 51.8 tok/s, 2230 tok
+[02:02:57] decode: 52.2 tok/s, 2338 tok
+[02:02:59] decode: 54.8 tok/s, 2452 tok
+[02:03:01] decode: 54.9 tok/s, 2567 tok
+[02:03:03] decode: 51.3 tok/s, 2674 tok
+[02:03:05] decode: 54.3 tok/s, 2787 tok
+[02:03:07] decode: 54.7 tok/s, 2901 tok
+[02:03:09] decode: 54.3 tok/s, 3014 tok
+[02:03:10] done: key=open model=qwen4-35b prompt=14365 tok (11016 cached) -> 3077 tok in 58.21 s, decode 52.9 tok/s, prefill 681.5 tok/s, expert hit rate 90.9%, finish=tool_calls
+[02:03:11] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=17732 tok stream=true tools=4
+[02:03:11] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:03:13] prefill: 1029.9 tok/s, 3072 tok
+[02:03:15] decode: 47.0 tok/s, 98 tok
+[02:03:17] done: key=open model=qwen4-35b prompt=17732 tok (14361 cached) -> 185 tok in 3.23 s, decode 57.3 tok/s, prefill 1006.9 tok/s, expert hit rate 87.0%, finish=tool_calls
+[02:03:17] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=18093 tok stream=true tools=4
+[02:03:17] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:03:20] decode: 48.0 tok/s, 100 tok
+[02:03:22] decode: 56.2 tok/s, 217 tok
+[02:03:24] decode: 55.8 tok/s, 333 tok
+[02:03:26] decode: 53.9 tok/s, 445 tok
+[02:03:28] decode: 53.8 tok/s, 557 tok
+[02:03:30] decode: 57.5 tok/s, 677 tok
+[02:03:31] done: key=open model=qwen4-35b prompt=18093 tok (17728 cached) -> 715 tok in 12.92 s, decode 55.3 tok/s, prefill 505.4 tok/s, expert hit rate 90.5%, finish=tool_calls
+[02:03:31] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=19151 tok stream=true tools=4
+[02:03:31] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:03:32] prefill: 780.1 tok/s, 1024 tok
+[02:03:34] decode: 53.2 tok/s, 111 tok
+[02:03:36] decode: 38.6 tok/s, 191 tok
+[02:03:38] decode: 13.5 tok/s, 219 tok
+[02:03:40] decode: 5.3 tok/s, 230 tok
+[02:03:43] decode: 6.3 tok/s, 243 tok
+[02:03:45] decode: 11.7 tok/s, 267 tok
+[02:03:47] decode: 10.7 tok/s, 289 tok
+[02:03:49] decode: 37.2 tok/s, 366 tok
+[02:03:51] decode: 10.7 tok/s, 388 tok
+[02:03:53] decode: 14.1 tok/s, 417 tok
+[02:03:54] done: key=open model=qwen4-35b prompt=19151 tok (18089 cached) -> 442 tok in 21.60 s, decode 20.5 tok/s, prefill 775.9 tok/s, expert hit rate 92.9%, finish=tool_calls
+[02:03:56] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=19637 tok stream=true tools=4
+[02:03:56] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:03:58] decode: 35.2 tok/s, 73 tok
+[02:04:00] decode: 58.0 tok/s, 194 tok
+[02:04:02] done: key=open model=qwen4-35b prompt=19637 tok (19147 cached) -> 278 tok in 4.84 s, decode 57.5 tok/s, prefill 564.2 tok/s, expert hit rate 91.9%, finish=tool_calls
+[02:04:02] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=20223 tok stream=true tools=4
+[02:04:02] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:04:05] decode: 45.7 tok/s, 95 tok
+[02:04:07] decode: 52.3 tok/s, 204 tok
+[02:04:09] decode: 50.1 tok/s, 308 tok
+[02:04:11] decode: 52.5 tok/s, 417 tok
+[02:04:13] decode: 51.1 tok/s, 523 tok
+[02:04:15] decode: 51.0 tok/s, 629 tok
+[02:04:17] decode: 52.2 tok/s, 738 tok
+[02:04:19] decode: 55.9 tok/s, 855 tok
+[02:04:21] decode: 57.1 tok/s, 974 tok
+[02:04:23] decode: 54.8 tok/s, 1088 tok
+[02:04:25] decode: 55.1 tok/s, 1202 tok
+[02:04:27] done: key=open model=qwen4-35b prompt=20223 tok (19633 cached) -> 1290 tok in 23.84 s, decode 54.1 tok/s, prefill 593.6 tok/s, expert hit rate 89.0%, finish=tool_calls
+[02:04:27] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=21725 tok stream=true tools=4
+[02:04:27] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:04:29] decode: 24.7 tok/s, 52 tok
+[02:04:32] decode: 57.9 tok/s, 173 tok
+[02:04:34] decode: 59.9 tok/s, 298 tok
+[02:04:36] decode: 58.3 tok/s, 420 tok
+[02:04:38] decode: 56.1 tok/s, 537 tok
+[02:04:40] decode: 58.3 tok/s, 659 tok
+[02:04:42] decode: 59.9 tok/s, 784 tok
+[02:04:44] decode: 57.8 tok/s, 905 tok
+[02:04:46] decode: 54.5 tok/s, 1019 tok
+[02:04:48] decode: 58.6 tok/s, 1142 tok
+[02:04:50] decode: 58.5 tok/s, 1265 tok
+[02:04:52] decode: 59.0 tok/s, 1389 tok
+[02:04:55] decode: 59.1 tok/s, 1512 tok
+[02:04:57] decode: 57.6 tok/s, 1633 tok
+[02:04:59] decode: 57.5 tok/s, 1753 tok
+[02:05:01] decode: 57.8 tok/s, 1874 tok
+[02:05:03] decode: 58.1 tok/s, 1996 tok
+[02:05:05] decode: 42.6 tok/s, 2084 tok
+[02:05:07] decode: 19.0 tok/s, 2123 tok
+[02:05:09] decode: 51.7 tok/s, 2230 tok
+[02:05:11] decode: 44.4 tok/s, 2322 tok
+[02:05:13] decode: 57.3 tok/s, 2442 tok
+[02:05:15] decode: 56.5 tok/s, 2560 tok
+[02:05:17] decode: 56.3 tok/s, 2677 tok
+[02:05:20] decode: 49.5 tok/s, 2780 tok
+[02:05:22] decode: 55.3 tok/s, 2895 tok
+[02:05:24] decode: 57.2 tok/s, 3014 tok
+[02:05:26] decode: 54.7 tok/s, 3128 tok
+[02:05:27] done: key=open model=qwen4-35b prompt=21725 tok (20219 cached) -> 3208 tok in 58.67 s, decode 54.7 tok/s, prefill 882.5 tok/s, expert hit rate 90.3%, finish=tool_calls
+[02:05:27] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=24976 tok stream=true tools=4
+[02:05:27] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:05:30] prefill: 777.9 tok/s, 2048 tok
+[02:05:32] decode: 34.0 tok/s, 71 tok
+[02:05:34] decode: 55.9 tok/s, 187 tok
+[02:05:36] decode: 60.0 tok/s, 312 tok
+[02:05:38] decode: 61.4 tok/s, 440 tok
+[02:05:38] done: key=open model=qwen4-35b prompt=24976 tok (21721 cached) -> 442 tok in 7.58 s, decode 58.3 tok/s, prefill 976.9 tok/s, expert hit rate 85.7%, finish=tool_calls
+[02:05:38] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=25665 tok stream=true tools=4
+[02:05:38] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:05:40] decode: 23.1 tok/s, 43 tok
+[02:05:42] decode: 55.5 tok/s, 159 tok
+[02:05:44] decode: 59.3 tok/s, 283 tok
+[02:05:46] decode: 56.5 tok/s, 401 tok
+[02:05:49] decode: 54.9 tok/s, 515 tok
+[02:05:51] decode: 58.4 tok/s, 637 tok
+[02:05:53] decode: 59.9 tok/s, 762 tok
+[02:05:55] decode: 60.5 tok/s, 888 tok
+[02:05:57] decode: 57.6 tok/s, 1008 tok
+[02:05:59] decode: 54.7 tok/s, 1122 tok
+[02:06:01] decode: 57.9 tok/s, 1243 tok
+[02:06:03] decode: 58.9 tok/s, 1366 tok
+[02:06:05] decode: 57.9 tok/s, 1487 tok
+[02:06:07] decode: 56.5 tok/s, 1605 tok
+[02:06:09] decode: 57.1 tok/s, 1724 tok
+[02:06:11] done: key=open model=qwen4-35b prompt=25665 tok (24972 cached) -> 1784 tok in 31.10 s, decode 57.4 tok/s, prefill 685.3 tok/s, expert hit rate 90.4%, finish=tool_calls
+[02:06:11] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=28049 tok stream=true tools=4
+[02:06:11] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:06:14] prefill: 772.9 tok/s, 2384 tok
+[02:06:16] decode: 57.5 tok/s, 120 tok
+[02:06:18] decode: 59.6 tok/s, 244 tok
+[02:06:20] decode: 60.0 tok/s, 369 tok
+[02:06:22] decode: 60.2 tok/s, 494 tok
+[02:06:24] decode: 59.5 tok/s, 618 tok
+[02:06:26] decode: 59.9 tok/s, 743 tok
+[02:06:28] decode: 61.3 tok/s, 871 tok
+[02:06:30] decode: 58.0 tok/s, 992 tok
+[02:06:32] decode: 58.4 tok/s, 1114 tok
+[02:06:34] decode: 58.0 tok/s, 1235 tok
+[02:06:37] decode: 59.5 tok/s, 1359 tok
+[02:06:39] decode: 58.2 tok/s, 1480 tok
+[02:06:41] decode: 58.3 tok/s, 1601 tok
+[02:06:43] decode: 59.6 tok/s, 1725 tok
+[02:06:45] decode: 54.8 tok/s, 1839 tok
+[02:06:47] decode: 59.4 tok/s, 1963 tok
+[02:06:49] decode: 57.3 tok/s, 2082 tok
+[02:06:51] decode: 56.2 tok/s, 2199 tok
+[02:06:52] done: key=open model=qwen4-35b prompt=28049 tok (25661 cached) -> 2221 tok in 37.87 s, decode 58.6 tok/s, prefill 789.4 tok/s, expert hit rate 91.3%, finish=tool_calls
+[02:06:52] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=31416 tok stream=true tools=4
+[02:06:52] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:06:53] prefill: 621.9 tok/s, 1024 tok
+[02:06:55] prefill: 822.3 tok/s, 3072 tok
+[02:06:57] decode: 45.0 tok/s, 94 tok
+[02:06:59] decode: 59.1 tok/s, 217 tok
+[02:07:02] decode: 58.3 tok/s, 339 tok
+[02:07:04] decode: 61.3 tok/s, 467 tok
+[02:07:06] decode: 58.9 tok/s, 590 tok
+[02:07:08] decode: 61.6 tok/s, 718 tok
+[02:07:10] decode: 52.5 tok/s, 827 tok
+[02:07:12] decode: 59.3 tok/s, 951 tok
+[02:07:14] decode: 60.7 tok/s, 1078 tok
+[02:07:16] decode: 59.1 tok/s, 1201 tok
+[02:07:18] decode: 58.0 tok/s, 1322 tok
+[02:07:20] decode: 58.6 tok/s, 1444 tok
+[02:07:22] decode: 58.4 tok/s, 1566 tok
+[02:07:25] decode: 56.4 tok/s, 1684 tok
+[02:07:25] done: key=open model=qwen4-35b prompt=31416 tok (28045 cached) -> 1735 tok in 29.59 s, decode 58.6 tok/s, prefill 817.5 tok/s, expert hit rate 89.3%, finish=tool_calls
+[02:07:25] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=33749 tok stream=true tools=4
+[02:07:25] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:07:27] prefill: 845.7 tok/s, 1024 tok
+[02:07:29] prefill: 621.0 tok/s, 2048 tok
+[02:07:31] decode: 54.5 tok/s, 114 tok
+[02:07:33] decode: 56.1 tok/s, 231 tok
+[02:07:35] decode: 58.6 tok/s, 353 tok
+[02:07:37] decode: 58.0 tok/s, 474 tok
+[02:07:39] decode: 53.8 tok/s, 586 tok
+[02:07:41] decode: 54.1 tok/s, 699 tok
+[02:07:43] decode: 55.8 tok/s, 815 tok
+[02:07:45] decode: 57.2 tok/s, 934 tok
+[02:07:47] decode: 55.8 tok/s, 1050 tok
+[02:07:50] decode: 42.2 tok/s, 1137 tok
+[02:07:52] decode: 49.9 tok/s, 1241 tok
+[02:07:54] decode: 51.3 tok/s, 1348 tok
+[02:07:56] decode: 60.5 tok/s, 1475 tok
+[02:07:58] decode: 56.4 tok/s, 1593 tok
+[02:08:00] decode: 57.2 tok/s, 1713 tok
+[02:08:01] done: key=open model=qwen4-35b prompt=33749 tok (31412 cached) -> 1782 tok in 32.33 s, decode 55.1 tok/s, prefill 687.9 tok/s, expert hit rate 91.1%, finish=tool_calls
+[02:08:01] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=36307 tok stream=true tools=4
+[02:08:01] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:08:04] prefill: 714.0 tok/s, 2048 tok
+[02:08:06] decode: 41.6 tok/s, 87 tok
+[02:08:08] decode: 57.6 tok/s, 208 tok
+[02:08:10] decode: 57.6 tok/s, 329 tok
+[02:08:12] decode: 63.4 tok/s, 456 tok
+[02:08:14] decode: 61.9 tok/s, 586 tok
+[02:08:17] decode: 49.6 tok/s, 689 tok
+[02:08:19] decode: 57.5 tok/s, 809 tok
+[02:08:21] decode: 59.4 tok/s, 933 tok
+[02:08:23] decode: 60.6 tok/s, 1060 tok
+[02:08:25] decode: 58.8 tok/s, 1183 tok
+[02:08:27] decode: 61.4 tok/s, 1312 tok
+[02:08:29] decode: 61.0 tok/s, 1440 tok
+[02:08:31] decode: 60.7 tok/s, 1566 tok
+[02:08:33] decode: 58.3 tok/s, 1688 tok
+[02:08:35] decode: 57.5 tok/s, 1809 tok
+[02:08:37] decode: 60.1 tok/s, 1934 tok
+[02:08:40] decode: 57.8 tok/s, 2055 tok
+[02:08:42] decode: 61.8 tok/s, 2184 tok
+[02:08:44] decode: 58.6 tok/s, 2307 tok
+[02:08:46] decode: 61.2 tok/s, 2436 tok
+[02:08:48] decode: 60.5 tok/s, 2563 tok
+[02:08:50] decode: 61.2 tok/s, 2692 tok
+[02:08:52] decode: 65.5 tok/s, 2830 tok
+[02:08:54] decode: 62.2 tok/s, 2961 tok
+[02:08:56] decode: 55.7 tok/s, 3078 tok
+[02:08:58] decode: 59.7 tok/s, 3203 tok
+[02:09:01] decode: 60.5 tok/s, 3328 tok
+[02:09:03] decode: 57.7 tok/s, 3449 tok
+[02:09:05] decode: 61.5 tok/s, 3578 tok
+[02:09:07] decode: 60.3 tok/s, 3704 tok
+[02:09:09] decode: 59.8 tok/s, 3829 tok
+[02:09:11] decode: 58.7 tok/s, 3950 tok
+[02:09:13] decode: 58.9 tok/s, 4073 tok
+[02:09:15] decode: 60.4 tok/s, 4200 tok
+[02:09:17] decode: 61.4 tok/s, 4323 tok
+[02:09:19] decode: 63.7 tok/s, 4457 tok
+[02:09:21] decode: 60.8 tok/s, 4585 tok
+[02:09:23] decode: 64.1 tok/s, 4720 tok
+[02:09:26] decode: 58.2 tok/s, 4841 tok
+[02:09:28] decode: 60.5 tok/s, 4967 tok
+[02:09:30] decode: 57.2 tok/s, 5087 tok
+[02:09:32] decode: 53.0 tok/s, 5198 tok
+[02:09:34] decode: 61.3 tok/s, 5326 tok
+[02:09:36] decode: 59.4 tok/s, 5451 tok
+[02:09:38] decode: 62.0 tok/s, 5581 tok
+[02:09:40] decode: 65.7 tok/s, 5719 tok
+[02:09:42] decode: 59.1 tok/s, 5842 tok
+[02:09:44] decode: 57.2 tok/s, 5962 tok
+[02:09:46] done: key=open model=qwen4-35b prompt=36307 tok (33745 cached) -> 6088 tok in 101.67 s, decode 59.9 tok/s, prefill 756.3 tok/s, expert hit rate 89.7%, finish=tool_calls
+[02:09:47] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=42475 tok stream=true tools=4
+[02:09:47] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:09:49] prefill: 929.6 tok/s, 2048 tok
+[02:09:51] prefill: 950.7 tok/s, 4096 tok
+[02:09:53] prefill: 960.2 tok/s, 6144 tok
+[02:09:55] decode: 53.7 tok/s, 113 tok
+[02:09:57] decode: 58.9 tok/s, 237 tok
+[02:09:59] decode: 57.0 tok/s, 356 tok
+[02:10:01] decode: 59.3 tok/s, 480 tok
+[02:10:03] decode: 65.5 tok/s, 617 tok
+[02:10:05] decode: 58.4 tok/s, 739 tok
+[02:10:07] decode: 59.8 tok/s, 865 tok
+[02:10:10] decode: 61.9 tok/s, 995 tok
+[02:10:12] decode: 57.9 tok/s, 1115 tok
+[02:10:14] decode: 62.1 tok/s, 1244 tok
+[02:10:16] decode: 58.6 tok/s, 1367 tok
+[02:10:18] decode: 59.6 tok/s, 1491 tok
+[02:10:20] decode: 57.0 tok/s, 1610 tok
+[02:10:22] decode: 61.2 tok/s, 1739 tok
+[02:10:24] decode: 62.6 tok/s, 1871 tok
+[02:10:25] done: key=open model=qwen4-35b prompt=42475 tok (36303 cached) -> 1935 tok in 32.42 s, decode 59.7 tok/s, prefill 968.1 tok/s, expert hit rate 89.1%, finish=tool_calls
+[02:10:25] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=44647 tok stream=true tools=4
+[02:10:25] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:10:28] decode: 0.5 tok/s, 1 tok
+[02:10:30] decode: 60.5 tok/s, 128 tok
+[02:10:33] decode: 60.8 tok/s, 255 tok
+[02:10:35] decode: 61.5 tok/s, 378 tok
+[02:10:37] decode: 58.3 tok/s, 500 tok
+[02:10:39] decode: 52.8 tok/s, 609 tok
+[02:10:41] decode: 55.1 tok/s, 724 tok
+[02:10:43] decode: 55.4 tok/s, 839 tok
+[02:10:45] decode: 57.4 tok/s, 959 tok
+[02:10:47] decode: 11.2 tok/s, 982 tok
+[02:10:49] decode: 25.1 tok/s, 1034 tok
+[02:10:51] decode: 18.0 tok/s, 1071 tok
+[02:10:53] decode: 49.6 tok/s, 1174 tok
+[02:10:55] decode: 35.8 tok/s, 1248 tok
+[02:10:57] decode: 59.7 tok/s, 1373 tok
+[02:10:59] decode: 62.1 tok/s, 1503 tok
+[02:11:02] decode: 59.5 tok/s, 1628 tok
+[02:11:04] decode: 60.7 tok/s, 1756 tok
+[02:11:06] decode: 59.3 tok/s, 1881 tok
+[02:11:08] decode: 56.1 tok/s, 1998 tok
+[02:11:10] decode: 57.5 tok/s, 2119 tok
+[02:11:12] decode: 62.2 tok/s, 2250 tok
+[02:11:14] decode: 58.0 tok/s, 2370 tok
+[02:11:16] decode: 54.4 tok/s, 2484 tok
+[02:11:18] decode: 60.2 tok/s, 2611 tok
+[02:11:20] decode: 60.4 tok/s, 2738 tok
+[02:11:23] decode: 57.1 tok/s, 2858 tok
+[02:11:25] decode: 57.9 tok/s, 2979 tok
+[02:11:27] decode: 57.6 tok/s, 3100 tok
+[02:11:29] decode: 59.1 tok/s, 3224 tok
+[02:11:31] decode: 58.8 tok/s, 3347 tok
+[02:11:33] decode: 59.5 tok/s, 3466 tok
+[02:11:35] decode: 57.2 tok/s, 3586 tok
+[02:11:37] decode: 59.5 tok/s, 3710 tok
+[02:11:39] decode: 62.9 tok/s, 3842 tok
+[02:11:41] decode: 61.0 tok/s, 3970 tok
+[02:11:43] decode: 68.0 tok/s, 4111 tok
+[02:11:45] decode: 62.3 tok/s, 4242 tok
+[02:11:47] decode: 65.3 tok/s, 4373 tok
+[02:11:50] decode: 64.3 tok/s, 4507 tok
+[02:11:52] decode: 65.8 tok/s, 4644 tok
+[02:11:54] decode: 64.9 tok/s, 4780 tok
+[02:11:56] decode: 49.3 tok/s, 4882 tok
+[02:11:58] decode: 54.4 tok/s, 4995 tok
+[02:12:00] decode: 56.2 tok/s, 5113 tok
+[02:12:02] decode: 55.8 tok/s, 5231 tok
+[02:12:04] decode: 57.8 tok/s, 5352 tok
+[02:12:06] decode: 60.6 tok/s, 5478 tok
+[02:12:08] decode: 56.8 tok/s, 5595 tok
+[02:12:10] decode: 57.8 tok/s, 5716 tok
+[02:12:12] decode: 60.0 tok/s, 5841 tok
+[02:12:15] decode: 60.4 tok/s, 5968 tok
+[02:12:17] decode: 60.7 tok/s, 6094 tok
+[02:12:19] decode: 58.7 tok/s, 6217 tok
+[02:12:21] decode: 59.5 tok/s, 6341 tok
+[02:12:23] decode: 56.8 tok/s, 6460 tok
+[02:12:25] decode: 60.0 tok/s, 6585 tok
+[02:12:26] done: key=open model=qwen4-35b prompt=44647 tok (42471 cached) -> 6629 tok in 117.45 s, decode 56.4 tok/s, prefill 764.4 tok/s, expert hit rate 89.4%, finish=tool_calls
+[02:12:26] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51352 tok stream=true tools=4
+[02:12:26] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:12:29] prefill: 633.6 tok/s, 2048 tok
+[02:12:31] prefill: 782.2 tok/s, 4096 tok
+[02:12:33] prefill: 840.2 tok/s, 6144 tok
+[02:12:35] decode: 54.6 tok/s, 115 tok
+[02:12:37] decode: 60.7 tok/s, 241 tok
+[02:12:39] decode: 62.3 tok/s, 372 tok
+[02:12:42] decode: 59.8 tok/s, 497 tok
+[02:12:44] decode: 62.1 tok/s, 628 tok
+[02:12:46] decode: 63.9 tok/s, 763 tok
+[02:12:48] decode: 60.4 tok/s, 889 tok
+[02:12:50] decode: 58.3 tok/s, 1012 tok
+[02:12:52] decode: 63.1 tok/s, 1144 tok
+[02:12:54] decode: 61.4 tok/s, 1272 tok
+[02:12:56] decode: 56.2 tok/s, 1390 tok
+[02:12:58] decode: 60.3 tok/s, 1515 tok
+[02:13:00] decode: 56.4 tok/s, 1633 tok
+[02:13:02] decode: 57.3 tok/s, 1753 tok
+[02:13:05] decode: 57.8 tok/s, 1873 tok
+[02:13:07] decode: 58.0 tok/s, 1994 tok
+[02:13:09] decode: 58.3 tok/s, 2115 tok
+[02:13:11] decode: 56.9 tok/s, 2234 tok
+[02:13:13] decode: 58.8 tok/s, 2356 tok
+[02:13:15] decode: 60.7 tok/s, 2483 tok
+[02:13:17] decode: 58.6 tok/s, 2606 tok
+[02:13:19] done: key=open model=qwen4-35b prompt=51352 tok (44643 cached) -> 2721 tok in 45.69 s, decode 59.6 tok/s, prefill 913.6 tok/s, expert hit rate 91.9%, finish=tool_calls
+[02:13:19] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=3270 tok stream=true tools=0
+[02:13:19] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:13:21] prefill: 495.9 tok/s, 1099 tok
+[02:13:23] prefill: 502.8 tok/s, 2123 tok
+[02:13:25] decode: 10.5 tok/s, 21 tok
+[02:13:27] decode: 67.3 tok/s, 161 tok
+[02:13:30] decode: 80.3 tok/s, 328 tok
+[02:13:32] decode: 70.1 tok/s, 474 tok
+[02:13:34] decode: 72.4 tok/s, 623 tok
+[02:13:36] decode: 53.2 tok/s, 734 tok
+[02:13:38] decode: 67.1 tok/s, 875 tok
+[02:13:40] decode: 81.8 tok/s, 1047 tok
+[02:13:42] decode: 85.6 tok/s, 1227 tok
+[02:13:44] decode: 80.8 tok/s, 1397 tok
+[02:13:46] decode: 75.8 tok/s, 1556 tok
+[02:13:48] decode: 84.6 tok/s, 1734 tok
+[02:13:50] decode: 68.1 tok/s, 1875 tok
+[02:13:53] decode: 69.0 tok/s, 2020 tok
+[02:13:55] decode: 68.7 tok/s, 2164 tok
+[02:13:57] decode: 82.4 tok/s, 2337 tok
+[02:13:57] done: key=open model=qwen4-35b prompt=3270 tok (0 cached) -> 2349 tok in 31.92 s, decode 73.6 tok/s, prefill 561.3 tok/s, expert hit rate 88.2%, MTP drafts accepted 1030/1202 (85.7%), finish=stop
+[02:13:57] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=8247 tok stream=true tools=0
+[02:13:57] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:13:59] prefill: 545.8 tok/s, 1024 tok
+[02:14:01] prefill: 515.6 tok/s, 2048 tok
+[02:14:03] prefill: 509.5 tok/s, 3072 tok
+[02:14:05] prefill: 637.4 tok/s, 5120 tok
+[02:14:07] prefill: 607.5 tok/s, 6144 tok
+[02:14:09] decode: 12.5 tok/s, 26 tok
+[02:14:11] decode: 74.8 tok/s, 182 tok
+[02:14:13] decode: 73.7 tok/s, 334 tok
+[02:14:15] decode: 74.1 tok/s, 488 tok
+[02:14:17] decode: 68.0 tok/s, 624 tok
+[02:14:19] decode: 72.8 tok/s, 777 tok
+[02:14:22] decode: 72.4 tok/s, 929 tok
+[02:14:24] decode: 56.7 tok/s, 1046 tok
+[02:14:26] decode: 68.4 tok/s, 1188 tok
+[02:14:28] decode: 81.2 tok/s, 1358 tok
+[02:14:30] decode: 66.4 tok/s, 1494 tok
+[02:14:32] decode: 74.3 tok/s, 1650 tok
+[02:14:34] decode: 84.9 tok/s, 1828 tok
+[02:14:36] decode: 75.6 tok/s, 1985 tok
+[02:14:38] decode: 65.6 tok/s, 2122 tok
+[02:14:38] done: key=open model=qwen4-35b prompt=8247 tok (75 cached) -> 2138 tok in 29.87 s, decode 71.6 tok/s, prefill 700.5 tok/s, expert hit rate 89.1%, MTP drafts accepted 887/1083 (81.9%), finish=stop
+[02:14:39] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=22149 tok stream=true tools=4
+[02:14:39] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:14:42] prefill: 662.0 tok/s, 2424 tok
+[02:14:44] prefill: 774.9 tok/s, 4472 tok
+[02:14:46] prefill: 698.4 tok/s, 5496 tok
+[02:14:48] prefill: 659.2 tok/s, 6520 tok
+[02:14:51] prefill: 628.9 tok/s, 7544 tok
+[02:14:53] prefill: 680.8 tok/s, 9592 tok
+[02:14:55] prefill: 657.3 tok/s, 10616 tok
+[02:14:57] prefill: 697.5 tok/s, 12664 tok
+[02:14:59] prefill: 675.8 tok/s, 13688 tok
+[02:15:01] prefill: 660.9 tok/s, 14712 tok
+[02:15:03] prefill: 648.6 tok/s, 15736 tok
+[02:15:05] prefill: 637.8 tok/s, 16760 tok
+[02:15:07] prefill: 626.7 tok/s, 17784 tok
+[02:15:09] prefill: 617.0 tok/s, 18808 tok
+[02:15:11] prefill: 640.1 tok/s, 20856 tok
+[02:15:13] decode: 7.2 tok/s, 15 tok
+[02:15:15] decode: 59.0 tok/s, 138 tok
+[02:15:17] decode: 53.4 tok/s, 249 tok
+[02:15:20] decode: 66.4 tok/s, 388 tok
+[02:15:22] decode: 58.4 tok/s, 510 tok
+[02:15:24] decode: 46.1 tok/s, 607 tok
+[02:15:26] decode: 54.5 tok/s, 721 tok
+[02:15:28] decode: 50.5 tok/s, 827 tok
+[02:15:30] decode: 43.9 tok/s, 917 tok
+[02:15:32] decode: 19.4 tok/s, 957 tok
+[02:15:34] decode: 30.4 tok/s, 1020 tok
+[02:15:36] decode: 53.0 tok/s, 1130 tok
+[02:15:38] decode: 45.2 tok/s, 1224 tok
+[02:15:40] decode: 52.4 tok/s, 1333 tok
+[02:15:42] decode: 48.1 tok/s, 1433 tok
+[02:15:44] decode: 58.6 tok/s, 1555 tok
+[02:15:47] decode: 54.7 tok/s, 1669 tok
+[02:15:49] decode: 61.8 tok/s, 1798 tok
+[02:15:49] done: key=open model=qwen4-35b prompt=22149 tok (0 cached) -> 1802 tok in 35.83 s, decode 50.3 tok/s, prefill 649.5 tok/s, expert hit rate 88.7%, MTP drafts accepted 466/727 (64.1%), finish=tool_calls
+[02:15:49] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=24123 tok stream=true tools=4
+[02:15:49] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:15:51] decode: 37.1 tok/s, 73 tok
+[02:15:53] decode: 55.5 tok/s, 189 tok
+[02:15:55] decode: 54.4 tok/s, 302 tok
+[02:15:57] decode: 59.0 tok/s, 425 tok
+[02:15:59] decode: 58.6 tok/s, 547 tok
+[02:16:01] decode: 56.6 tok/s, 665 tok
+[02:16:03] decode: 55.7 tok/s, 781 tok
+[02:16:05] decode: 62.4 tok/s, 911 tok
+[02:16:07] decode: 55.4 tok/s, 1026 tok
+[02:16:09] decode: 59.1 tok/s, 1149 tok
+[02:16:12] decode: 55.3 tok/s, 1264 tok
+[02:16:14] decode: 54.9 tok/s, 1378 tok
+[02:16:16] decode: 57.7 tok/s, 1498 tok
+[02:16:18] decode: 61.7 tok/s, 1626 tok
+[02:16:20] decode: 52.9 tok/s, 1736 tok
+[02:16:22] decode: 53.8 tok/s, 1848 tok
+[02:16:24] decode: 57.5 tok/s, 1968 tok
+[02:16:26] decode: 61.2 tok/s, 2095 tok
+[02:16:28] decode: 55.1 tok/s, 2210 tok
+[02:16:30] decode: 62.3 tok/s, 2340 tok
+[02:16:30] done: key=open model=qwen4-35b prompt=24123 tok (23951 cached) -> 2346 tok in 40.86 s, decode 57.4 tok/s, prefill 248.0 tok/s, expert hit rate 90.9%, MTP drafts accepted 529/896 (59.0%), finish=tool_calls
+[02:16:30] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=26904 tok stream=true tools=4
+[02:16:30] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:16:32] decode: 28.7 tok/s, 57 tok
+[02:16:34] done: key=open model=qwen4-35b prompt=26904 tok (26469 cached) -> 182 tok in 2.76 s, decode 65.9 tok/s, prefill 431.9 tok/s, expert hit rate 87.8%, MTP drafts accepted 65/87 (74.7%), finish=tool_calls
+[02:16:34] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=30022 tok stream=true tools=4
+[02:16:34] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:16:37] prefill: 444.0 tok/s, 1024 tok
+[02:16:39] prefill: 465.1 tok/s, 2048 tok
+[02:16:41] decode: 41.3 tok/s, 86 tok
+[02:16:43] decode: 64.4 tok/s, 220 tok
+[02:16:45] decode: 53.1 tok/s, 331 tok
+[02:16:47] decode: 57.3 tok/s, 450 tok
+[02:16:49] decode: 63.5 tok/s, 582 tok
+[02:16:51] decode: 38.2 tok/s, 661 tok
+[02:16:53] decode: 41.0 tok/s, 746 tok
+[02:16:55] decode: 48.2 tok/s, 846 tok
+[02:16:57] decode: 53.0 tok/s, 956 tok
+[02:16:59] decode: 43.5 tok/s, 1046 tok
+[02:17:01] decode: 51.2 tok/s, 1152 tok
+[02:17:04] decode: 55.5 tok/s, 1267 tok
+[02:17:06] decode: 47.5 tok/s, 1365 tok
+[02:17:08] decode: 35.2 tok/s, 1438 tok
+[02:17:10] decode: 66.4 tok/s, 1576 tok
+[02:17:12] decode: 47.5 tok/s, 1675 tok
+[02:17:14] decode: 56.1 tok/s, 1792 tok
+[02:17:16] decode: 62.0 tok/s, 1921 tok
+[02:17:18] decode: 54.4 tok/s, 2034 tok
+[02:17:20] decode: 50.1 tok/s, 2138 tok
+[02:17:22] decode: 51.4 tok/s, 2245 tok
+[02:17:24] decode: 49.2 tok/s, 2347 tok
+[02:17:26] decode: 47.7 tok/s, 2446 tok
+[02:17:28] decode: 50.2 tok/s, 2550 tok
+[02:17:30] decode: 46.9 tok/s, 2647 tok
+[02:17:33] decode: 61.3 tok/s, 2774 tok
+[02:17:35] decode: 58.3 tok/s, 2895 tok
+[02:17:37] decode: 60.2 tok/s, 3020 tok
+[02:17:39] decode: 55.4 tok/s, 3135 tok
+[02:17:41] decode: 58.4 tok/s, 3256 tok
+[02:17:43] decode: 67.3 tok/s, 3396 tok
+[02:17:45] decode: 69.6 tok/s, 3541 tok
+[02:17:47] decode: 70.7 tok/s, 3688 tok
+[02:17:49] decode: 44.7 tok/s, 3781 tok
+[02:17:51] decode: 53.0 tok/s, 3891 tok
+[02:17:53] decode: 50.1 tok/s, 3995 tok
+[02:17:55] decode: 53.5 tok/s, 4106 tok
+[02:17:57] decode: 59.7 tok/s, 4230 tok
+[02:18:00] decode: 42.5 tok/s, 4318 tok
+[02:18:02] decode: 41.7 tok/s, 4404 tok
+[02:18:04] decode: 46.0 tok/s, 4499 tok
+[02:18:06] decode: 47.6 tok/s, 4598 tok
+[02:18:08] decode: 61.5 tok/s, 4726 tok
+[02:18:10] decode: 55.2 tok/s, 4841 tok
+[02:18:12] decode: 57.2 tok/s, 4960 tok
+[02:18:14] decode: 58.2 tok/s, 5081 tok
+[02:18:16] decode: 62.1 tok/s, 5211 tok
+[02:18:18] decode: 67.8 tok/s, 5353 tok
+[02:18:20] decode: 70.9 tok/s, 5501 tok
+[02:18:22] decode: 62.5 tok/s, 5631 tok
+[02:18:25] decode: 49.0 tok/s, 5733 tok
+[02:18:27] decode: 58.7 tok/s, 5855 tok
+[02:18:28] done: key=open model=qwen4-35b prompt=30022 tok (27086 cached) -> 5944 tok in 108.74 s, decode 54.7 tok/s, prefill 599.8 tok/s, expert hit rate 89.4%, MTP drafts accepted 1803/2578 (69.9%), finish=tool_calls
+[02:18:28] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=36221 tok stream=true tools=4
+[02:18:28] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:18:31] decode: 33.2 tok/s, 69 tok
+[02:18:33] decode: 48.8 tok/s, 170 tok
+[02:18:35] decode: 41.2 tok/s, 255 tok
+[02:18:37] decode: 48.0 tok/s, 355 tok
+[02:18:39] decode: 54.5 tok/s, 468 tok
+[02:18:41] decode: 49.6 tok/s, 571 tok
+[02:18:43] decode: 57.4 tok/s, 690 tok
+[02:18:45] decode: 53.2 tok/s, 800 tok
+[02:18:47] decode: 54.1 tok/s, 912 tok
+[02:18:49] decode: 47.4 tok/s, 1010 tok
+[02:18:51] decode: 46.0 tok/s, 1105 tok
+[02:18:54] decode: 62.4 tok/s, 1235 tok
+[02:18:56] decode: 54.5 tok/s, 1348 tok
+[02:18:58] decode: 57.1 tok/s, 1467 tok
+[02:19:00] decode: 58.5 tok/s, 1589 tok
+[02:19:02] decode: 67.7 tok/s, 1730 tok
+[02:19:04] decode: 66.4 tok/s, 1868 tok
+[02:19:06] decode: 68.2 tok/s, 2010 tok
+[02:19:08] decode: 54.3 tok/s, 2123 tok
+[02:19:10] decode: 72.8 tok/s, 2275 tok
+[02:19:12] decode: 49.9 tok/s, 2379 tok
+[02:19:14] decode: 51.9 tok/s, 2487 tok
+[02:19:16] decode: 53.1 tok/s, 2597 tok
+[02:19:18] decode: 58.8 tok/s, 2719 tok
+[02:19:21] decode: 48.7 tok/s, 2820 tok
+[02:19:23] decode: 55.9 tok/s, 2936 tok
+[02:19:25] decode: 53.9 tok/s, 3048 tok
+[02:19:27] decode: 54.3 tok/s, 3161 tok
+[02:19:29] decode: 57.7 tok/s, 3281 tok
+[02:19:31] decode: 63.8 tok/s, 3414 tok
+[02:19:33] decode: 71.9 tok/s, 3563 tok
+[02:19:35] decode: 55.8 tok/s, 3679 tok
+[02:19:37] decode: 63.5 tok/s, 3811 tok
+[02:19:39] decode: 73.9 tok/s, 3965 tok
+[02:19:41] decode: 65.3 tok/s, 4101 tok
+[02:19:43] decode: 62.1 tok/s, 4230 tok
+[02:19:46] decode: 71.2 tok/s, 4378 tok
+[02:19:48] decode: 56.6 tok/s, 4495 tok
+[02:19:50] decode: 56.8 tok/s, 4613 tok
+[02:19:52] decode: 39.6 tok/s, 4695 tok
+[02:19:54] decode: 5.8 tok/s, 4707 tok
+[02:19:56] decode: 8.8 tok/s, 4725 tok
+[02:19:58] decode: 23.6 tok/s, 4774 tok
+[02:20:00] decode: 48.0 tok/s, 4874 tok
+[02:20:02] decode: 53.5 tok/s, 4985 tok
+[02:20:04] done: key=open model=qwen4-35b prompt=36221 tok (35966 cached) -> 5074 tok in 94.44 s, decode 53.7 tok/s, prefill 246.0 tok/s, expert hit rate 88.3%, MTP drafts accepted 1640/2231 (73.5%), finish=tool_calls
+[02:20:04] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=41700 tok stream=true tools=4
+[02:20:04] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:20:06] decode: 26.8 tok/s, 56 tok
+[02:20:08] decode: 58.3 tok/s, 178 tok
+[02:20:10] decode: 62.0 tok/s, 307 tok
+[02:20:12] decode: 60.4 tok/s, 431 tok
+[02:20:14] decode: 58.8 tok/s, 554 tok
+[02:20:17] decode: 69.1 tok/s, 699 tok
+[02:20:19] decode: 56.9 tok/s, 818 tok
+[02:20:21] decode: 58.9 tok/s, 941 tok
+[02:20:23] decode: 59.7 tok/s, 1066 tok
+[02:20:25] decode: 60.7 tok/s, 1192 tok
+[02:20:27] decode: 55.6 tok/s, 1307 tok
+[02:20:29] decode: 60.7 tok/s, 1434 tok
+[02:20:31] decode: 60.2 tok/s, 1558 tok
+[02:20:33] decode: 58.9 tok/s, 1678 tok
+[02:20:35] decode: 52.5 tok/s, 1788 tok
+[02:20:37] decode: 57.5 tok/s, 1908 tok
+[02:20:39] decode: 52.0 tok/s, 2016 tok
+[02:20:42] decode: 58.8 tok/s, 2137 tok
+[02:20:44] decode: 62.0 tok/s, 2267 tok
+[02:20:46] decode: 63.7 tok/s, 2398 tok
+[02:20:48] decode: 53.4 tok/s, 2507 tok
+[02:20:50] decode: 27.1 tok/s, 2563 tok
+[02:20:52] decode: 71.6 tok/s, 2713 tok
+[02:20:54] decode: 71.0 tok/s, 2862 tok
+[02:20:56] decode: 61.2 tok/s, 2986 tok
+[02:20:58] decode: 52.7 tok/s, 3095 tok
+[02:21:00] decode: 59.8 tok/s, 3220 tok
+[02:21:02] decode: 53.7 tok/s, 3332 tok
+[02:21:04] decode: 60.5 tok/s, 3458 tok
+[02:21:06] decode: 57.4 tok/s, 3578 tok
+[02:21:08] decode: 58.6 tok/s, 3700 tok
+[02:21:11] decode: 58.3 tok/s, 3821 tok
+[02:21:13] decode: 54.3 tok/s, 3934 tok
+[02:21:15] decode: 60.1 tok/s, 4059 tok
+[02:21:17] decode: 64.0 tok/s, 4192 tok
+[02:21:19] decode: 56.3 tok/s, 4309 tok
+[02:21:21] decode: 59.4 tok/s, 4433 tok
+[02:21:23] decode: 60.8 tok/s, 4559 tok
+[02:21:25] decode: 58.7 tok/s, 4681 tok
+[02:21:27] decode: 55.6 tok/s, 4797 tok
+[02:21:29] decode: 57.1 tok/s, 4916 tok
+[02:21:31] decode: 62.6 tok/s, 5046 tok
+[02:21:33] decode: 60.5 tok/s, 5172 tok
+[02:21:36] decode: 66.2 tok/s, 5310 tok
+[02:21:38] decode: 68.7 tok/s, 5453 tok
+[02:21:40] decode: 75.8 tok/s, 5611 tok
+[02:21:42] decode: 66.2 tok/s, 5749 tok
+[02:21:44] decode: 60.3 tok/s, 5875 tok
+[02:21:46] decode: 70.0 tok/s, 6021 tok
+[02:21:48] decode: 69.1 tok/s, 6165 tok
+[02:21:50] decode: 66.7 tok/s, 6304 tok
+[02:21:52] decode: 75.9 tok/s, 6462 tok
+[02:21:54] decode: 67.9 tok/s, 6603 tok
+[02:21:56] decode: 57.6 tok/s, 6723 tok
+[02:21:58] decode: 52.4 tok/s, 6832 tok
+[02:22:01] decode: 56.3 tok/s, 6949 tok
+[02:22:03] decode: 51.9 tok/s, 7057 tok
+[02:22:05] decode: 61.4 tok/s, 7185 tok
+[02:22:07] decode: 69.7 tok/s, 7330 tok
+[02:22:09] decode: 53.3 tok/s, 7441 tok
+[02:22:11] decode: 52.5 tok/s, 7550 tok
+[02:22:13] decode: 60.9 tok/s, 7677 tok
+[02:22:15] decode: 65.0 tok/s, 7812 tok
+[02:22:17] decode: 57.2 tok/s, 7931 tok
+[02:22:19] done: key=open model=qwen4-35b prompt=41700 tok (41295 cached) -> 8015 tok in 133.57 s, decode 60.0 tok/s, prefill 323.7 tok/s, expert hit rate 88.9%, MTP drafts accepted 2376/3405 (69.8%), finish=tool_calls
+[02:22:19] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=50026 tok stream=true tools=4
+[02:22:19] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:22:21] decode: 48.0 tok/s, 100 tok
+[02:22:23] decode: 62.0 tok/s, 229 tok
+[02:22:26] decode: 58.0 tok/s, 350 tok
+[02:22:28] decode: 60.4 tok/s, 476 tok
+[02:22:30] decode: 57.5 tok/s, 596 tok
+[02:22:32] decode: 57.2 tok/s, 715 tok
+[02:22:34] decode: 56.7 tok/s, 833 tok
+[02:22:36] decode: 61.0 tok/s, 960 tok
+[02:22:37] done: key=open model=qwen4-35b prompt=50026 tok (49716 cached) -> 1012 tok in 17.15 s, decode 59.0 tok/s, prefill 341.0 tok/s, expert hit rate 90.6%, MTP drafts accepted 255/404 (63.1%), finish=tool_calls
+[02:22:37] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51602 tok stream=true tools=4
+[02:22:37] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:22:40] decode: 55.8 tok/s, 116 tok
+[02:22:42] decode: 57.4 tok/s, 235 tok
+[02:22:44] decode: 56.3 tok/s, 352 tok
+[02:22:46] decode: 59.1 tok/s, 475 tok
+[02:22:48] decode: 59.1 tok/s, 598 tok
+[02:22:50] decode: 64.6 tok/s, 732 tok
+[02:22:53] decode: 61.3 tok/s, 860 tok
+[02:22:55] decode: 65.5 tok/s, 996 tok
+[02:22:57] decode: 59.0 tok/s, 1119 tok
+[02:22:59] decode: 64.2 tok/s, 1253 tok
+[02:23:01] decode: 60.3 tok/s, 1378 tok
+[02:23:03] decode: 62.6 tok/s, 1508 tok
+[02:23:05] done: key=open model=qwen4-35b prompt=51602 tok (51039 cached) -> 1618 tok in 26.67 s, decode 60.7 tok/s, prefill 460.6 tok/s, expert hit rate 89.7%, MTP drafts accepted 474/700 (67.7%), finish=tool_calls
+[02:23:05] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=5791 tok stream=true tools=0
+[02:23:05] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:23:09] prefill: 474.1 tok/s, 2048 tok
+[02:23:11] prefill: 479.3 tok/s, 3072 tok
+[02:23:13] prefill: 602.7 tok/s, 5120 tok
+[02:23:15] decode: 29.1 tok/s, 61 tok
+[02:23:17] decode: 77.1 tok/s, 221 tok
+[02:23:20] decode: 82.2 tok/s, 393 tok
+[02:23:22] decode: 70.6 tok/s, 540 tok
+[02:23:24] decode: 76.2 tok/s, 699 tok
+[02:23:26] decode: 76.4 tok/s, 858 tok
+[02:23:28] decode: 88.7 tok/s, 1042 tok
+[02:23:30] decode: 89.5 tok/s, 1228 tok
+[02:23:32] decode: 85.9 tok/s, 1406 tok
+[02:23:34] decode: 83.7 tok/s, 1581 tok
+[02:23:36] decode: 66.7 tok/s, 1720 tok
+[02:23:38] decode: 78.9 tok/s, 1886 tok
+[02:23:40] decode: 78.3 tok/s, 2051 tok
+[02:23:43] decode: 86.3 tok/s, 2233 tok
+[02:23:45] decode: 70.7 tok/s, 2377 tok
+[02:23:47] decode: 85.1 tok/s, 2555 tok
+[02:23:49] decode: 87.7 tok/s, 2739 tok
+[02:23:51] decode: 83.5 tok/s, 2914 tok
+[02:23:53] decode: 82.0 tok/s, 3083 tok
+[02:23:54] done: key=open model=qwen4-35b prompt=5791 tok (75 cached) -> 3217 tok in 40.01 s, decode 80.4 tok/s, prefill 596.0 tok/s, expert hit rate 87.2%, MTP drafts accepted 1520/1641 (92.6%), finish=stop
+[02:23:55] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=22213 tok stream=true tools=4
+[02:23:55] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:23:57] prefill: 817.5 tok/s, 2048 tok
+[02:23:59] prefill: 667.2 tok/s, 3072 tok
+[02:24:01] prefill: 763.6 tok/s, 5120 tok
+[02:24:03] prefill: 700.3 tok/s, 6144 tok
+[02:24:05] prefill: 661.4 tok/s, 7168 tok
+[02:24:07] prefill: 712.6 tok/s, 9216 tok
+[02:24:09] prefill: 682.5 tok/s, 10240 tok
+[02:24:11] prefill: 722.5 tok/s, 12288 tok
+[02:24:14] prefill: 698.0 tok/s, 13312 tok
+[02:24:16] prefill: 726.9 tok/s, 15360 tok
+[02:24:18] prefill: 749.5 tok/s, 17408 tok
+[02:24:20] prefill: 769.4 tok/s, 19456 tok
+[02:24:22] decode: 0.5 tok/s, 1 tok
+[02:24:24] decode: 59.3 tok/s, 122 tok
+[02:24:24] done: key=open model=qwen4-35b prompt=22213 tok (1400 cached) -> 140 tok in 2.33 s, decode 60.1 tok/s, prefill 762.8 tok/s, expert hit rate 71.9%, MTP drafts accepted 64/76 (84.2%), finish=tool_calls
+[02:24:24] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=24498 tok stream=true tools=4
+[02:24:24] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:24:26] prefill: 584.7 tok/s, 1024 tok
+[02:24:28] decode: 16.2 tok/s, 34 tok
+[02:24:30] decode: 48.5 tok/s, 135 tok
+[02:24:32] decode: 25.2 tok/s, 187 tok
+[02:24:34] decode: 19.3 tok/s, 227 tok
+[02:24:36] decode: 58.2 tok/s, 349 tok
+[02:24:38] decode: 51.8 tok/s, 454 tok
+[02:24:40] decode: 57.3 tok/s, 573 tok
+[02:24:43] decode: 56.2 tok/s, 690 tok
+[02:24:45] decode: 54.4 tok/s, 803 tok
+[02:24:47] decode: 63.1 tok/s, 934 tok
+[02:24:49] decode: 57.8 tok/s, 1054 tok
+[02:24:51] decode: 51.4 tok/s, 1161 tok
+[02:24:52] done: key=open model=qwen4-35b prompt=24498 tok (22353 cached) -> 1212 tok in 24.40 s, decode 49.7 tok/s, prefill 688.6 tok/s, expert hit rate 89.2%, MTP drafts accepted 279/466 (59.9%), finish=tool_calls
+[02:24:52] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=26085 tok stream=true tools=4
+[02:24:52] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:24:53] decode: 11.6 tok/s, 14 tok
+[02:24:55] done: key=open model=qwen4-35b prompt=26085 tok (25711 cached) -> 139 tok in 2.13 s, decode 65.2 tok/s, prefill 417.2 tok/s, expert hit rate 82.3%, MTP drafts accepted 62/72 (86.1%), finish=tool_calls
+[02:24:55] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=27233 tok stream=true tools=4
+[02:24:55] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:24:57] decode: 17.6 tok/s, 37 tok
+[02:24:59] decode: 57.4 tok/s, 157 tok
+[02:25:01] decode: 50.4 tok/s, 262 tok
+[02:25:03] decode: 54.0 tok/s, 374 tok
+[02:25:05] decode: 53.9 tok/s, 486 tok
+[02:25:08] decode: 54.9 tok/s, 600 tok
+[02:25:10] decode: 63.0 tok/s, 731 tok
+[02:25:12] decode: 59.6 tok/s, 855 tok
+[02:25:14] decode: 56.8 tok/s, 973 tok
+[02:25:16] decode: 57.7 tok/s, 1093 tok
+[02:25:18] decode: 63.4 tok/s, 1225 tok
+[02:25:20] decode: 53.7 tok/s, 1337 tok
+[02:25:22] decode: 57.6 tok/s, 1457 tok
+[02:25:24] decode: 57.6 tok/s, 1577 tok
+[02:25:26] decode: 61.2 tok/s, 1704 tok
+[02:25:27] done: key=open model=qwen4-35b prompt=27233 tok (26225 cached) -> 1729 tok in 30.17 s, decode 57.3 tok/s, prefill 613.1 tok/s, expert hit rate 90.6%, MTP drafts accepted 410/678 (60.5%), finish=tool_calls
+[02:25:27] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=30168 tok stream=true tools=4
+[02:25:27] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:25:28] prefill: 617.7 tok/s, 1024 tok
+[02:25:30] decode: 44.2 tok/s, 92 tok
+[02:25:33] decode: 62.0 tok/s, 221 tok
+[02:25:35] decode: 56.2 tok/s, 338 tok
+[02:25:37] decode: 61.4 tok/s, 466 tok
+[02:25:39] decode: 59.3 tok/s, 590 tok
+[02:25:41] decode: 60.4 tok/s, 716 tok
+[02:25:43] decode: 60.6 tok/s, 842 tok
+[02:25:45] decode: 66.2 tok/s, 980 tok
+[02:25:47] decode: 57.4 tok/s, 1100 tok
+[02:25:49] decode: 57.9 tok/s, 1221 tok
+[02:25:51] decode: 62.7 tok/s, 1352 tok
+[02:25:53] decode: 60.6 tok/s, 1478 tok
+[02:25:55] decode: 53.8 tok/s, 1590 tok
+[02:25:58] decode: 60.0 tok/s, 1715 tok
+[02:26:00] decode: 58.1 tok/s, 1836 tok
+[02:26:02] decode: 62.5 tok/s, 1966 tok
+[02:26:04] decode: 57.2 tok/s, 2085 tok
+[02:26:06] decode: 62.5 tok/s, 2215 tok
+[02:26:08] decode: 60.1 tok/s, 2340 tok
+[02:26:10] decode: 58.0 tok/s, 2461 tok
+[02:26:12] decode: 62.1 tok/s, 2590 tok
+[02:26:14] decode: 50.1 tok/s, 2694 tok
+[02:26:16] decode: 63.4 tok/s, 2826 tok
+[02:26:18] decode: 70.3 tok/s, 2972 tok
+[02:26:20] decode: 59.7 tok/s, 3096 tok
+[02:26:23] decode: 73.1 tok/s, 3248 tok
+[02:26:25] decode: 67.8 tok/s, 3389 tok
+[02:26:27] decode: 80.0 tok/s, 3556 tok
+[02:26:29] decode: 75.3 tok/s, 3713 tok
+[02:26:31] decode: 56.1 tok/s, 3830 tok
+[02:26:33] decode: 50.5 tok/s, 3935 tok
+[02:26:35] decode: 62.7 tok/s, 4066 tok
+[02:26:37] decode: 60.9 tok/s, 4193 tok
+[02:26:39] decode: 73.4 tok/s, 4346 tok
+[02:26:41] decode: 61.8 tok/s, 4475 tok
+[02:26:43] decode: 62.5 tok/s, 4605 tok
+[02:26:45] decode: 63.3 tok/s, 4737 tok
+[02:26:48] decode: 54.4 tok/s, 4850 tok
+[02:26:50] decode: 67.3 tok/s, 4990 tok
+[02:26:52] decode: 70.1 tok/s, 5136 tok
+[02:26:54] decode: 61.5 tok/s, 5264 tok
+[02:26:56] decode: 76.0 tok/s, 5422 tok
+[02:26:58] decode: 80.5 tok/s, 5590 tok
+[02:27:00] decode: 73.8 tok/s, 5744 tok
+[02:27:02] decode: 84.7 tok/s, 5921 tok
+[02:27:04] decode: 87.1 tok/s, 6103 tok
+[02:27:06] decode: 85.0 tok/s, 6281 tok
+[02:27:08] decode: 84.9 tok/s, 6458 tok
+[02:27:10] decode: 76.5 tok/s, 6618 tok
+[02:27:13] decode: 72.8 tok/s, 6770 tok
+[02:27:15] decode: 80.5 tok/s, 6938 tok
+[02:27:17] decode: 83.4 tok/s, 7112 tok
+[02:27:19] decode: 79.0 tok/s, 7277 tok
+[02:27:21] decode: 83.8 tok/s, 7452 tok
+[02:27:23] decode: 80.1 tok/s, 7619 tok
+[02:27:25] decode: 87.4 tok/s, 7802 tok
+[02:27:27] decode: 83.2 tok/s, 7976 tok
+[02:27:29] decode: 72.7 tok/s, 8128 tok
+[02:27:31] decode: 78.8 tok/s, 8292 tok
+[02:27:32] done: key=open model=qwen4-35b prompt=30168 tok (28963 cached) -> 8304 tok in 122.68 s, decode 67.7 tok/s, prefill 583.6 tok/s, expert hit rate 87.6%, MTP drafts accepted 3103/3791 (81.9%), finish=tool_calls
+[02:27:32] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=38510 tok stream=true tools=4
+[02:27:32] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:27:33] decode: 28.5 tok/s, 50 tok
+[02:27:35] done: key=open model=qwen4-35b prompt=38510 tok (38472 cached) -> 149 tok in 2.99 s, decode 49.9 tok/s, prefill 110.4 tok/s, expert hit rate 68.5%, MTP drafts accepted 54/68 (79.4%), finish=tool_calls
+[02:27:45] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=38856 tok stream=true tools=4
+[02:27:45] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:27:49] decode: 2.4 tok/s, 5 tok
+[02:27:51] decode: 61.7 tok/s, 133 tok
+[02:27:52] done: key=open model=qwen4-35b prompt=38856 tok (38659 cached) -> 180 tok in 3.24 s, decode 55.5 tok/s, prefill 53.9 tok/s, expert hit rate 80.9%, MTP drafts accepted 90/91 (98.9%), finish=tool_calls
+[02:27:52] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=39074 tok stream=true tools=4
+[02:27:52] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:27:53] decode: 37.2 tok/s, 53 tok
+[02:27:55] done: key=open model=qwen4-35b prompt=39074 tok (39037 cached) -> 134 tok in 2.26 s, decode 59.4 tok/s, prefill 133.9 tok/s, expert hit rate 79.9%, MTP drafts accepted 49/62 (79.0%), finish=tool_calls
+[02:28:25] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=39333 tok stream=true tools=4
+[02:28:25] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:28:27] decode: 19.2 tok/s, 40 tok
+[02:28:29] decode: 33.4 tok/s, 109 tok
+[02:28:31] decode: 54.0 tok/s, 221 tok
+[02:28:32] done: key=open model=qwen4-35b prompt=39333 tok (39209 cached) -> 262 tok in 6.15 s, decode 42.6 tok/s, prefill 154.5 tok/s, expert hit rate 84.7%, MTP drafts accepted 83/116 (71.6%), finish=tool_calls
+[02:28:32] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=39646 tok stream=true tools=4
+[02:28:32] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:28:33] decode: 34.1 tok/s, 41 tok
+[02:28:35] decode: 53.5 tok/s, 152 tok
+[02:28:37] decode: 59.7 tok/s, 276 tok
+[02:28:39] decode: 64.4 tok/s, 410 tok
+[02:28:41] decode: 70.7 tok/s, 557 tok
+[02:28:43] decode: 62.7 tok/s, 687 tok
+[02:28:45] decode: 26.8 tok/s, 742 tok
+[02:28:47] decode: 70.6 tok/s, 888 tok
+[02:28:48] done: key=open model=qwen4-35b prompt=39646 tok (39595 cached) -> 954 tok in 16.22 s, decode 58.8 tok/s, prefill 152.9 tok/s, expert hit rate 89.9%, MTP drafts accepted 387/463 (83.6%), finish=tool_calls
+[02:28:48] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=40631 tok stream=true tools=4
+[02:28:48] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:28:49] decode: 32.0 tok/s, 35 tok
+[02:28:51] done: key=open model=qwen4-35b prompt=40631 tok (40601 cached) -> 128 tok in 2.31 s, decode 55.5 tok/s, prefill 100.3 tok/s, expert hit rate 85.3%, MTP drafts accepted 47/58 (81.0%), finish=tool_calls
+[02:28:58] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=40930 tok stream=true tools=4
+[02:28:58] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:29:00] decode: 40.7 tok/s, 85 tok
+[02:29:01] done: key=open model=qwen4-35b prompt=40930 tok (40760 cached) -> 133 tok in 1.89 s, decode 70.2 tok/s, prefill 202.9 tok/s, expert hit rate 81.8%, MTP drafts accepted 64/69 (92.8%), finish=tool_calls
+[02:29:01] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=41100 tok stream=true tools=4
+[02:29:01] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:29:02] decode: 38.5 tok/s, 55 tok
+[02:29:04] decode: 63.7 tok/s, 187 tok
+[02:29:05] done: key=open model=qwen4-35b prompt=41100 tok (41063 cached) -> 251 tok in 4.04 s, decode 62.1 tok/s, prefill 150.7 tok/s, expert hit rate 88.9%, MTP drafts accepted 85/113 (75.2%), finish=tool_calls
+[02:29:13] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=41392 tok stream=true tools=4
+[02:29:13] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:29:15] done: key=open model=qwen4-35b prompt=41392 tok (41352 cached) -> 79 tok in 1.28 s, decode 61.9 tok/s, prefill 74.5 tok/s, expert hit rate 86.1%, MTP drafts accepted 32/39 (82.1%), finish=tool_calls
+[02:29:17] image: 24x19 tokens encoded in 1.5 s
+[02:29:17] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=41962 tok stream=true tools=4
+[02:29:17] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:29:20] prefill: 240.1 tok/s, 1024 tok
+[02:29:22] prefill: 322.2 tok/s, 2048 tok
+[02:29:24] prefill: 364.0 tok/s, 3072 tok
+[02:29:26] prefill: 391.8 tok/s, 4096 tok
+[02:29:28] prefill: 490.3 tok/s, 6144 tok
+[02:29:30] prefill: 490.3 tok/s, 7168 tok
+[02:29:32] prefill: 551.4 tok/s, 9216 tok
+[02:29:34] prefill: 544.7 tok/s, 10240 tok
+[02:29:36] prefill: 539.4 tok/s, 11264 tok
+[02:29:38] prefill: 579.3 tok/s, 13312 tok
+[02:29:40] prefill: 572.0 tok/s, 14336 tok
+[02:29:42] prefill: 603.4 tok/s, 16384 tok
+[02:29:45] prefill: 595.0 tok/s, 17408 tok
+[02:29:47] prefill: 588.7 tok/s, 18432 tok
+[02:29:49] prefill: 613.4 tok/s, 20480 tok
+[02:29:51] prefill: 606.1 tok/s, 21504 tok
+[02:29:53] prefill: 626.9 tok/s, 23552 tok
+[02:29:55] prefill: 619.7 tok/s, 24576 tok
+[02:29:57] prefill: 637.6 tok/s, 26624 tok
+[02:29:59] prefill: 630.6 tok/s, 27648 tok
+[02:30:01] prefill: 624.4 tok/s, 28672 tok
+[02:30:03] prefill: 640.0 tok/s, 30720 tok
+[02:30:05] prefill: 633.7 tok/s, 31744 tok
+[02:30:08] prefill: 647.5 tok/s, 33792 tok
+[02:30:10] prefill: 641.5 tok/s, 34816 tok
+[02:30:12] prefill: 654.0 tok/s, 36864 tok
+[02:30:14] prefill: 648.2 tok/s, 37888 tok
+[02:30:16] prefill: 659.6 tok/s, 39936 tok
+[02:30:18] decode: 1.9 tok/s, 4 tok
+[02:30:20] decode: 55.3 tok/s, 119 tok
+[02:30:22] decode: 58.4 tok/s, 241 tok
+[02:30:24] decode: 56.8 tok/s, 359 tok
+[02:30:26] decode: 58.8 tok/s, 481 tok
+[02:30:28] decode: 59.5 tok/s, 605 tok
+[02:30:30] decode: 60.0 tok/s, 730 tok
+[02:30:33] decode: 60.0 tok/s, 855 tok
+[02:30:35] decode: 54.5 tok/s, 969 tok
+[02:30:37] decode: 57.5 tok/s, 1089 tok
+[02:30:39] decode: 57.0 tok/s, 1208 tok
+[02:30:41] decode: 59.9 tok/s, 1333 tok
+[02:30:43] decode: 62.4 tok/s, 1463 tok
+[02:30:45] decode: 61.5 tok/s, 1591 tok
+[02:30:47] decode: 58.1 tok/s, 1712 tok
+[02:30:49] decode: 58.8 tok/s, 1835 tok
+[02:30:51] decode: 60.5 tok/s, 1961 tok
+[02:30:53] decode: 56.1 tok/s, 2078 tok
+[02:30:55] decode: 46.1 tok/s, 2174 tok
+[02:30:57] done: key=open model=qwen4-35b prompt=41962 tok (0 cached) -> 2232 tok in 38.66 s, decode 57.7 tok/s, prefill 689.2 tok/s, expert hit rate 91.8%, finish=tool_calls
+[02:30:57] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=44216 tok stream=true tools=4
+[02:30:57] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:00] prefill: 745.4 tok/s, 2048 tok
+[02:31:01] done: key=open model=qwen4-35b prompt=44216 tok (41958 cached) -> 48 tok in 0.83 s, decode 58.1 tok/s, prefill 803.1 tok/s, expert hit rate 78.3%, finish=tool_calls
+[02:31:02] image: 36x12 tokens encoded in 1.3 s
+[02:31:02] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=44731 tok stream=true tools=4
+[02:31:02] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:04] decode: 1.4 tok/s, 3 tok
+[02:31:06] decode: 57.1 tok/s, 122 tok
+[02:31:08] decode: 57.6 tok/s, 242 tok
+[02:31:10] decode: 58.9 tok/s, 365 tok
+[02:31:12] decode: 58.6 tok/s, 487 tok
+[02:31:14] decode: 58.9 tok/s, 610 tok
+[02:31:16] decode: 59.7 tok/s, 734 tok
+[02:31:18] decode: 54.2 tok/s, 847 tok
+[02:31:20] decode: 61.0 tok/s, 974 tok
+[02:31:22] decode: 58.6 tok/s, 1096 tok
+[02:31:25] decode: 57.5 tok/s, 1216 tok
+[02:31:27] decode: 57.1 tok/s, 1335 tok
+[02:31:29] decode: 58.9 tok/s, 1458 tok
+[02:31:31] decode: 61.0 tok/s, 1585 tok
+[02:31:33] decode: 57.0 tok/s, 1704 tok
+[02:31:35] decode: 58.5 tok/s, 1826 tok
+[02:31:37] decode: 59.0 tok/s, 1949 tok
+[02:31:39] decode: 58.1 tok/s, 2070 tok
+[02:31:41] decode: 52.7 tok/s, 2180 tok
+[02:31:43] decode: 58.4 tok/s, 2302 tok
+[02:31:43] done: key=open model=qwen4-35b prompt=44731 tok (44212 cached) -> 2313 tok in 39.83 s, decode 58.1 tok/s, prefill 394.9 tok/s, expert hit rate 92.1%, finish=tool_calls
+[02:31:44] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=47094 tok stream=true tools=4
+[02:31:44] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:45] prefill: 547.5 tok/s, 1024 tok
+[02:31:47] done: key=open model=qwen4-35b prompt=47094 tok (44727 cached) -> 54 tok in 0.91 s, decode 59.4 tok/s, prefill 856.1 tok/s, expert hit rate 75.0%, finish=tool_calls
+[02:31:47] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=47413 tok stream=true tools=4
+[02:31:47] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:50] decode: 38.3 tok/s, 80 tok
+[02:31:50] done: key=open model=qwen4-35b prompt=47413 tok (47090 cached) -> 85 tok in 1.39 s, decode 61.3 tok/s, prefill 406.6 tok/s, expert hit rate 85.3%, finish=tool_calls
+[02:31:50] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=48128 tok stream=true tools=4
+[02:31:50] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:52] decode: 20.8 tok/s, 41 tok
+[02:31:54] decode: 61.3 tok/s, 169 tok
+[02:31:56] decode: 60.8 tok/s, 296 tok
+[02:31:56] done: key=open model=qwen4-35b prompt=48128 tok (47409 cached) -> 299 tok in 4.96 s, decode 60.3 tok/s, prefill 673.5 tok/s, expert hit rate 81.1%, finish=tool_calls
+[02:31:56] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=48465 tok stream=true tools=4
+[02:31:56] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:31:58] decode: 28.8 tok/s, 57 tok
+[02:32:00] decode: 58.1 tok/s, 178 tok
+[02:32:02] decode: 58.4 tok/s, 300 tok
+[02:32:04] decode: 57.5 tok/s, 420 tok
+[02:32:06] decode: 61.2 tok/s, 548 tok
+[02:32:06] done: key=open model=qwen4-35b prompt=48465 tok (48124 cached) -> 565 tok in 9.69 s, decode 58.3 tok/s, prefill 437.9 tok/s, expert hit rate 86.9%, finish=tool_calls
+[02:32:44] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=49132 tok stream=true tools=4
+[02:32:44] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:32:47] decode: 29.7 tok/s, 62 tok
+[02:32:47] done: key=open model=qwen4-35b prompt=49132 tok (48461 cached) -> 95 tok in 1.54 s, decode 61.8 tok/s, prefill 624.0 tok/s, expert hit rate 87.5%, finish=tool_calls
+[02:32:50] image: 31x21 tokens encoded in 1.4 s
+[02:32:50] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=49913 tok stream=true tools=4
+[02:32:50] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:32:51] prefill: 48.0 tok/s, 127 tok
+[02:32:53] decode: 44.8 tok/s, 93 tok
+[02:32:55] decode: 52.4 tok/s, 202 tok
+[02:32:57] decode: 58.2 tok/s, 323 tok
+[02:32:59] decode: 58.1 tok/s, 444 tok
+[02:33:01] decode: 58.8 tok/s, 566 tok
+[02:33:03] decode: 58.4 tok/s, 688 tok
+[02:33:05] decode: 54.3 tok/s, 801 tok
+[02:33:07] decode: 52.2 tok/s, 910 tok
+[02:33:07] done: key=open model=qwen4-35b prompt=49913 tok (49128 cached) -> 913 tok in 16.25 s, decode 56.2 tok/s, prefill 512.8 tok/s, expert hit rate 91.3%, finish=tool_calls
+[02:33:08] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51017 tok stream=true tools=4
+[02:33:08] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:33:09] decode: 7.6 tok/s, 15 tok
+[02:33:11] decode: 63.6 tok/s, 148 tok
+[02:33:14] decode: 57.8 tok/s, 269 tok
+[02:33:16] decode: 63.3 tok/s, 401 tok
+[02:33:17] done: key=open model=qwen4-35b prompt=51017 tok (49909 cached) -> 488 tok in 7.96 s, decode 61.3 tok/s, prefill 699.5 tok/s, expert hit rate 81.2%, finish=tool_calls
+[02:33:17] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51543 tok stream=true tools=4
+[02:33:17] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:33:20] decode: 41.2 tok/s, 86 tok
+[02:33:22] decode: 57.4 tok/s, 206 tok
+[02:33:23] done: key=open model=qwen4-35b prompt=51543 tok (51013 cached) -> 292 tok in 5.12 s, decode 57.0 tok/s, prefill 522.5 tok/s, expert hit rate 80.3%, finish=tool_calls
+[02:33:59] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51923 tok stream=true tools=4
+[02:33:59] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:34:01] decode: 29.6 tok/s, 62 tok
+[02:34:01] done: key=open model=qwen4-35b prompt=51923 tok (51539 cached) -> 76 tok in 1.28 s, decode 59.2 tok/s, prefill 380.6 tok/s, expert hit rate 83.6%, finish=tool_calls
+[02:34:03] image: 31x21 tokens encoded in 1.3 s
+[02:34:03] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=52685 tok stream=true tools=4
+[02:34:03] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:34:05] decode: 20.1 tok/s, 42 tok
+[02:34:07] decode: 57.1 tok/s, 161 tok
+[02:34:09] decode: 56.7 tok/s, 279 tok
+[02:34:12] decode: 60.4 tok/s, 405 tok
+[02:34:14] decode: 56.6 tok/s, 523 tok
+[02:34:16] decode: 61.0 tok/s, 650 tok
+[02:34:18] decode: 56.6 tok/s, 768 tok
+[02:34:20] decode: 61.2 tok/s, 896 tok
+[02:34:22] decode: 54.6 tok/s, 1010 tok
+[02:34:24] decode: 55.6 tok/s, 1126 tok
+[02:34:26] decode: 57.1 tok/s, 1245 tok
+[02:34:28] decode: 52.6 tok/s, 1354 tok
+[02:34:30] decode: 51.3 tok/s, 1461 tok
+[02:34:32] decode: 61.3 tok/s, 1589 tok
+[02:34:35] decode: 62.0 tok/s, 1718 tok
+[02:34:36] done: key=open model=qwen4-35b prompt=52685 tok (51919 cached) -> 1795 tok in 31.18 s, decode 57.6 tok/s, prefill 511.9 tok/s, expert hit rate 88.5%, finish=tool_calls
+[02:34:36] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=12718 tok stream=true tools=0
+[02:34:36] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:34:37] prefill: 98.5 tok/s, 75 tok
+[02:34:39] prefill: 385.2 tok/s, 1099 tok
+[02:34:41] prefill: 636.5 tok/s, 3147 tok
+[02:34:43] prefill: 593.0 tok/s, 4171 tok
+[02:34:45] prefill: 681.5 tok/s, 6219 tok
+[02:34:47] prefill: 737.1 tok/s, 8267 tok
+[02:34:49] prefill: 698.0 tok/s, 9291 tok
+[02:34:51] prefill: 669.9 tok/s, 10315 tok
+[02:34:53] prefill: 707.3 tok/s, 12363 tok
+[02:34:55] decode: 37.9 tok/s, 79 tok
+[02:34:57] decode: 65.9 tok/s, 216 tok
+[02:35:00] decode: 63.7 tok/s, 348 tok
+[02:35:02] decode: 69.2 tok/s, 492 tok
+[02:35:04] decode: 67.0 tok/s, 632 tok
+[02:35:06] decode: 66.7 tok/s, 771 tok
+[02:35:08] decode: 92.0 tok/s, 963 tok
+[02:35:10] decode: 87.6 tok/s, 1147 tok
+[02:35:12] decode: 83.6 tok/s, 1321 tok
+[02:35:14] decode: 76.6 tok/s, 1481 tok
+[02:35:16] decode: 80.1 tok/s, 1648 tok
+[02:35:18] decode: 72.5 tok/s, 1799 tok
+[02:35:20] decode: 66.7 tok/s, 1938 tok
+[02:35:22] decode: 67.7 tok/s, 2079 tok
+[02:35:25] decode: 72.9 tok/s, 2231 tok
+[02:35:27] decode: 76.8 tok/s, 2391 tok
+[02:35:29] decode: 77.3 tok/s, 2552 tok
+[02:35:31] decode: 75.6 tok/s, 2710 tok
+[02:35:33] decode: 80.1 tok/s, 2877 tok
+[02:35:35] decode: 59.6 tok/s, 3001 tok
+[02:35:37] decode: 76.8 tok/s, 3161 tok
+[02:35:39] decode: 85.2 tok/s, 3339 tok
+[02:35:41] decode: 81.9 tok/s, 3510 tok
+[02:35:43] decode: 90.0 tok/s, 3698 tok
+[02:35:45] decode: 87.2 tok/s, 3880 tok
+[02:35:47] done: key=open model=qwen4-35b prompt=12718 tok (0 cached) -> 4000 tok in 53.13 s, decode 75.3 tok/s, prefill 708.8 tok/s, expert hit rate 87.2%, MTP drafts accepted 1801/2014 (89.4%), finish=stop
+[02:35:47] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=17417 tok stream=true tools=4
+[02:35:47] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:35:50] prefill: 404.1 tok/s, 1024 tok
+[02:35:52] prefill: 887.0 tok/s, 4096 tok
+[02:35:54] prefill: 762.7 tok/s, 5120 tok
+[02:35:56] prefill: 821.7 tok/s, 7168 tok
+[02:35:58] prefill: 705.3 tok/s, 7622 tok
+[02:36:00] prefill: 749.8 tok/s, 9670 tok
+[02:36:02] prefill: 713.7 tok/s, 10694 tok
+[02:36:04] prefill: 749.8 tok/s, 12803 tok
+[02:36:06] prefill: 774.8 tok/s, 14851 tok
+[02:36:08] prefill: 732.5 tok/s, 15574 tok
+[02:36:10] decode: 13.4 tok/s, 28 tok
+[02:36:12] decode: 48.3 tok/s, 129 tok
+[02:36:15] decode: 56.6 tok/s, 247 tok
+[02:36:16] done: key=open model=qwen4-35b prompt=17417 tok (0 cached) -> 319 tok in 5.88 s, decode 54.2 tok/s, prefill 767.0 tok/s, expert hit rate 75.2%, finish=tool_calls
+[02:36:52] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=17824 tok stream=true tools=4
+[02:36:52] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:36:54] done: key=open model=qwen4-35b prompt=17824 tok (17413 cached) -> 39 tok in 0.61 s, decode 64.1 tok/s, prefill 378.5 tok/s, expert hit rate 81.4%, finish=tool_calls
+[02:36:56] image: 31x21 tokens encoded in 1.4 s
+[02:36:56] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=18549 tok stream=true tools=4
+[02:36:56] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:36:57] prefill: 32.4 tok/s, 71 tok
+[02:36:59] decode: 32.1 tok/s, 67 tok
+[02:37:01] decode: 50.4 tok/s, 172 tok
+[02:37:03] decode: 50.4 tok/s, 277 tok
+[02:37:05] decode: 55.1 tok/s, 392 tok
+[02:37:07] done: key=open model=qwen4-35b prompt=18549 tok (17820 cached) -> 479 tok in 9.28 s, decode 51.6 tok/s, prefill 519.0 tok/s, expert hit rate 86.7%, finish=tool_calls
+[02:37:07] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=19367 tok stream=true tools=4
+[02:37:07] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:37:09] decode: 34.1 tok/s, 71 tok
+[02:37:11] decode: 50.9 tok/s, 177 tok
+[02:37:14] decode: 57.0 tok/s, 296 tok
+[02:37:16] decode: 57.0 tok/s, 415 tok
+[02:37:18] decode: 56.2 tok/s, 532 tok
+[02:37:19] done: key=open model=qwen4-35b prompt=19367 tok (18545 cached) -> 588 tok in 10.54 s, decode 55.8 tok/s, prefill 737.8 tok/s, expert hit rate 91.1%, finish=tool_calls
+[02:37:19] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=19993 tok stream=true tools=4
+[02:37:19] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:37:20] decode: 16.4 tok/s, 18 tok
+[02:37:22] done: key=open model=qwen4-35b prompt=19993 tok (19363 cached) -> 120 tok in 2.09 s, decode 57.4 tok/s, prefill 862.1 tok/s, expert hit rate 86.1%, finish=tool_calls
+[02:37:22] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=20312 tok stream=true tools=4
+[02:37:22] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:37:24] decode: 40.7 tok/s, 85 tok
+[02:37:26] decode: 62.2 tok/s, 215 tok
+[02:37:26] done: key=open model=qwen4-35b prompt=20312 tok (19989 cached) -> 222 tok in 3.71 s, decode 59.9 tok/s, prefill 424.5 tok/s, expert hit rate 86.7%, finish=tool_calls
+[02:37:26] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=20572 tok stream=true tools=4
+[02:37:26] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:37:28] decode: 39.6 tok/s, 78 tok
+[02:37:30] decode: 54.7 tok/s, 192 tok
+[02:37:32] decode: 56.0 tok/s, 309 tok
+[02:37:34] decode: 53.7 tok/s, 421 tok
+[02:37:36] done: key=open model=qwen4-35b prompt=20572 tok (20308 cached) -> 502 tok in 8.90 s, decode 56.4 tok/s, prefill 458.0 tok/s, expert hit rate 91.0%, finish=tool_calls
+[02:37:36] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=21112 tok stream=true tools=4
+[02:37:36] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:37:36] prefill: 706.2 tok/s, 540 tok
+[02:37:38] decode: 60.4 tok/s, 126 tok
+[02:37:39] done: key=open model=qwen4-35b prompt=21112 tok (20568 cached) -> 149 tok in 2.43 s, decode 61.4 tok/s, prefill 744.0 tok/s, expert hit rate 73.3%, finish=tool_calls
+[02:38:13] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=21349 tok stream=true tools=4
+[02:38:13] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:38:15] decode: 30.8 tok/s, 64 tok
+[02:38:17] decode: 57.7 tok/s, 184 tok
+[02:38:18] done: key=open model=qwen4-35b prompt=21349 tok (21108 cached) -> 242 tok in 4.15 s, decode 58.4 tok/s, prefill 251.9 tok/s, expert hit rate 90.4%, finish=tool_calls
+[02:38:19] image: 31x21 tokens encoded in 1.3 s
+[02:38:19] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=22277 tok stream=true tools=4
+[02:38:19] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:38:21] decode: 5.3 tok/s, 11 tok
+[02:38:23] decode: 57.8 tok/s, 132 tok
+[02:38:25] decode: 53.3 tok/s, 243 tok
+[02:38:27] decode: 56.9 tok/s, 362 tok
+[02:38:29] decode: 53.1 tok/s, 473 tok
+[02:38:32] decode: 56.7 tok/s, 591 tok
+[02:38:34] decode: 56.6 tok/s, 709 tok
+[02:38:36] decode: 57.0 tok/s, 828 tok
+[02:38:38] decode: 57.5 tok/s, 948 tok
+[02:38:40] decode: 54.2 tok/s, 1061 tok
+[02:38:41] done: key=open model=qwen4-35b prompt=22277 tok (21345 cached) -> 1146 tok in 20.52 s, decode 55.9 tok/s, prefill 659.9 tok/s, expert hit rate 91.4%, finish=tool_calls
+[02:38:42] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=23461 tok stream=true tools=4
+[02:38:42] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:38:44] decode: 16.9 tok/s, 35 tok
+[02:38:46] decode: 51.2 tok/s, 141 tok
+[02:38:48] decode: 56.9 tok/s, 260 tok
+[02:38:48] done: key=open model=qwen4-35b prompt=23461 tok (22273 cached) -> 274 tok in 5.30 s, decode 51.7 tok/s, prefill 775.5 tok/s, expert hit rate 82.6%, finish=tool_calls
+[02:39:23] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=23824 tok stream=true tools=4
+[02:39:23] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:39:24] done: key=open model=qwen4-35b prompt=23824 tok (23457 cached) -> 39 tok in 0.70 s, decode 55.5 tok/s, prefill 339.6 tok/s, expert hit rate 82.2%, finish=tool_calls
+[02:39:26] image: 35x21 tokens encoded in 1.3 s
+[02:39:26] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=24633 tok stream=true tools=4
+[02:39:26] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:39:27] prefill: 32.4 tok/s, 71 tok
+[02:39:29] decode: 41.2 tok/s, 86 tok
+[02:39:31] decode: 55.2 tok/s, 201 tok
+[02:39:33] decode: 52.9 tok/s, 311 tok
+[02:39:35] decode: 50.6 tok/s, 416 tok
+[02:39:37] decode: 54.8 tok/s, 530 tok
+[02:39:39] decode: 55.3 tok/s, 645 tok
+[02:39:41] decode: 55.2 tok/s, 760 tok
+[02:39:43] decode: 55.2 tok/s, 875 tok
+[02:39:46] decode: 56.8 tok/s, 993 tok
+[02:39:48] decode: 53.3 tok/s, 1104 tok
+[02:39:49] done: key=open model=qwen4-35b prompt=24633 tok (23820 cached) -> 1209 tok in 22.09 s, decode 54.7 tok/s, prefill 618.9 tok/s, expert hit rate 89.8%, finish=tool_calls
+[02:39:50] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=25880 tok stream=true tools=4
+[02:39:50] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:39:52] decode: 19.2 tok/s, 40 tok
+[02:39:54] decode: 54.0 tok/s, 152 tok
+[02:39:56] decode: 59.2 tok/s, 275 tok
+[02:39:58] done: key=open model=qwen4-35b prompt=25880 tok (24629 cached) -> 377 tok in 6.50 s, decode 58.0 tok/s, prefill 827.4 tok/s, expert hit rate 88.4%, finish=tool_calls
+[02:39:58] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=26295 tok stream=true tools=4
+[02:39:58] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:40:00] decode: 47.0 tok/s, 98 tok
+[02:40:02] decode: 58.4 tok/s, 220 tok
+[02:40:02] done: key=open model=qwen4-35b prompt=26295 tok (25876 cached) -> 240 tok in 4.19 s, decode 57.3 tok/s, prefill 618.4 tok/s, expert hit rate 81.4%, finish=tool_calls
+[02:40:35] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=26624 tok stream=true tools=4
+[02:40:35] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:40:37] done: key=open model=qwen4-35b prompt=26624 tok (26291 cached) -> 70 tok in 1.12 s, decode 62.8 tok/s, prefill 332.5 tok/s, expert hit rate 87.2%, finish=tool_calls
+[02:40:37] decode: 33.9 tok/s, 70 tok
+[02:40:38] image: 35x21 tokens encoded in 1.2 s
+[02:40:39] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=27464 tok stream=true tools=4
+[02:40:39] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:40:39] prefill: 51.7 tok/s, 102 tok
+[02:40:41] decode: 31.1 tok/s, 65 tok
+[02:40:43] decode: 53.3 tok/s, 176 tok
+[02:40:45] decode: 55.1 tok/s, 291 tok
+[02:40:48] decode: 54.8 tok/s, 405 tok
+[02:40:50] decode: 55.9 tok/s, 521 tok
+[02:40:52] decode: 57.1 tok/s, 640 tok
+[02:40:54] decode: 53.6 tok/s, 752 tok
+[02:40:56] decode: 55.3 tok/s, 867 tok
+[02:40:57] done: key=open model=qwen4-35b prompt=27464 tok (26620 cached) -> 933 tok in 17.00 s, decode 54.9 tok/s, prefill 567.6 tok/s, expert hit rate 91.5%, finish=tool_calls
+[02:40:57] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=29388 tok stream=true tools=4
+[02:40:57] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:41:00] decode: 6.7 tok/s, 14 tok
+[02:41:02] decode: 58.5 tok/s, 136 tok
+[02:41:04] decode: 57.2 tok/s, 255 tok
+[02:41:06] decode: 54.3 tok/s, 368 tok
+[02:41:08] decode: 59.3 tok/s, 492 tok
+[02:41:10] decode: 55.0 tok/s, 607 tok
+[02:41:13] decode: 54.3 tok/s, 720 tok
+[02:41:15] decode: 51.9 tok/s, 828 tok
+[02:41:17] decode: 53.3 tok/s, 939 tok
+[02:41:19] decode: 53.6 tok/s, 1051 tok
+[02:41:21] decode: 54.9 tok/s, 1165 tok
+[02:41:22] done: key=open model=qwen4-35b prompt=29388 tok (27460 cached) -> 1224 tok in 22.22 s, decode 55.1 tok/s, prefill 741.9 tok/s, expert hit rate 93.7%, finish=tool_calls
+[02:41:22] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=31607 tok stream=true tools=4
+[02:41:22] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:41:25] prefill: 686.9 tok/s, 2048 tok
+[02:41:27] decode: 51.9 tok/s, 108 tok
+[02:41:29] decode: 55.5 tok/s, 224 tok
+[02:41:31] decode: 57.6 tok/s, 344 tok
+[02:41:33] decode: 54.6 tok/s, 458 tok
+[02:41:35] decode: 54.3 tok/s, 571 tok
+[02:41:38] decode: 47.5 tok/s, 670 tok
+[02:41:40] decode: 54.3 tok/s, 783 tok
+[02:41:42] decode: 53.2 tok/s, 894 tok
+[02:41:44] decode: 51.4 tok/s, 1001 tok
+[02:41:46] decode: 62.6 tok/s, 1132 tok
+[02:41:47] done: key=open model=qwen4-35b prompt=31607 tok (29384 cached) -> 1224 tok in 22.09 s, decode 55.4 tok/s, prefill 715.4 tok/s, expert hit rate 90.3%, finish=tool_calls
+[02:41:47] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=32869 tok stream=true tools=4
+[02:41:47] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:41:50] decode: 24.3 tok/s, 51 tok
+[02:41:52] done: key=open model=qwen4-35b prompt=32869 tok (31603 cached) -> 149 tok in 2.54 s, decode 58.6 tok/s, prefill 794.7 tok/s, expert hit rate 72.6%, finish=tool_calls
+[02:42:25] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=33107 tok stream=true tools=4
+[02:42:25] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:27] done: key=open model=qwen4-35b prompt=33107 tok (32865 cached) -> 48 tok in 0.80 s, decode 59.7 tok/s, prefill 259.1 tok/s, expert hit rate 81.3%, finish=tool_calls
+[02:42:29] image: 35x21 tokens encoded in 2.0 s
+[02:42:29] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=33925 tok stream=true tools=4
+[02:42:29] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:31] decode: 7.2 tok/s, 15 tok
+[02:42:33] decode: 49.5 tok/s, 118 tok
+[02:42:34] done: key=open model=qwen4-35b prompt=33925 tok (33103 cached) -> 169 tok in 3.22 s, decode 52.5 tok/s, prefill 427.5 tok/s, expert hit rate 86.9%, finish=tool_calls
+[02:42:35] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34130 tok stream=true tools=4
+[02:42:35] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:38] decode: 53.3 tok/s, 111 tok
+[02:42:40] done: key=open model=qwen4-35b prompt=34130 tok (33921 cached) -> 230 tok in 3.97 s, decode 58.0 tok/s, prefill 416.8 tok/s, expert hit rate 89.9%, finish=tool_calls
+[02:42:41] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34451 tok stream=true tools=4
+[02:42:41] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:43] done: key=open model=qwen4-35b prompt=34451 tok (34126 cached) -> 65 tok in 0.98 s, decode 66.0 tok/s, prefill 488.1 tok/s, expert hit rate 87.0%, finish=tool_calls
+[02:42:49] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=34558 tok stream=true tools=4
+[02:42:49] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:51] done: key=open model=qwen4-35b prompt=34558 tok (34447 cached) -> 55 tok in 0.91 s, decode 60.3 tok/s, prefill 197.2 tok/s, expert hit rate 87.2%, finish=tool_calls
+[02:42:51] image: 35x21 tokens encoded in 0.5 s
+[02:42:51] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=35383 tok stream=true tools=4
+[02:42:51] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:42:53] decode: 13.4 tok/s, 28 tok
+[02:42:55] decode: 52.0 tok/s, 136 tok
+[02:42:58] decode: 55.1 tok/s, 251 tok
+[02:43:00] decode: 53.3 tok/s, 362 tok
+[02:43:02] decode: 52.4 tok/s, 471 tok
+[02:43:04] decode: 54.4 tok/s, 584 tok
+[02:43:06] decode: 57.7 tok/s, 704 tok
+[02:43:08] decode: 47.2 tok/s, 802 tok
+[02:43:10] decode: 56.0 tok/s, 919 tok
+[02:43:12] decode: 56.6 tok/s, 1037 tok
+[02:43:14] decode: 56.7 tok/s, 1155 tok
+[02:43:16] decode: 51.3 tok/s, 1262 tok
+[02:43:18] decode: 55.2 tok/s, 1377 tok
+[02:43:20] decode: 57.1 tok/s, 1496 tok
+[02:43:22] decode: 57.2 tok/s, 1615 tok
+[02:43:25] decode: 53.7 tok/s, 1727 tok
+[02:43:27] decode: 50.9 tok/s, 1833 tok
+[02:43:29] decode: 55.9 tok/s, 1950 tok
+[02:43:31] decode: 62.2 tok/s, 2080 tok
+[02:43:31] done: key=open model=qwen4-35b prompt=35383 tok (34554 cached) -> 2092 tok in 38.23 s, decode 54.7 tok/s, prefill 621.7 tok/s, expert hit rate 91.2%, finish=tool_calls
+[02:43:31] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=37513 tok stream=true tools=4
+[02:43:31] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:43:33] prefill: 579.2 tok/s, 1024 tok
+[02:43:35] decode: 37.4 tok/s, 78 tok
+[02:43:37] decode: 56.1 tok/s, 195 tok
+[02:43:39] decode: 58.9 tok/s, 318 tok
+[02:43:41] decode: 51.6 tok/s, 425 tok
+[02:43:43] decode: 59.0 tok/s, 548 tok
+[02:43:44] done: key=open model=qwen4-35b prompt=37513 tok (35379 cached) -> 607 tok in 10.68 s, decode 56.8 tok/s, prefill 892.3 tok/s, expert hit rate 88.9%, finish=tool_calls
+[02:44:17] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=38209 tok stream=true tools=4
+[02:44:17] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:20] decode: 20.1 tok/s, 42 tok
+[02:44:21] done: key=open model=qwen4-35b prompt=38209 tok (37509 cached) -> 128 tok in 2.39 s, decode 53.5 tok/s, prefill 534.5 tok/s, expert hit rate 81.6%, finish=tool_calls
+[02:44:21] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=38352 tok stream=true tools=4
+[02:44:21] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:24] decode: 49.2 tok/s, 103 tok
+[02:44:24] done: key=open model=qwen4-35b prompt=38352 tok (38205 cached) -> 132 tok in 2.23 s, decode 59.3 tok/s, prefill 318.7 tok/s, expert hit rate 88.5%, finish=tool_calls
+[02:44:25] image: 35x9 tokens encoded in 1.0 s
+[02:44:26] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=38834 tok stream=true tools=4
+[02:44:26] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:28] decode: 26.3 tok/s, 55 tok
+[02:44:30] decode: 52.9 tok/s, 165 tok
+[02:44:32] decode: 51.6 tok/s, 272 tok
+[02:44:34] done: key=open model=qwen4-35b prompt=38834 tok (38348 cached) -> 384 tok in 6.98 s, decode 55.0 tok/s, prefill 364.8 tok/s, expert hit rate 87.9%, finish=tool_calls
+[02:44:34] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=39249 tok stream=true tools=4
+[02:44:34] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:36] decode: 39.3 tok/s, 82 tok
+[02:44:38] decode: 53.3 tok/s, 193 tok
+[02:44:40] done: key=open model=qwen4-35b prompt=39249 tok (38830 cached) -> 325 tok in 5.57 s, decode 58.4 tok/s, prefill 615.5 tok/s, expert hit rate 91.0%, finish=tool_calls
+[02:44:40] decode: 63.9 tok/s, 325 tok
+[02:44:43] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=39624 tok stream=true tools=4
+[02:44:43] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:46] decode: 39.3 tok/s, 82 tok
+[02:44:46] done: key=open model=qwen4-35b prompt=39624 tok (39245 cached) -> 116 tok in 1.92 s, decode 60.5 tok/s, prefill 488.5 tok/s, expert hit rate 90.8%, finish=tool_calls
+[02:44:49] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=53261 tok stream=true tools=4
+[02:44:49] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:44:51] prefill: 467.7 tok/s, 1024 tok
+[02:44:53] prefill: 717.7 tok/s, 3072 tok
+[02:44:55] prefill: 803.5 tok/s, 5120 tok
+[02:44:57] prefill: 847.1 tok/s, 7168 tok
+[02:45:00] prefill: 776.5 tok/s, 8192 tok
+[02:45:02] prefill: 809.9 tok/s, 10240 tok
+[02:45:04] prefill: 834.3 tok/s, 12288 tok
+[02:45:06] decode: 13.9 tok/s, 29 tok
+[02:45:07] done: key=open model=qwen4-35b prompt=53261 tok (39620 cached) -> 131 tok in 2.18 s, decode 60.0 tok/s, prefill 847.7 tok/s, expert hit rate 88.8%, finish=tool_calls
+[02:45:08] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=12730 tok stream=true tools=0
+[02:45:08] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:45:10] prefill: 482.3 tok/s, 1099 tok
+[02:45:12] prefill: 721.0 tok/s, 3147 tok
+[02:45:14] prefill: 803.5 tok/s, 5195 tok
+[02:45:16] prefill: 846.9 tok/s, 7243 tok
+[02:45:18] prefill: 873.2 tok/s, 9291 tok
+[02:45:20] prefill: 810.1 tok/s, 10315 tok
+[02:45:22] prefill: 764.8 tok/s, 11339 tok
+[02:45:24] decode: 15.4 tok/s, 32 tok
+[02:45:27] decode: 58.4 tok/s, 153 tok
+[02:45:29] decode: 59.2 tok/s, 276 tok
+[02:45:31] decode: 55.0 tok/s, 390 tok
+[02:45:33] decode: 75.8 tok/s, 548 tok
+[02:45:35] decode: 67.6 tok/s, 689 tok
+[02:45:37] decode: 62.7 tok/s, 819 tok
+[02:45:39] decode: 68.3 tok/s, 961 tok
+[02:45:41] decode: 60.7 tok/s, 1087 tok
+[02:45:43] decode: 83.7 tok/s, 1262 tok
+[02:45:45] decode: 81.9 tok/s, 1433 tok
+[02:45:47] decode: 89.9 tok/s, 1621 tok
+[02:45:49] decode: 84.2 tok/s, 1797 tok
+[02:45:52] decode: 82.8 tok/s, 1970 tok
+[02:45:54] decode: 77.7 tok/s, 2132 tok
+[02:45:56] decode: 68.8 tok/s, 2275 tok
+[02:45:58] decode: 75.1 tok/s, 2431 tok
+[02:46:00] decode: 79.2 tok/s, 2596 tok
+[02:46:02] decode: 69.6 tok/s, 2741 tok
+[02:46:04] decode: 67.9 tok/s, 2882 tok
+[02:46:06] decode: 65.2 tok/s, 3018 tok
+[02:46:08] decode: 81.0 tok/s, 3187 tok
+[02:46:10] decode: 50.2 tok/s, 3291 tok
+[02:46:12] decode: 64.4 tok/s, 3425 tok
+[02:46:14] decode: 76.2 tok/s, 3584 tok
+[02:46:17] decode: 51.8 tok/s, 3691 tok
+[02:46:19] decode: 82.7 tok/s, 3863 tok
+[02:46:21] decode: 77.7 tok/s, 4025 tok
+[02:46:22] done: key=open model=qwen4-35b prompt=12730 tok (0 cached) -> 4153 tok in 58.25 s, decode 71.3 tok/s, prefill 786.5 tok/s, expert hit rate 89.0%, MTP drafts accepted 1775/2070 (85.7%), finish=stop
+[02:46:22] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=4897 tok stream=true tools=4
+[02:46:22] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[02:46:25] prefill: 506.8 tok/s, 1400 tok
+[02:46:27] prefill: 709.9 tok/s, 3448 tok
+[02:46:29] decode: 23.6 tok/s, 49 tok
+[02:46:31] decode: 55.6 tok/s, 164 tok
+[02:46:33] decode: 70.7 tok/s, 312 tok
+[02:46:35] decode: 64.2 tok/s, 446 tok
+[02:46:37] decode: 62.6 tok/s, 576 tok
+[02:46:39] decode: 68.3 tok/s, 718 tok
+[02:46:40] done: key=open model=qwen4-35b prompt=4897 tok (0 cached) -> 738 tok in 11.89 s, decode 62.1 tok/s, prefill 845.1 tok/s, expert hit rate 88.4%, MTP drafts accepted 249/345 (72.2%), finish=stop
