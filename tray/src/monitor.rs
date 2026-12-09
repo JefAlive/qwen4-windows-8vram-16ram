@@ -11,6 +11,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui;
@@ -120,6 +121,15 @@ fn classify(exe: &str, name: &str) -> AppGroup {
         AppGroup::Opera
     } else if name.to_lowercase().starts_with("zed") {
         AppGroup::Zed
+    // WSL: lista verificada nesta maquina (Get-Process) — vmmemWSL (a VM em si,
+    // Hyper-V Dynamic Memory), wsl.exe/wsl#/wslg (clientes por sessao),
+    // wslhost.exe (host por distro) e wslservice.exe — todos cobertos pelo
+    // prefixo "wsl"/"vmmem" + wslhost no caminho do exe. NAO somar vmcompute/
+    // vmwp: sao servicos Hyper-V compartilhados entre qualquer VM/hipervisor.
+    // Obs.: o Working Set do vmmemWSL encolhe sob pressao de RAM no host
+    // (ballooning; medido 1 MB <-> ~960 MB em menos de 1 min) — e o mesmo
+    // metrico que o Gerenciador de Tarefas mostra, entao bate com ele. A
+    // leitura do vmmemWSL vem do watcher WMI (sysinfo retorna 0 p/ ele).
     } else if name.to_lowercase().starts_with("wsl")
         || name.to_lowercase().starts_with("vmmem")
         || hay.contains("wslhost")
@@ -277,6 +287,177 @@ fn parse_model_stats(log_path: &Path, server_start: Option<SystemTime>) -> Optio
 }
 
 // ---------------------------------------------------------------------------
+// Memoria do vmmemWSL via WMI
+//
+// O sysinfo CONSEGUE enumerar o vmmemWSL mas falha ao ler seus dados (medido:
+// memory=0, virtual=0, exe vazio) — ele roda na Session 0 e o OpenProcess e'
+// negado ate para processo elevado (erros 203/5). A classe WMI
+// Win32_PerfFormattedData_PerfProc_Process le os mesmos contadores de
+// performance que o Gerenciador de Tarefas usa e funciona para processos do
+// sistema. Uma thread de fundo consulta a cada 2s e o coletador le o cache.
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Copy)]
+struct VmmemMem {
+    working_set: u64,
+    private: u64,
+}
+
+/// Le uma propriedade de texto do objeto WMI.
+fn wmi_str_prop(obj: &windows::Win32::System::Wmi::IWbemClassObject, name: &str) -> Option<String> {
+    use windows::core::BSTR;
+    use windows::Win32::System::Variant::{VARIANT, VT_BSTR};
+    let mut var = VARIANT::default();
+    unsafe {
+        obj.Get(&BSTR::from(name), 0, &mut var, None, None).ok()?;
+        if var.Anonymous.Anonymous.vt.0 == VT_BSTR.0 {
+            // NAO criar um BSTR local a partir do pontuador: BSTR tem Drop
+            // (SysFreeString) e liberaria memoria pertencente ao WMI — medido,
+            // corrompia o heap e derrubava o processo. Convertimos por
+            // referencia com TryFrom<&BSTR>, sem transferir ownership.
+            let bstr_ref = &var.Anonymous.Anonymous.Anonymous.bstrVal;
+            let bstr: &BSTR = &**bstr_ref;
+            return String::try_from(bstr).ok();
+        }
+        None
+    }
+}
+
+/// Le "WorkingSetPrivate" e "PrivateBytes" do/da(s) processo(s) vmmem*.
+fn wmi_u64_prop(obj: &windows::Win32::System::Wmi::IWbemClassObject, name: &str) -> Option<u64> {
+    use windows::core::BSTR;
+    use windows::Win32::System::Variant::{VARIANT, VT_BSTR, VT_I2, VT_I4, VT_I8, VT_R8,
+        VT_UI1, VT_UI2, VT_UI4, VT_UI8};
+    let mut var = VARIANT::default();
+    unsafe {
+        let hr = obj.Get(&BSTR::from(name), 0, &mut var, None, None);
+        match hr {
+            Ok(()) => {}
+            Err(_) => return None,
+        }
+        let vt = var.Anonymous.Anonymous.vt.0;
+        Some(match vt {
+            v if v == VT_BSTR.0 => {
+                // Este provider devolve os contadores como BSTR — medido.
+                // Igual ao caso do Name: nunca criar BSTR local (Drop = SysFreeString).
+                let bstr_ref = &var.Anonymous.Anonymous.Anonymous.bstrVal;
+                let bstr: &BSTR = &**bstr_ref;
+                let s = String::try_from(bstr).ok()?;
+                s.chars().filter(|c| c.is_ascii_digit()).collect::<String>()
+                    .parse::<u64>().ok()?
+            }
+            v if v == VT_I8.0 => var.Anonymous.Anonymous.Anonymous.llVal.max(0) as u64,
+            v if v == VT_UI8.0 => var.Anonymous.Anonymous.Anonymous.ullVal,
+            v if v == VT_R8.0 => var.Anonymous.Anonymous.Anonymous.dblVal.max(0.0) as u64,
+            v if v == VT_I4.0 => var.Anonymous.Anonymous.Anonymous.lVal.max(0) as u64,
+            v if v == VT_UI4.0 => var.Anonymous.Anonymous.Anonymous.ulVal as u64,
+            v if v == VT_I2.0 => var.Anonymous.Anonymous.Anonymous.iVal.max(0) as u64,
+            v if v == VT_UI2.0 => var.Anonymous.Anonymous.Anonymous.uiVal as u64,
+            v if v == VT_UI1.0 => var.Anonymous.Anonymous.Anonymous.bVal as u64,
+            _ => return None,
+        })
+    }
+}
+
+fn query_vmmem_wmi() -> Option<VmmemMem> {
+    use windows::core::BSTR;
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx};
+    use windows::Win32::System::Wmi::{IWbemClassObject, IWbemLocator, WBEM_FLAG_FORWARD_ONLY};
+
+    // A segurança COM do processo é inicializada uma única vez no início de
+    // main() (ver tray/src/main.rs): sem ela, chamadas COM/WMI saem como
+    // identidade anônima e o WMI devolve WBEM_E_ACCESS_DENIED (0x80041003),
+    // e chamar aqui depois seria rejeitado com 0x80010119.
+
+    // Inicializa o COM para esta thread (o watcher roda em thread própria).
+    let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+
+    // CLSID da classe coclass WbemLocator (nao confundir com o IID da
+    // interface, que e' 0xdc12a687-...). Fonte: WbemCli.h (SDK Windows),
+    // DECLSPEC_UUID("4590f811-1d3a-11d0-891f-00aa004b2e24").
+    const CLSID_WBEMLOCATOR: windows::core::GUID = windows::core::GUID {
+        data1: 0x4590f811,
+        data2: 0x1d3a,
+        data3: 0x11d0,
+        data4: [0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24],
+    };
+
+    let locator: IWbemLocator = match unsafe { CoCreateInstance(&CLSID_WBEMLOCATOR, None, CLSCTX_INPROC_SERVER) } {
+        Ok(l) => l,
+        Err(_) => return None,
+    };
+    let services = match unsafe {
+        locator
+            .ConnectServer(
+                &BSTR::from("ROOT\\cimv2"),
+                &BSTR::from(""),
+                &BSTR::from(""),
+                &BSTR::from(""),
+                0,
+                &BSTR::from(""),
+                None,
+            )
+    } {
+        Ok(s) => s,
+        Err(_) => return None,
+    };
+    // Sem WHERE: o filtro server-side WQL nao funciona nesta classe de
+    // performance (medido — LIKE 'vmmem%' retornava vazio). Buscamos tudo
+    // e filtramos "vmmem" aqui, como o Gerenciador de Tarefas faz.
+    let q = "SELECT Name, WorkingSetPrivate, PrivateBytes \
+             FROM Win32_PerfFormattedData_PerfProc_Process";
+    let enum_ = match unsafe {
+        services
+            .ExecQuery(&BSTR::from("WQL"), &BSTR::from(q), WBEM_FLAG_FORWARD_ONLY, None)
+    } {
+        Ok(e) => e,
+        Err(_) => return None,
+    };
+    // IEnumWbemClassObject: le em lotes ate esgotar (ou falhar). Ltimeout
+    // longo: a primeira chamada pode levar tempo instanciando os objetos.
+    let mut batch = vec![None::<IWbemClassObject>; 32];
+    'rounds: for attempt in 0..8 {
+        let mut returned = 0u32;
+        let hr = unsafe { enum_.Next(3000, &mut batch, &mut returned) };
+        if returned > 0 {
+            for obj in batch.iter().flatten() {
+                let name = match wmi_str_prop(obj, "Name") {
+                    Some(n) => n,
+                    None => continue,
+                };
+                if name.to_lowercase().starts_with("vmmem") {
+                    let ws = wmi_u64_prop(obj, "WorkingSetPrivate");
+                    let private = wmi_u64_prop(obj, "PrivateBytes");
+                    if let (Some(ws), Some(private)) = (ws, private) {
+                        return Some(VmmemMem { working_set: ws, private });
+                    }
+                }
+            }
+        }
+        if hr.is_err() {
+            break;
+        }
+        if attempt >= 2 && returned == 0 {
+            // duas rodadas seguidas sem objetos: o enumeration realmente
+            // esta vazio (ou o provider nao entrega nesta sessao).
+            break 'rounds;
+        }
+    }
+    None
+}
+
+/// Thread de fundo: atualiza o cache do vmmem* a cada 2s.
+fn spawn_vmmem_watcher(shared: Arc<Mutex<Option<VmmemMem>>>) {
+    std::thread::spawn(move || loop {
+        match query_vmmem_wmi() {
+            Some(m) => *shared.lock().unwrap_or_else(|e| e.into_inner()) = Some(m),
+            None => {}
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    });
+}
+
+// ---------------------------------------------------------------------------
 // Coletador (thread) do painel do monitor
 // ---------------------------------------------------------------------------
 
@@ -286,6 +467,7 @@ struct Collector {
     prev_disk: HashMap<usize, (u64, u64)>,
     last_sample: Instant,
     log_path: PathBuf,
+    vmmem: Arc<Mutex<Option<VmmemMem>>>,
 }
 
 impl Collector {
@@ -297,12 +479,15 @@ impl Collector {
         )
         .unwrap_or_else(|e| panic!("sysinfo init: {e}"));
         let gpus = Gpus::new_with_refreshed_list().ok();
+        let vmmem = Arc::new(Mutex::new(None));
+        spawn_vmmem_watcher(Arc::clone(&vmmem));
         Self {
             system,
             gpus,
             prev_disk: HashMap::new(),
             last_sample: Instant::now(),
             log_path,
+            vmmem,
         }
     }
 
@@ -340,6 +525,15 @@ impl Collector {
         // ---- grupos ----
         let mut groups: HashMap<AppGroup, GroupStats> = HashMap::new();
         let mut disk_now: HashMap<usize, (u64, u64)> = HashMap::new();
+        // RAM da VM WSL vem do cache do watcher WMI — o sysinfo lista o
+        // vmmemWSL mas retorna 0 bytes para ele (processo da Session 0).
+        let vmmem_ws = self
+            .vmmem
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .map(|m| m.working_set)
+            .unwrap_or(0);
+        let mut vmmem_counted = false;
 
         for (pid, p) in self.system.processes() {
             let name = p.name().to_string_lossy().into_owned();
@@ -356,7 +550,15 @@ impl Collector {
             if let Some(u) = p.gpu_usage() {
                 *g.gpu_pct.get_or_insert(0.0) += u;
             }
-            g.ram_bytes += p.memory();
+            g.ram_bytes += if name.to_lowercase().starts_with("vmmem") {
+                // Memoria da VM do WSL via WMI (WorkingSetPrivate — o mesmo
+                // dado que o Gerenciador de Tarefas mostra na coluna "Memoria").
+                // O sysinfo retorna 0 para este processo; conta apenas uma vez
+                // (existe um unico vmmem* por host).
+                if vmmem_counted { 0 } else { vmmem_counted = true; vmmem_ws }
+            } else {
+                p.memory()
+            };
             if let Some(v) = p.gpu_memory() {
                 *g.vram_bytes.get_or_insert(0) += v;
                 proc_vram += v;
@@ -376,9 +578,11 @@ impl Collector {
         }
         self.prev_disk = disk_now;
 
-        // sysinfo (Gpu::used_memory) lê contadores de performance do Windows que
-        // nesta maquina retornam valores absurdos (~MB com GB em uso); a soma por
-        // processo (Process::gpu_memory) e a fonte confiavel para o rodape.
+        // VRAM usada: sysinfo (Gpu::used_memory) lê DXGI QueryVideoMemoryInfo e
+        // nesta maquina retorna lixo (medido: 9 MiB com ~7.5 GB em uso no
+        // nvidia-smi); a soma por processo (Process::gpu_memory) e a fonte
+        // confiavel. O total_memory() via DXGI e correto (~7.9 GB vs 8 GB
+        // fisicos) e continua vindo de first_gpu no rodape.
         if proc_vram > 0 {
             global.vram_used = Some(proc_vram);
         }
@@ -534,6 +738,7 @@ const SW_OPERA: egui::Color32 = egui::Color32::from_rgb(239, 68, 68);
 const SW_ZED: egui::Color32 = egui::Color32::from_rgb(59, 130, 246);
 const SW_WSL: egui::Color32 = egui::Color32::from_rgb(34, 197, 94);
 const SW_OTHER: egui::Color32 = egui::Color32::from_rgb(148, 163, 184);
+const SW_TOTAL: egui::Color32 = egui::Color32::from_rgb(240, 242, 250); // quadrado branco da linha TOTAL
 
 const RAM_COL: usize = 15; // largura em caracteres da coluna RAM
 const VRAM_COL: usize = 13; // largura em caracteres da coluna VRAM
@@ -809,7 +1014,7 @@ impl eframe::App for MonitorApp {
                                 (
                                     " ├── Model weights",
                                     fmt_size(weights_ram),
-                                    fmt_size_opt(weights.map(|v| v as u64 * 1024 * 1024)),
+                                    fmt_size_opt(weights),
                                 ),
                                 (" ├── KV Cache", fmt_size_opt(kv), fmt_size_opt(kv)),
                                 (" ├── mmproj", dash(), dash()),
@@ -864,15 +1069,21 @@ impl eframe::App for MonitorApp {
 
                         // ---- rodape (dentro da grade, mesmas colunas) ----
                         // Separador cinza + trecho roxo proporcional a parte do
-                        // Qwen4 na memoria total, pintado em largura total sem
-                        // ocupar uma celula da grade.
+                        // Qwen4 na memoria total, pintado em largura total do
+                        // painel. O egui avanca uma coluna por widget alocado,
+                        // entao o espaco do separador ocupa sua propria linha da
+                        // grade, fechada com end_row: assim a linha TOTAL volta a
+                        // comecar na coluna 0, alinhada com as demais.
                         let sys_frac = if ram_total > 0 {
                             qwen4.ram_bytes as f32 / ram_total as f32
                         } else {
                             0.0
                         };
                         let sep_top = ui.cursor().min.y;
-                        let sep_rect = ui.available_rect_before_wrap();
+                        let sep_rect = egui::Rect::from_two_pos(
+                            egui::pos2(ui.min_rect().min.x, sep_top),
+                            egui::pos2(ui.max_rect().max.x, sep_top + 14.0),
+                        );
                         ui.allocate_exact_size(egui::vec2(0.0, 14.0), egui::Sense::hover());
                         Self::paint_accent_separator(
                             ui.painter(),
@@ -880,20 +1091,30 @@ impl eframe::App for MonitorApp {
                             sep_top + 9.0,
                             sys_frac,
                         );
+                        ui.end_row();
 
-                        ui.label(
-                            RichText::new("TOTAL DO SISTEMA")
-                                .color(C_VALUE)
-                                .strong()
-                                .size(13.5),
-                        );
+                        // A linha TOTAL DO SISTEMA se comporta como mais um item
+                        // da lista (abaixo de "Outros"): mesmo bullet da frente,
+                        // mesma celula de nome e tudo em negrito. Em vez de
+                        // MB/GB mostra a porcentagem de uso do total.
+                        let ram_pct = if ram_total > 0 {
+                            gb(snap.global.ram_used) / gb(ram_total) * 100.0
+                        } else {
+                            0.0
+                        };
+                        ui.horizontal(|ui| {
+                            Self::swatch(ui, SW_TOTAL);
+                            ui.label(
+                                RichText::new("TOTAL DO SISTEMA")
+                                    .color(C_VALUE)
+                                    .monospace()
+                                    .strong()
+                                    .size(12.5),
+                            );
+                        });
                         Self::value_cell(
                             ui,
-                            &format!(
-                                "{:.1} / {:.1} GB",
-                                gb(snap.global.ram_used),
-                                gb(ram_total)
-                            ),
+                            &format!("{:.1}%", ram_pct),
                             RAM_COL,
                             C_VALUE,
                             true,
@@ -901,8 +1122,10 @@ impl eframe::App for MonitorApp {
                         Self::value_cell(
                             ui,
                             &match (snap.global.vram_used, vram_total) {
-                                (Some(u), Some(t)) => format!("{:.2} / {:.2} GB", gb(u), gb(t)),
-                                _ => "-- / --".into(),
+                                (Some(u), Some(t)) if t > 0 => {
+                                    format!("{:.1}%", gb(u) / gb(t) * 100.0)
+                                }
+                                _ => "--".into(),
                             },
                             VRAM_COL,
                             C_VALUE,

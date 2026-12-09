@@ -12,6 +12,19 @@ toml = "0.8"
 png = "0.17"
 eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts"] }
 sysinfo = "0.40"
+# WMI p/ ler a memoria do vmmemWSL (processo da Session 0 que o sysinfo nao
+# consegue abrir). As features so aumentam o mesmo build do windows ja usado
+# transitivamente pelo winit/tray-icon (feature unification, sem recompilar).
+windows = {
+    version = "0.62",
+    features = [
+        "Win32_Foundation",
+        "Win32_System_Com",
+        "Win32_System_Ole",
+        "Win32_System_Variant",
+        "Win32_System_Wmi",
+    ],
+}
 
 [profile.release]
 opt-level = "z"

@@ -786,6 +786,29 @@ fn run_log_viewer(path: PathBuf) -> eframe::Result {
 }
 
 fn main() {
+    // Configura a seguranca COM do processo ANTES de qualquer chamada COM.
+    // Sem isso, chamadas marshalled saem como identidade anonima e o WMI
+    // devolve WBEM_E_ACCESS_DENIED (0x80041003) — medido nesta maquina.
+    // O runtime .NET faz isso implicitamente; clientes nativos precisam.
+    unsafe {
+        use windows::Win32::System::Com::{
+            CoInitializeEx, CoInitializeSecurity, COINIT_APARTMENTTHREADED,
+            EOAC_NONE, RPC_C_AUTHN_LEVEL_DEFAULT, RPC_C_IMP_LEVEL_IMPERSONATE,
+        };
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let _ = CoInitializeSecurity(
+            None,
+            -1,
+            None,
+            None,
+            RPC_C_AUTHN_LEVEL_DEFAULT,
+            RPC_C_IMP_LEVEL_IMPERSONATE,
+            None,
+            EOAC_NONE,
+            None,
+        );
+    }
+
     let mut args = std::env::args().skip(1);
     if let Some(flag) = args.next() {
         // Instancias extras (viewer/monitor) NAO passam pelo mutex de instancia
