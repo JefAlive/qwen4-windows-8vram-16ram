@@ -1,9 +1,0 @@
-[2026-12-09 19:20:38 UTC] === Qwen4 Tray iniciando ===
-[2026-12-09 19:20:39 UTC] iniciado pid=7268 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
-Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
-[16:20:39] error: Normalmente é permitida apenas uma utilização de cada endereço de soquete (protocolo/endereço de rede/porta). (os error 10048)
-[2026-12-09 19:22:24 UTC] stop ignorado: nao esta rodando
-[2026-12-09 19:23:09 UTC] === Qwen4 Tray iniciando ===
-[2026-12-09 19:23:09 UTC] iniciado pid=17752 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
-Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
-[16:23:10] error: Normalmente é permitida apenas uma utilização de cada endereço de soquete (protocolo/endereço de rede/porta). (os error 10048)

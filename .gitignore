@@ -1,4 +1,4 @@
-/tools/
+/tools/*
 *.gguf
 *.zip
 *.whl
@@ -7,3 +7,13 @@
 Thumbs.db
 .DS_Store
 benchmark*.md
+# Artefatos de runtime/testes (nao versionar)
+qwen4-tray*.log
+*-dbg.exe
+*-new.exe
+*-old.exe
+# ---
+# Notas de teste:
+#   - Binarios de teste/debug devem ficar em tray/target/ (ignorado por tray/.gitignore).
+#   - NAO copiar qwen4-tray-dbg/new/old.exe para a raiz: o build-windows.sh ja copia
+#     somente o qwen4-tray.exe oficial.
