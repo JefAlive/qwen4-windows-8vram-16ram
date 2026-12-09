@@ -6,8 +6,10 @@ Ele inicia o `iniciar-qwen4.ps1` oculto, mostra menu na bandeja e para o servido
 ## O que faz
 - **Iniciar** / **Parar** (mata a árvore de processos)
 - **Logs** (abre `qwen4-tray.log` ao lado do `.exe`)
+- **Monitor do sistema** (abre painel estilo Gerenciador de Tarefas, tema escuro): CPU/GPU/RAM/VRAM/disco por processo (Opera, Zed, Qwen4 com breakdown por processo, WSL, outros) e estatisticas do modelo (uptime, tok/s, TTFT est., expert hit rate, MTP aceito, contexto usado, cache KV). O menu mostra um resumo abreviado `VRAM x% · RAM y%` atualizado a cada 2s.
 - **Sair** (para o servidor e fecha o tray)
 - `autostart`: sobe o servidor automaticamente ao abrir (configurável)
+- **Bolinha de status no ícone da bandeja**: verde = rodando, amarela = subindo (primeiros ~30s após iniciar), cinza = parado; o menu e o tooltip acompanham
 
 O ícone da bandeja e do `.exe` é o logo do Qwen (`assets/qwen.ico`), e cada opção do menu tem seu próprio ícone (`assets/menu/`).
 
@@ -44,4 +46,6 @@ autostart = true               # inicia o servidor ao abrir o tray
 ## Notas
 - O script é executado via `powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden`; edite `iniciar-qwen4.ps1` normalmente para mudar modelo/porta/parâmetros.
 - Log em `qwen4-tray.log` (mesma pasta do `.exe`).
+- Instância única: abrir o `.exe` duas vezes mostra um aviso e não duplica o tray (janelas de logs e do monitor, abertas pelo menu, não contam).
+- Monitor: usa `sysinfo` (GPU/CPU/RAM por processo via API nativa do Windows) e faz parsing do `qwen4-tray.log` (tail) para as estatisticas do modelo — sem `nvidia-smi`, sem regex.
 - Assets de ícone em `assets/` (fonte `.svg`, `.png` renderizados e `qwen.ico`).

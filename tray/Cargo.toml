@@ -11,6 +11,7 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 png = "0.17"
 eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts"] }
+sysinfo = "0.40"
 
 [profile.release]
 opt-level = "z"

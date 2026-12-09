@@ -1,7 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use muda::{Icon as MenuIcon, IconMenuItem, Menu, MenuEvent, PredefinedMenuItem};
+mod monitor;
+
+use monitor::MenuSummary;
+use muda::{Icon as MenuIcon, IconMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use serde::Deserialize;
+use std::ffi::c_void;
+use std::sync::mpsc::{Receiver, channel};
 use std::fs::{self, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::windows::process::CommandExt;
@@ -19,6 +24,11 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 const STATUS_POLL: Duration = Duration::from_secs(1);
 const LOG_POLL: Duration = Duration::from_millis(300);
 const MAX_LOG_LINES: usize = 4000;
+// Tempo em que o servidor é considerado "subindo" (bolinha amarela) depois do spawn,
+// antes de virar "rodando" (verde). Model grande pode demorar para carregar.
+const START_GRACE: Duration = Duration::from_secs(30);
+const SINGLE_INSTANCE_NAME: &str = "Local\\qwen4-tray-instance";
+const ERROR_ALREADY_EXISTS: u32 = 183;
 
 #[derive(Clone, Deserialize)]
 struct Config {
@@ -40,18 +50,52 @@ impl Default for Config {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Status (verde = rodando, amarelo = subindo, cinza = parado)
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Status {
+    Stopped,
+    Starting,
+    Running,
+}
+
+impl Status {
+    fn label(&self) -> &'static str {
+        match self {
+            Status::Stopped => "parado",
+            Status::Starting => "subindo...",
+            Status::Running => "rodando",
+        }
+    }
+
+    fn dot_color(&self) -> [u8; 3] {
+        match self {
+            Status::Stopped => [148, 163, 184], // cinza (slate-400)
+            Status::Starting => [234, 179, 8],  // amarelo
+            Status::Running => [34, 197, 94],   // verde
+        }
+    }
+}
+
 struct State {
     cfg: Config,
     base_dir: PathBuf,
     log_path: PathBuf,
     child: Mutex<Option<Child>>,
+    started_at: Mutex<Option<Instant>>,
+}
+
+fn write_log(log_path: &Path, msg: &str) {
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(log_path) {
+        let _ = writeln!(f, "[{}] {}", now(), msg);
+    }
 }
 
 impl State {
     fn log(&self, msg: &str) {
-        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(&self.log_path) {
-            let _ = writeln!(f, "[{}] {}", now(), msg);
-        }
+        write_log(&self.log_path, msg);
     }
 
     fn script_path(&self) -> PathBuf {
@@ -59,22 +103,39 @@ impl State {
         if p.is_absolute() { p } else { self.base_dir.join(p) }
     }
 
-    fn is_running(&self) -> bool {
+    // Maquina de estados: child ausente -> Stopped; child vivo e novo -> Starting;
+    // child vivo ha mais que START_GRACE -> Running.
+    fn status(&self) -> Status {
         let mut g = self.child.lock().unwrap();
         if let Some(child) = g.as_mut() {
             match child.try_wait() {
-                Ok(Some(_)) => { *g = None; false }
-                Ok(None) => true,
-                Err(_) => { *g = None; false }
+                Ok(Some(_)) => {
+                    *g = None;
+                    *self.started_at.lock().unwrap() = None;
+                    Status::Stopped
+                }
+                Ok(None) => {
+                    let started = *self.started_at.lock().unwrap();
+                    let started = started.unwrap_or_else(Instant::now);
+                    if started.elapsed() >= START_GRACE {
+                        Status::Running
+                    } else {
+                        Status::Starting
+                    }
+                }
+                Err(_) => {
+                    *g = None;
+                    Status::Stopped
+                }
             }
         } else {
-            false
+            Status::Stopped
         }
     }
 
     fn start(&self) {
-        if self.is_running() {
-            self.log("start ignorado: ja esta rodando");
+        if self.status() != Status::Stopped {
+            self.log("start ignorado: ja esta rodando ou subindo");
             return;
         }
         let script = self.script_path();
@@ -82,8 +143,6 @@ impl State {
             self.log(&format!("ERRO: script nao encontrado: {}", script.display()));
             return;
         }
-        let log_file = OpenOptions::new().create(true).append(true).open(&self.log_path);
-        let err_file = OpenOptions::new().create(true).append(true).open(&self.log_path);
         let mut cmd = Command::new("powershell.exe");
         cmd.args([
             "-NoProfile",
@@ -95,25 +154,37 @@ impl State {
         cmd.current_dir(script.parent().unwrap_or(&self.base_dir));
         cmd.creation_flags(CREATE_NO_WINDOW);
         cmd.stdin(Stdio::null());
-        if let Ok(f) = log_file { cmd.stdout(Stdio::from(f)); } else { cmd.stdout(Stdio::null()); }
-        if let Ok(f) = err_file { cmd.stderr(Stdio::from(f)); } else { cmd.stderr(Stdio::null()); }
+        // Um unico handle de arquivo, clonado para stdout e stderr (mais previsivel).
+        let log_file = OpenOptions::new().create(true).append(true).open(&self.log_path);
+        match log_file {
+            Ok(f) => {
+                cmd.stdout(Stdio::from(f.try_clone().expect("clone stdout")));
+                cmd.stderr(Stdio::from(f));
+            }
+            Err(_) => {
+                cmd.stdout(Stdio::null());
+                cmd.stderr(Stdio::null());
+            }
+        }
 
         match cmd.spawn() {
             Ok(child) => {
                 self.log(&format!("iniciado pid={} script={}", child.id(), script.display()));
                 *self.child.lock().unwrap() = Some(child);
+                *self.started_at.lock().unwrap() = Some(Instant::now());
             }
             Err(e) => self.log(&format!("ERRO ao iniciar: {e}")),
         }
     }
 
     fn stop(&self) {
-        let mut g = self.child.lock().unwrap();
-        let Some(child) = g.as_mut() else {
+        // Copia o pid e solta o lock ANTES de rodar o taskkill (chamada bloqueante,
+        // nao pode travar o event loop segurando o mutex).
+        let pid = self.child.lock().unwrap().as_ref().map(|c| c.id());
+        let Some(pid) = pid else {
             self.log("stop ignorado: nao esta rodando");
             return;
         };
-        let pid = child.id();
         // taskkill /T mata a arvore (powershell + servidor filho)
         let status = Command::new("taskkill")
             .args(["/PID", &pid.to_string(), "/T", "/F"])
@@ -124,20 +195,43 @@ impl State {
             Ok(s) => self.log(&format!("stop pid={pid} status={s}")),
             Err(e) => self.log(&format!("ERRO ao parar pid={pid}: {e}")),
         }
-        let _ = child.kill();
-        let _ = child.wait();
-        *g = None;
+        if let Some(child) = self.child.lock().unwrap().as_mut() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        *self.child.lock().unwrap() = None;
+        *self.started_at.lock().unwrap() = None;
+    }
+
+    // Abre uma segunda instancia deste .exe no monitor do sistema (--monitor <log>),
+    // com o mesmo caminho de log usado pelo parser de estatisticas do modelo.
+    fn spawn_monitor(&self) {
+        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("qwen4-tray.exe"));
+        let exe_dir = exe.parent().map(PathBuf::from);
+        let mut cmd = Command::new(&exe);
+        cmd.arg("--monitor")
+            .arg(&self.log_path)
+            .creation_flags(CREATE_NO_WINDOW)
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if let Some(dir) = exe_dir {
+            cmd.current_dir(dir);
+        }
+        let _ = cmd.spawn();
     }
 
     // Abre uma segunda instancia deste .exe em modo viewer de log (janela propia, tail -f).
     fn spawn_log_viewer(&self) {
         let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("qwen4-tray.exe"));
-        let _ = Command::new(exe)
-            .arg("--log-viewer")
+        let exe_dir = exe.parent().map(PathBuf::from);
+        let mut cmd = Command::new(&exe);
+        cmd.arg("--log-viewer")
             .arg(&self.log_path)
             .creation_flags(CREATE_NO_WINDOW)
-            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
-            .spawn();
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if let Some(dir) = exe_dir {
+            cmd.current_dir(dir);
+        }
+        let _ = cmd.spawn();
     }
 }
 
@@ -145,13 +239,11 @@ fn now() -> String {
     // formato simples sem deps de time
     use std::time::{SystemTime, UNIX_EPOCH};
     let secs = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-    // converte para um timestamp legivel simples (UTC) manualmente
     let days = secs / 86400;
     let time_of_day = secs % 86400;
     let h = time_of_day / 3600;
     let m = (time_of_day % 3600) / 60;
     let s = time_of_day % 60;
-    // dias desde epoch -> data aproximada nao e critica; bom o bastante pra log
     let (year, month, day) = days_to_ymd(days as i64);
     format!("{year:04}-{month:02}-{day:02} {h:02}:{m:02}:{s:02} UTC")
 }
@@ -171,10 +263,21 @@ fn days_to_ymd(mut days: i64) -> (i64, i64, i64) {
     (y, m, d)
 }
 
-fn load_config(base_dir: &Path) -> Config {
+fn load_config(base_dir: &Path, log_path: &Path) -> Config {
     let path = base_dir.join("qwen4-tray.toml");
     match fs::read_to_string(&path) {
-        Ok(s) => toml::from_str(&s).unwrap_or_default(),
+        Ok(s) => match toml::from_str::<Config>(&s) {
+            Ok(cfg) => cfg,
+            Err(e) => {
+                // Nunca engolir erro de config em silencio: usuario precisa saber
+                // por que o script/porta mudou para o padrao.
+                write_log(
+                    log_path,
+                    &format!("ERRO: config invalido em {} ({e}); usando padrao", path.display()),
+                );
+                Config::default()
+            }
+        },
         Err(_) => {
             // cria um config padrao para o usuario editar
             let default = r#"# Config do Qwen4 Tray
@@ -213,14 +316,95 @@ fn decode_png(bytes: &[u8]) -> (Vec<u8>, u32, u32) {
     (rgba, w, h)
 }
 
-fn load_tray_icon() -> TrayIcon {
-    let (rgba, w, h) = decode_png(include_bytes!("../assets/qwen-32.png"));
-    TrayIcon::from_rgba(rgba, w, h).expect("tray icon")
-}
-
 fn load_menu_icon(bytes: &[u8]) -> MenuIcon {
     let (rgba, w, h) = decode_png(bytes);
     MenuIcon::from_rgba(rgba, w, h).expect("menu icon")
+}
+
+// ---------------------------------------------------------------------------
+// Icone do tray com bolinha de status no canto inferior direito
+// ---------------------------------------------------------------------------
+
+fn blend(dst: u8, src: u8, a: f32) -> u8 {
+    (dst as f32 * (1.0 - a) + src as f32 * a).round().clamp(0.0, 255.0) as u8
+}
+
+fn shade(c: [u8; 3], f: f32) -> [u8; 3] {
+    [(c[0] as f32 * f) as u8, (c[1] as f32 * f) as u8, (c[2] as f32 * f) as u8]
+}
+
+// Desenha um circulo (anel escuro + preenchido, borda suavizada) sobre o logo do Qwen.
+fn with_dot(base: &[u8], w: u32, h: u32, color: [u8; 3]) -> TrayIcon {
+    let mut out = base.to_vec();
+    let r_fill = 5.5_f64;
+    let r_ring = 7.0_f64;
+    let cx = w as f64 - (r_ring + 1.0);
+    let cy = h as f64 - (r_ring + 1.0);
+    let ring = shade(color, 0.5);
+    let span = (r_ring + 1.5).ceil() as i32;
+    let cx_i = cx.round() as i32;
+    let cy_i = cy.round() as i32;
+    for dy in -span..=span {
+        for dx in -span..=span {
+            let (x, y) = (cx_i + dx, cy_i + dy);
+            if x < 0 || y < 0 || x >= w as i32 || y >= h as i32 {
+                continue;
+            }
+            let d = ((dx * dx + dy * dy) as f64).sqrt();
+            if d > r_ring + 0.5 {
+                continue;
+            }
+            let a = (r_ring + 0.5 - d).clamp(0.0, 1.0) as f32;
+            let c = if d <= r_fill { color } else { ring };
+            let i = ((y as usize) * w as usize + (x as usize)) * 4;
+            out[i] = blend(out[i], c[0], a);
+            out[i + 1] = blend(out[i + 1], c[1], a);
+            out[i + 2] = blend(out[i + 2], c[2], a);
+            out[i + 3] = blend(out[i + 3], 255, a);
+        }
+    }
+    TrayIcon::from_rgba(out, w, h).expect("tray icon with dot")
+}
+
+// ---------------------------------------------------------------------------
+// Instancia unica (mutex nomeado) — segunda instancia sai com aviso
+// ---------------------------------------------------------------------------
+
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn CreateMutexW(attributes: *const c_void, initial_owner: i32, name: *const u16) -> *mut c_void;
+    fn GetLastError() -> u32;
+}
+
+#[link(name = "user32")]
+extern "system" {
+    fn MessageBoxW(dialog: *const c_void, text: *const u16, caption: *const u16, kind: u32) -> i32;
+}
+
+fn ensure_single_instance() {
+    let name = wide(SINGLE_INSTANCE_NAME);
+    unsafe {
+        let handle = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+        if handle.is_null() {
+            // Falha ao criar o mutex: melhor seguir do que travar o app.
+            return;
+        }
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            let text = wide("O Qwen4 Tray ja esta aberto. Verifique a bandeja do sistema.");
+            let caption = wide("Qwen4 Tray");
+            // MB_OK | MB_ICONINFORMATION
+            MessageBoxW(std::ptr::null(), text.as_ptr(), caption.as_ptr(), 0x40);
+            // Daqui em diante o processo encerra (main volta).
+        } else {
+            // O handle do mutex precisa viver ate o processo encerrar; como pontuacao
+            // nao tem Drop, o SO fecha tudo junto com o processo (sem forget explicito).
+            let _ = handle;
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -232,33 +416,47 @@ struct App {
     tray: Option<tray_icon::TrayIcon>,
     status_item: IconMenuItem,
     toggle_item: IconMenuItem,
+    monitor_item: IconMenuItem,
+    summary_item: MenuItem,
+    menu_rx: Receiver<MenuSummary>,
     log_item: IconMenuItem,
     quit_item: IconMenuItem,
     start_icon: MenuIcon,
     stop_icon: MenuIcon,
     green_dot: MenuIcon,
-    red_dot: MenuIcon,
-    running: bool,
+    yellow_dot: MenuIcon,
+    gray_dot: MenuIcon,
+    icon_base: (Vec<u8>, u32, u32),
+    status: Status,
 }
 
 impl App {
-    // Pinta o status e o botao unico (Iniciar/Parar) conforme o servidor esteja rodando ou nao.
+    // Atualiza menu, icone do tray e tooltip conforme o status (verde/amarelo/cinza).
     fn refresh(&mut self) {
-        let running = self.state.is_running();
-        if running == self.running {
+        let st = self.state.status();
+        if st == self.status {
             return;
         }
-        self.running = running;
-        if running {
-            self.status_item.set_text("Status: rodando");
-            self.status_item.set_icon(Some(self.green_dot.clone()));
-            self.toggle_item.set_text("Parar");
-            self.toggle_item.set_icon(Some(self.stop_icon.clone()));
-        } else {
-            self.status_item.set_text("Status: parado");
-            self.status_item.set_icon(Some(self.red_dot.clone()));
+        self.status = st;
+        let (text, dot) = match st {
+            Status::Running => ("Status: rodando", &self.green_dot),
+            Status::Starting => ("Status: subindo...", &self.yellow_dot),
+            Status::Stopped => ("Status: parado", &self.gray_dot),
+        };
+        self.status_item.set_text(text);
+        self.status_item.set_icon(Some(dot.clone()));
+        if st == Status::Stopped {
             self.toggle_item.set_text("Iniciar");
             self.toggle_item.set_icon(Some(self.start_icon.clone()));
+        } else {
+            self.toggle_item.set_text("Parar");
+            self.toggle_item.set_icon(Some(self.stop_icon.clone()));
+        }
+        let name = self.state.cfg.name.as_str();
+        if let Some(tray) = &self.tray {
+            let (base, w, h) = &self.icon_base;
+            let _ = tray.set_icon(Some(with_dot(base, *w, *h, st.dot_color())));
+            let _ = tray.set_tooltip(Some(format!("{} — {}", name, st.label())));
         }
     }
 }
@@ -272,12 +470,14 @@ impl ApplicationHandler for App {
         // processa eventos de menu
         while let Ok(ev) = MenuEvent::receiver().try_recv() {
             if ev.id == self.toggle_item.id() {
-                if self.state.is_running() {
-                    self.state.stop();
-                } else {
+                if self.state.status() == Status::Stopped {
                     self.state.start();
+                } else {
+                    self.state.stop();
                 }
                 self.refresh();
+            } else if ev.id == self.monitor_item.id() {
+                self.state.spawn_monitor();
             } else if ev.id == self.log_item.id() {
                 self.state.spawn_log_viewer();
             } else if ev.id == self.quit_item.id() {
@@ -289,6 +489,16 @@ impl ApplicationHandler for App {
         // consome eventos do tray (clique) para nao acumular
         while let Ok(_ev) = TrayIconEvent::receiver().try_recv() {}
 
+        // resumo abreviado vindo da thread coletora (VRAM/RAM no menu)
+        while let Ok(sum) = self.menu_rx.try_recv() {
+            let vram = sum
+                .vram_pct()
+                .map(|v| format!("{:.0}%", v))
+                .unwrap_or_else(|| "--".into());
+            self.summary_item
+                .set_text(format!("VRAM {} · RAM {:.0}%", vram, sum.ram_pct()));
+        }
+
         self.refresh();
         event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now() + STATUS_POLL));
     }
@@ -297,9 +507,9 @@ impl ApplicationHandler for App {
 fn run_tray() {
     let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("."));
     let base_dir = exe.parent().unwrap_or(Path::new(".")).to_path_buf();
-    let cfg = load_config(&base_dir);
     let log_path = base_dir.join("qwen4-tray.log");
-    let state = Arc::new(State { cfg: cfg.clone(), base_dir, log_path, child: Mutex::new(None) });
+    let cfg = load_config(&base_dir, &log_path);
+    let state = Arc::new(State { cfg: cfg.clone(), base_dir, log_path, child: Mutex::new(None), started_at: Mutex::new(None) });
 
     state.log("=== Qwen4 Tray iniciando ===");
 
@@ -308,10 +518,18 @@ fn run_tray() {
     let start_icon = load_menu_icon(include_bytes!("../assets/menu/start-32.png"));
     let stop_icon = load_menu_icon(include_bytes!("../assets/menu/stop-32.png"));
     let green_dot = load_menu_icon(include_bytes!("../assets/menu/dot-green-32.png"));
-    let red_dot = load_menu_icon(include_bytes!("../assets/menu/dot-red-32.png"));
+    let yellow_dot = load_menu_icon(include_bytes!("../assets/menu/dot-yellow-32.png"));
+    let gray_dot = load_menu_icon(include_bytes!("../assets/menu/dot-gray-32.png"));
 
-    let status_item = IconMenuItem::new("Status: parado", false, Some(red_dot.clone()), None);
+    let status_item = IconMenuItem::new("Status: parado", false, Some(gray_dot.clone()), None);
     let toggle_item = IconMenuItem::new("Iniciar", true, Some(start_icon.clone()), None);
+    let monitor_item = IconMenuItem::new(
+        "Monitor do sistema",
+        true,
+        Some(load_menu_icon(include_bytes!("../assets/menu/monitor-32.png"))),
+        None,
+    );
+    let summary_item = MenuItem::new("VRAM -- · RAM --", false, None);
     let log_item = IconMenuItem::new(
         "Logs",
         true,
@@ -329,36 +547,53 @@ fn run_tray() {
     let _ = menu.append(&status_item);
     let _ = menu.append(&PredefinedMenuItem::separator());
     let _ = menu.append(&toggle_item);
+    let _ = menu.append(&monitor_item);
+    let _ = menu.append(&summary_item);
     let _ = menu.append(&log_item);
     let _ = menu.append(&PredefinedMenuItem::separator());
     let _ = menu.append(&quit_item);
 
-    let icon = load_tray_icon();
-    let tooltip = format!("{} - servidor local", cfg.name);
-    let tray = TrayIconBuilder::new()
-        .with_menu(Box::new(menu))
-        .with_tooltip(tooltip)
-        .with_icon(icon)
-        .build()
-        .expect("tray");
+    let icon_base = decode_png(include_bytes!("../assets/qwen-32.png"));
 
-    if cfg.autostart {
-        state.start();
-    }
+    // Thread coletora leve (memoria + GPU global) para o resumo abreviado no menu.
+    let (menu_tx, menu_rx) = channel::<MenuSummary>();
+    monitor::spawn_menu_sampler(menu_tx);
 
     let mut app = App {
         state,
-        tray: Some(tray),
+        tray: None,
         status_item,
         toggle_item,
+        monitor_item,
+        summary_item,
+        menu_rx,
         log_item,
         quit_item,
         start_icon,
         stop_icon,
         green_dot,
-        red_dot,
-        running: false,
+        yellow_dot,
+        gray_dot,
+        icon_base,
+        status: Status::Stopped,
     };
+
+    let (base, w, h) = &app.icon_base;
+    let tray = TrayIconBuilder::new()
+        .with_menu(Box::new(menu))
+        .with_tooltip(format!("{} — {}", cfg.name, Status::Stopped.label()))
+        .with_icon(with_dot(base, *w, *h, Status::Stopped.dot_color()))
+        .build()
+        .expect("tray");
+    app.tray = Some(tray);
+
+    if cfg.autostart {
+        app.state.start();
+    }
+
+    // Garante que o icone/menu reflitam o estado real (ex.: autostart -> "subindo...")
+    app.refresh();
+
     let _ = event_loop.run_app(&mut app);
 }
 
@@ -370,14 +605,16 @@ struct LogFile {
     path: PathBuf,
     file: Option<fs::File>,
     offset: u64,
-    partial: String,
+    // Bytes ainda nao atribuidos a uma linha completa (preservados como bytes
+    // brutos para nao corromper caracteres multibyte divididos entre chunks).
+    partial: Vec<u8>,
     lines: Vec<String>,
     version: u64,
 }
 
 impl LogFile {
     fn new(path: PathBuf) -> Self {
-        Self { path, file: None, offset: 0, partial: String::new(), lines: Vec::new(), version: 0 }
+        Self { path, file: None, offset: 0, partial: Vec::new(), lines: Vec::new(), version: 0 }
     }
 
     fn poll(&mut self) {
@@ -435,20 +672,20 @@ impl LogFile {
 
     fn append_bytes(&mut self, bytes: &[u8]) {
         let mut combined = std::mem::take(&mut self.partial);
-        combined.push_str(&String::from_utf8_lossy(bytes));
+        combined.extend_from_slice(bytes);
         let mut new_lines: Vec<String> = Vec::new();
         let mut rest = 0usize;
-        for (i, ch) in combined.char_indices() {
-            if ch == '\n' {
-                let mut line = &combined[rest..i];
-                if let Some(stripped) = line.strip_suffix('\r') {
-                    line = stripped;
-                }
-                new_lines.push(line.to_string());
-                rest = i + 1;
-            }
+        // Divide apenas em bordas de linha: o resto (possivel char multibyte parcial)
+        // fica preservado em bytes brutos para o proximo chunk.
+        while let Some(nl) = combined[rest..].iter().position(|&b| b == b'\n') {
+            let start = rest;
+            let end = rest + nl;
+            let line = &combined[start..end];
+            let line = if line.ends_with(b"\r") { &line[..line.len() - 1] } else { line };
+            new_lines.push(String::from_utf8_lossy(line).into_owned());
+            rest = end + 1;
         }
-        self.partial = combined[rest..].to_string();
+        self.partial = combined[rest..].to_vec();
         self.lines.extend(new_lines);
         self.trim();
         self.version = self.version.wrapping_add(1);
@@ -465,7 +702,7 @@ impl LogFile {
         let mut s = self.lines.join("\n");
         if !self.partial.is_empty() {
             s.push('\n');
-            s.push_str(&self.partial);
+            s.push_str(&String::from_utf8_lossy(&self.partial));
         }
         s
     }
@@ -551,6 +788,18 @@ fn run_log_viewer(path: PathBuf) -> eframe::Result {
 fn main() {
     let mut args = std::env::args().skip(1);
     if let Some(flag) = args.next() {
+        // Instancias extras (viewer/monitor) NAO passam pelo mutex de instancia
+        // unica (usuario pode abrir mais de uma janela).
+        if flag == "--monitor" {
+            let path = args
+                .next()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("qwen4-tray.log"));
+            if let Err(e) = monitor::run_monitor(path) {
+                write_log(&PathBuf::from("qwen4-tray.log"), &format!("ERRO ao abrir monitor: {e}"));
+            }
+            return;
+        }
         if flag == "--log-viewer" {
             let path = args
                 .next()
@@ -560,5 +809,6 @@ fn main() {
             return;
         }
     }
+    ensure_single_instance();
     run_tray();
 }
