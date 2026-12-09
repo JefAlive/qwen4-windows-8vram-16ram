@@ -1,7 +1,4 @@
-/llama/
-/rustingstrata/
-/Qwen4-35B-A3B-GGUF/
-/loras/
+/tools/
 *.gguf
 *.zip
 *.whl

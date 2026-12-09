@@ -1,8 +1,8 @@
 # Benchmark do llama-server (Qwen4) via API OpenAI-compativel.
-# Requer o llama-server JA RODANDO (iniciar-qwen4.ps1).
+# Requer o llama-server JA RODANDO (scripts\iniciar-qwen4.ps1).
 #
 # Uso basico (PowerShell no Windows):
-#   powershell -ExecutionPolicy Bypass -File .\benchmark-qwen4.ps1
+#   powershell -ExecutionPolicy Bypass -File .\scripts\benchmark-qwen4.ps1
 #
 # Opcoes:
 #   -BaseUrl http://127.0.0.1:8081
@@ -121,7 +121,7 @@ try {
     $null = Invoke-RestMethod -Uri "$BaseUrl/health" -TimeoutSec 10
 } catch {
     Write-Host "[bench] ERRO: servidor nao respondeu em $BaseUrl/health" -ForegroundColor Red
-    Write-Host "[bench] Inicie o llama-server (iniciar-qwen4.ps1) e tente de novo." -ForegroundColor Red
+    Write-Host "[bench] Inicie o llama-server (scripts\iniciar-qwen4.ps1) e tente de novo." -ForegroundColor Red
     Write-Host "[bench] Detalhe: $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }

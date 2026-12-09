@@ -40,7 +40,7 @@ struct Config {
     autostart: bool,
 }
 
-fn default_script() -> String { "iniciar-qwen4.ps1".into() }
+fn default_script() -> String { "scripts\\iniciar-qwen4.ps1".into() }
 fn default_name() -> String { "Qwen4".into() }
 fn default_autostart() -> bool { true }
 
@@ -282,7 +282,7 @@ fn load_config(base_dir: &Path, log_path: &Path) -> Config {
             // cria um config padrao para o usuario editar
             let default = r#"# Config do Qwen4 Tray
 # Caminho do script (relativo a este .exe ou absoluto)
-script = "iniciar-qwen4.ps1"
+script = "scripts\\iniciar-qwen4.ps1"
 # Nome exibido no tray
 name = "Qwen4"
 # Iniciar o servidor automaticamente ao abrir o tray

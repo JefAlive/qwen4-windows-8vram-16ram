@@ -3,10 +3,10 @@ $ProgressPreference = "SilentlyContinue"
 
 # === CONFIGURACAO ===
 $BaseDir   = Join-Path $HOME "Qwen4"
-$LlamaDir  = Join-Path $BaseDir "llama"
-$StrataDir = Join-Path $BaseDir "rustingstrata"
-$ModelDir  = Join-Path $BaseDir "Qwen4-35B-A3B-GGUF"
-$LoraDir   = Join-Path $BaseDir "loras"
+$LlamaDir  = Join-Path $BaseDir "tools\llama"
+$StrataDir = Join-Path $BaseDir "tools\rustingstrata"
+$ModelDir  = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF"
+$LoraDir   = Join-Path $BaseDir "tools\loras"
 
 # Opcoes para 8GB VRAM + 16GB RAM (8V16D):
 #   "UD-IQ2_XXS" -> 23.4 GB download | 11.9 GB ativos | ~93.6% precisao (padrao atual, mais folga de RAM)
@@ -484,7 +484,9 @@ $runScript = $runScript.
     Replace("__LORA_FILE__", $loraFile).
     Replace("__MMPROJ_FILE__", $mmprojPath)
 
-Set-Content -Path (Join-Path $BaseDir "iniciar-qwen4.ps1") -Value $runScript -Encoding UTF8
+$scriptsDir = Join-Path $BaseDir "scripts"
+if (-not (Test-Path $scriptsDir)) { New-Item -ItemType Directory -Force -Path $scriptsDir | Out-Null }
+Set-Content -Path (Join-Path $scriptsDir "iniciar-qwen4.ps1") -Value $runScript -Encoding UTF8
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($isAdmin) {
@@ -499,6 +501,6 @@ if ($isAdmin) {
 }
 
 Write-Host "`nPRONTO! Para iniciar o servidor:" -ForegroundColor Green
-Write-Host "  powershell -ExecutionPolicy Bypass -File `"$BaseDir\iniciar-qwen4.ps1`"" -ForegroundColor Yellow
+Write-Host "  powershell -ExecutionPolicy Bypass -File `"$BaseDir\scripts\iniciar-qwen4.ps1`"" -ForegroundColor Yellow
 Write-Host "Depois, dentro do Ubuntu WSL na pasta do seu projeto, rode apenas:" -ForegroundColor Green
 Write-Host "  pi" -ForegroundColor Yellow

@@ -9,17 +9,23 @@ Inclui o **reconhecimento de imagens do próprio Qwen4** via `mmproj-BF16.gguf` 
 No **PowerShell** (dentro da pasta do repositório):
 
 ```powershell
-# 1. Baixa llama.cpp + modelo + mmproj (~24 GB, UD-IQ2_XXS) em %USERPROFILE%\Qwen4 e gera os caminhos do usuário
-powershell -ExecutionPolicy Bypass -File .\instalar-qwen4.ps1
+# 1. Baixa llama.cpp + modelo + mmproj (~24 GB, UD-IQ2_XXS) em %USERPROFILE%\Qwen4\tools e gera os caminhos do usuário
+powershell -ExecutionPolicy Bypass -File .\scripts\instalar-qwen4.ps1
 
 # 2. Inicia o servidor (mantenha aberto)
-powershell -ExecutionPolicy Bypass -File .\iniciar-qwen4.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\iniciar-qwen4.ps1
 
 # 3. Em outro PowerShell, roda o benchmark e gera o benchmark-qwen4.md
-powershell -ExecutionPolicy Bypass -File .\benchmark-qwen4.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\benchmark-qwen4.ps1
 ```
 
-> Rode `instalar-qwen4.ps1` primeiro em qualquer máquina nova, pois ele reescreve o `iniciar-qwen4.ps1` com os caminhos locais e já deixa a visão habilitada.
+> Rode `scripts\instalar-qwen4.ps1` primeiro em qualquer máquina nova, pois ele reescreve o `scripts\iniciar-qwen4.ps1` com os caminhos locais e já deixa a visão habilitada.
+
+## Estrutura
+
+- `scripts\` — scripts PowerShell/Python (instalação, inicialização, benchmark, ferramentas de debug)
+- `tools\` — artefatos grandes e binários (não versionados): `llama\`, `rustingstrata\`, `Qwen4-35B-A3B-GGUF\`, `loras\`
+- `tray\` — código-fonte do app de bandeja (Rust/egui) + referências de design
 
 ## Reconhecimento de imagens
 
@@ -44,14 +50,14 @@ Com `$UsarVisao = $true`, o servidor carrega o `mmproj-BF16.gguf` e aceita image
 
 Se quiser que sua IA (Claude Code, Codex, Cursor, etc.) ajuste tudo para a sua máquina, mande este prompt para ela:
 
-> *"Verifique minha CPU, RAM e VRAM disponível. Leia `instalar-qwen4.ps1`, `iniciar-qwen4.ps1` e `benchmark-qwen4.ps1`, ajuste os parâmetros para maximizar tok/s mantendo de 0,5 a 1 GB de folga na VRAM, e rode o benchmark antes e depois para comparar TTFT, prefill e decode."*
+> *"Verifique minha CPU, RAM e VRAM disponível. Leia `scripts\instalar-qwen4.ps1`, `scripts\iniciar-qwen4.ps1` e `scripts\benchmark-qwen4.ps1`, ajuste os parâmetros para maximizar tok/s mantendo de 0,5 a 1 GB de folga na VRAM, e rode o benchmark antes e depois para comparar TTFT, prefill e decode."*
 
 ### Referência rápida de parâmetros
 
-- **`instalar-qwen4.ps1`**:
+- **`scripts\instalar-qwen4.ps1`**:
   - `$Quant`: `UD-IQ2_XXS` (padrão, mais folga de RAM), `UD-IQ2_XS` (um pouco mais de qualidade), `UD-IQ3_XXS` (apertado em 16 GB).
   - `$BaixarVisao`: `$true` (padrão) baixa o `mmproj-BF16.gguf` (+~0,9 GB) para análise de imagens.
-- **`iniciar-qwen4.ps1`**:
+- **`scripts\iniciar-qwen4.ps1`**:
   - `$UsarVisao`: `$true` (padrão) carrega o mmproj e habilita o reconhecimento de imagens do próprio Qwen4. Use `$false` para economizar ~0,9 GB de VRAM/RAM quando for só código.
   - `$ModoRapido`: `$true` (respostas diretas) | `$false` (raciocínio/código).
   - `$UsarMTP`: decodificação especulativa (testar ligado/desligado).
@@ -59,12 +65,12 @@ Se quiser que sua IA (Claude Code, Codex, Cursor, etc.) ajuste tudo para a sua m
   - `-c`: contexto (`65536` padrão; `32768`/`16384` opcionais) — reduzir ajuda na folga de RAM.
   - `-t` / `-tb`: threads da CPU (testar próximo aos núcleos físicos).
   - `-b` / `-ub`: batch size (reduzir se o prefill ficar instável).
-- **`benchmark-qwen4.ps1`**:
+- **`scripts\benchmark-qwen4.ps1`**:
   - Flags opcionais: `-Runs 5 -LongReps 800 -OutputFile .\meu-benchmark.md`.
 
 ## Pi no Ubuntu WSL + Atualizacoes aplicadas
 
-- O `iniciar-qwen4.ps1` nao invoca mais o `wsl.exe` (evita travamentos ao iniciar via terminal ou `qwen4-tray.toml`).
+- O `scripts\iniciar-qwen4.ps1` nao invoca mais o `wsl.exe` (evita travamentos ao iniciar via terminal ou `qwen4-tray.toml`).
 - Para o `pi` no Ubuntu WSL sempre achar o IP atual do Windows automaticamente, adicione ao `~/.bashrc`:
 
       alias pi='[ -f ~/.pi/agent/sync-url.mjs ] && node ~/.pi/agent/sync-url.mjs 8081 >/dev/null; command pi'

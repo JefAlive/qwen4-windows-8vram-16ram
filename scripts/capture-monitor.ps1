@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$exe = "C:\Users\T-GAMER\Qwen4\qwen4-tray-new.exe"
+$exe = "C:\Users\T-GAMER\Qwen4\qwen4-tray.exe"
 $log = "C:\Users\T-GAMER\Qwen4\qwen4-tray.log"
 $out = "C:\Users\T-GAMER\Qwen4\monitor-screenshot.png"
 
@@ -11,8 +11,8 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 # Localiza a janela do monitor
-$proc = Get-Process -Name "qwen4-tray-new" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*Monitor*" }
-if (-not $proc) { $proc = Get-Process -Name "qwen4-tray-new" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1 }
+$proc = Get-Process -Name "qwen4-tray" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*Monitor*" }
+if (-not $proc) { $proc = Get-Process -Name "qwen4-tray" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1 }
 if (-not $proc) { Write-Host "Janela nao encontrada"; exit 1 }
 
 $hwnd = $proc.MainWindowHandle

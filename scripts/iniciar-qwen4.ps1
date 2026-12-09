@@ -13,12 +13,12 @@ $ExporParaWSL = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem 
 $UsarMoECache = $true
 $MoECacheMiB  = 2560
 
-$StrataDir   = "C:\Users\T-GAMER\Qwen4\rustingstrata"
-$StrataExe   = "C:\Users\T-GAMER\Qwen4\rustingstrata\rustingstrata.exe"
-$LlamaServer = "C:\Users\T-GAMER\Qwen4\llama\llama-server.exe"
-$ModelFile   = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
-$LoraFile    = "C:\Users\T-GAMER\Qwen4\loras\Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
-$MmprojFile  = "C:\Users\T-GAMER\Qwen4\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
+$StrataDir   = "C:\Users\T-GAMER\Qwen4\tools\rustingstrata"
+$StrataExe   = "C:\Users\T-GAMER\Qwen4\tools\rustingstrata\rustingstrata.exe"
+$LlamaServer = "C:\Users\T-GAMER\Qwen4\tools\llama\llama-server.exe"
+$ModelFile   = "C:\Users\T-GAMER\Qwen4\tools\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
+$LoraFile    = "C:\Users\T-GAMER\Qwen4\tools\loras\Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
+$MmprojFile  = "C:\Users\T-GAMER\Qwen4\tools\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
 $QuantNome   = "UD-IQ2_XXS"
 
 $BindHost = if ($ExporParaWSL) { "0.0.0.0" } else { "127.0.0.1" }
