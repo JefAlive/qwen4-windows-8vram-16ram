@@ -1,45 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="duna">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Qwen4 - Telemetry &amp; Logs</title>
+  <title>QWEN4 // HUD TELEMETRY</title>
   <style>
-    :root {
-      --bg: #08080a;
-      --surface: #0d0d10;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-soft: rgba(255, 255, 255, 0.04);
-      --text: #f4f4f5;
-      --muted: #8b8b96;
-      --dim: #52525c;
-      --purple: #8b5cf6;
-      --purple-soft: #a78bfa;
-      --red: #ef4444;
-      --red-soft: #fca5a5;
-      --amber: #f59e0b;
-      --amber-soft: #fcd34d;
-      --blue: #3b82f6;
-      --blue-soft: #93c5fd;
-      --green: #22c55e;
-      --green-soft: #86efac;
-      --cyan-soft: #67e8f9;
-      --gray: #71717a;
-      --os: #2e2e36;
+    /* ================= 4 WORLD THEMES (APCA-TUNED TEXT + CINEMATIC SCENE) ================= */
+    :root, [data-theme="duna"] {
+      --void: #0b0907;
+      --surface: rgba(22, 19, 16, 0.84);
+      --surface-2: rgba(31, 27, 22, 0.88);
+      --surface-3: rgba(46, 40, 33, 0.85);
+      --line: rgba(231, 223, 211, 0.09);
+      --island-border: rgba(229, 169, 92, 0.25);
+      --island-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+      --radius: 2px;
+      --text: #e7dfd3;
+      --muted: #b2a799;
+      --dim: #8e8478;
+      --accent: #e5a95c;
+      --accent-2: #6dc3e8;
+      --good: #96c99d;
+      --warn: #e8c468;
+      --crit: #eb8475;
+      --blue: #6dc3e8;
+      --gray: #8e8478;
+      --os: #332e28;
+    }
+
+    [data-theme="tron"] {
+      --void: #02050a;
+      --surface: rgba(6, 12, 20, 0.82);
+      --surface-2: rgba(11, 21, 34, 0.86);
+      --surface-3: rgba(19, 36, 56, 0.88);
+      --line: rgba(92, 225, 246, 0.14);
+      --island-border: rgba(92, 225, 246, 0.36);
+      --island-shadow: 0 0 38px rgba(92, 225, 246, 0.12), 0 28px 72px rgba(0, 0, 0, 0.82);
+      --radius: 2px;
+      --text: #cde3f0;
+      --muted: #8eaec7;
+      --dim: #6e8ca6;
+      --accent: #5ce1f6;
+      --accent-2: #7db8ff;
+      --good: #6fd8bd;
+      --warn: #f49d56;
+      --crit: #f27e7e;
+      --blue: #7db8ff;
+      --gray: #6e8ca6;
+      --os: #18293b;
+    }
+
+    [data-theme="candy"] {
+      --void: #15101e;
+      --surface: rgba(29, 22, 40, 0.80);
+      --surface-2: rgba(40, 31, 54, 0.84);
+      --surface-3: rgba(58, 46, 78, 0.84);
+      --line: rgba(255, 179, 217, 0.13);
+      --island-border: rgba(255, 179, 217, 0.30);
+      --island-shadow: 0 24px 64px rgba(10, 5, 20, 0.56), 0 0 48px rgba(255, 179, 217, 0.10);
+      --radius: 10px;
+      --text: #ebe0f0;
+      --muted: #c5b5d4;
+      --dim: #9c8cae;
+      --accent: #ffb3d9;
+      --accent-2: #a6e3ff;
+      --good: #a8f0c6;
+      --warn: #ffe599;
+      --crit: #ffa6a8;
+      --blue: #b8c7ff;
+      --gray: #9c8cae;
+      --os: #3a2f4d;
+    }
+
+    [data-theme="phosphor"] {
+      --void: #0d0a05;
+      --surface: rgba(24, 19, 12, 0.86);
+      --surface-2: rgba(35, 28, 18, 0.90);
+      --surface-3: rgba(51, 41, 26, 0.86);
+      --line: rgba(240, 173, 86, 0.12);
+      --island-border: rgba(240, 173, 86, 0.28);
+      --island-shadow: 0 0 36px rgba(240, 173, 86, 0.08), 0 28px 72px rgba(0, 0, 0, 0.76);
+      --radius: 4px;
+      --text: #eae0c8;
+      --muted: #bfb195;
+      --dim: #968a72;
+      --accent: #f0ad56;
+      --accent-2: #8cd496;
+      --good: #a9d483;
+      --warn: #f5965d;
+      --crit: #ed8072;
+      --blue: #8ec5ce;
+      --gray: #968a72;
+      --os: #382f1f;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      background: #030304;
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--void);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
       font-size: 13px;
-      line-height: 1.4;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      line-height: 1.45;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -48,125 +113,239 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .shell {
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 780px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage.scrollable {
+      overflow: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 20px;
+    }
+
+    .hud-root {
+      width: 1460px;
+      height: 830px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform-origin: center center;
+    }
+
+    .stage.scrollable .hud-root {
+      transform-origin: top left;
+      margin: auto;
+    }
+
+    .island {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--island-border);
+      border-radius: var(--radius);
+      box-shadow: var(--island-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.25s, border-color 0.25s, border-radius 0.25s;
+    }
+
+    .corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .c-tl { top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); border-top-left-radius: var(--radius); }
+    .c-tr { top: -1px; right: -1px; border-top: 2px solid var(--accent-2); border-right: 2px solid var(--accent-2); border-top-right-radius: var(--radius); }
+    .c-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); border-bottom-left-radius: var(--radius); }
+    .c-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent-2); border-right: 2px solid var(--accent-2); border-bottom-right-radius: var(--radius); }
+
+    [data-theme="candy"] .corner { display: none; }
+
+    /* ================= ISLAND 1: COMMAND BAR ================= */
     .topbar {
+      height: 46px;
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
-      align-items: stretch;
-      padding: 0 16px;
-      height: 40px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
     }
 
-    .top-left { display: flex; align-items: stretch; }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
 
     .identity {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding-right: 14px;
-      border-right: 1px solid var(--line);
+      gap: 9px;
+      flex-shrink: 0;
     }
 
-    .status-sq {
-      width: 6px;
-      height: 6px;
-      background: var(--gray);
-      box-shadow: 0 0 10px var(--gray);
-      transition: background 0.2s, box-shadow 0.2s;
+    .status-diamond {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    [data-theme="candy"] .status-diamond {
+      border-radius: 50%;
+      transform: none;
     }
 
     .model-name {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
     }
 
-    .nav-tabs { display: flex; align-items: stretch; }
+    .meta-strip {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+      white-space: nowrap;
+    }
 
-    .nav-btn {
+    .seg-control {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) * 0.7);
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn, .theme-btn, .z-btn {
       background: transparent;
       border: none;
-      border-right: 1px solid var(--line);
       color: var(--muted);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      padding: 0 14px;
+      padding: 4px 8px;
+      border-radius: calc(var(--radius) * 0.5);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: color 0.12s, background 0.12s;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 0.14s, background 0.14s;
     }
 
-    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.02); }
+    .nav-btn:hover, .theme-btn:hover, .z-btn:hover { color: var(--text); }
+
     .nav-btn.active {
       color: var(--text);
-      background: rgba(139, 92, 246, 0.06);
-      box-shadow: inset 0 -2px 0 var(--purple);
+      background: var(--surface-3);
+      box-shadow: inset 0 -2px 0 var(--accent);
     }
+
+    .theme-btn.active, .z-btn.active {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    .z-btn.active { color: var(--accent-2); }
+
+    .swatch { width: 6px; height: 6px; border-radius: 50%; }
 
     .err-badge {
       padding: 1px 5px;
       font-size: 9.5px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: var(--red-soft);
+      background: color-mix(in srgb, var(--crit) 18%, transparent);
+      color: var(--crit);
       border-radius: 2px;
-      line-height: 1.2;
     }
 
-    .top-right {
-      display: flex;
+    .gpu-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--accent-2);
+      white-space: nowrap;
     }
 
-    .tag-muted {
-      color: var(--dim);
-      border-right: 1px solid var(--line);
-      padding-right: 12px;
+    .gpu-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--accent-2);
+      box-shadow: 0 0 8px var(--accent-2);
     }
 
-    .view { display: none; }
-    .view.active { display: block; }
+    /* ================= WORKSPACE ================= */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 590px 1fr;
+      gap: 20px;
+    }
 
-    /* ===== ABA MONITOR ===== */
-    .telemetry {
+    .workspace.mode-monitor { grid-template-columns: 1fr; }
+    .workspace.mode-monitor .pane-logs { display: none; }
+    .workspace.mode-logs { grid-template-columns: 1fr; }
+    .workspace.mode-logs .pane-monitor { display: none; }
+
+    /* ================= ISLAND 2: MONITOR ================= */
+    .pane-monitor {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 16px;
+      gap: 13px;
+    }
+
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--line);
+      gap: 11px;
+      flex-shrink: 0;
     }
 
-    .metric {
+    .kpi-box {
       position: relative;
-      padding: 14px 16px;
+      background: var(--surface-2);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 9px;
+      overflow: hidden;
     }
 
-    .metric + .metric { border-left: 1px solid var(--line); }
-
-    .metric-top {
+    .kpi-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.1em;
@@ -174,46 +353,75 @@
       color: var(--muted);
     }
 
-    .metric-main {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
+    .kpi-val {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
     }
 
-    .kpi { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
-    .unit { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+    .kpi-unit { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 3px; }
 
-    .metric-foot {
+    .kpi-foot {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       font-size: 11.5px;
       color: var(--muted);
     }
 
-    .warn { color: var(--amber); font-weight: 600; }
-    .crit { color: var(--red); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+    .crit { color: var(--crit); font-weight: 600; }
 
     .edge-track {
       position: absolute;
       left: 0; right: 0; bottom: 0;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.04);
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .edge-fill {
       height: 100%;
-      background: linear-gradient(90deg, #6d28d9, var(--purple-soft));
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
     }
 
-    .table-wrap { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .wave-box {
+      background: var(--surface-2);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .wave-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .wave-head strong { color: var(--text); font-weight: 600; }
+
+    #waveSvg { width: 100%; height: 58px; display: block; }
+
+    .matrix-box {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface-2);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 11px 0;
+      overflow-y: auto;
+    }
 
     .row, .subrow {
       display: grid;
-      grid-template-columns: 1fr 96px 96px;
+      grid-template-columns: 1fr 80px 80px 64px;
       align-items: center;
-      padding: 5px 16px;
+      padding: 5.5px 15px;
     }
 
     .row-head {
@@ -226,57 +434,51 @@
     }
 
     .row-active {
-      background: linear-gradient(90deg, rgba(139, 92, 246, 0.11), transparent 75%);
-      box-shadow: inset 2px 0 0 var(--purple);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      box-shadow: inset 2px 0 0 var(--accent);
       font-weight: 600;
     }
 
-    .row-active .val { color: var(--purple-soft); }
+    .row-active .val { color: var(--accent); }
 
-    .proc {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      font-size: 12.5px;
-      letter-spacing: 0.01em;
-    }
-
-    .sub-ratio {
-      font-size: 11px;
-      color: var(--dim);
-      margin-left: 4px;
-    }
-
-    .tick { width: 2px; height: 11px; flex-shrink: 0; }
+    .proc { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+    .sub-ratio { font-size: 11px; color: var(--muted); margin-left: 4px; }
+    .tick { width: 2px; height: 12px; flex-shrink: 0; }
     .val { text-align: right; font-size: 12.5px; }
     .dim { color: var(--dim); }
 
     .subtree {
-      margin: 2px 16px 6px 26px;
+      margin: 2px 15px 6px 25px;
       padding-left: 14px;
       border-left: 1px solid var(--line);
     }
 
-    .subrow { padding: 2.5px 0; font-size: 12px; color: var(--muted); }
-    .subrow .val { font-size: 12px; color: #d4d4d8; }
+    .subrow { padding: 3px 0; font-size: 12px; color: var(--muted); }
+    .subrow .val { font-size: 12px; color: var(--text); opacity: 0.92; }
 
-    .mem-footer {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg);
-    }
+    .load-cell { display: flex; justify-content: flex-end; }
+    .mini-bar { width: 48px; height: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 1px; overflow: hidden; }
+    .mini-bar > span { display: block; height: 100%; }
 
-    .mem-cell {
-      padding: 12px 16px 14px;
+    .mem-box {
+      background: var(--surface-2);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+      flex-shrink: 0;
     }
 
-    .mem-cell + .mem-cell { border-left: 1px solid var(--line); }
+    .mem-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-    .mem-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .mem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
     .mem-label {
       font-size: 10px;
       font-weight: 600;
@@ -285,60 +487,60 @@
       color: var(--muted);
     }
 
-    .mem-pct { font-size: 12.5px; }
+    .mem-abs { font-size: 11px; color: var(--muted); margin-right: 6px; }
+    .mem-pct { font-size: 13px; }
 
     .seg-bar {
-      height: 4px;
-      background: rgba(255, 255, 255, 0.05);
+      height: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 2px;
       display: flex;
       gap: 2px;
+      overflow: hidden;
     }
 
     .seg { height: 100%; }
 
-    /* ===== ABA LOGS ===== */
+    .legend-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .legend-items { display: flex; gap: 12px; }
+    .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .lg i { width: 6px; height: 6px; border-radius: 1px; display: inline-block; }
+
+    /* ================= ISLAND 3: LOGS ================= */
+    .pane-logs {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .subbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--surface);
+      padding: 10px 16px;
       border-bottom: 1px solid var(--line);
-      padding: 0 16px;
-      height: 34px;
-      gap: 8px;
+      gap: 10px;
+      flex-shrink: 0;
     }
-
-    .filters { display: flex; align-items: stretch; height: 100%; }
-
-    .filter-btn {
-      background: transparent;
-      border: none;
-      border-right: 1px solid var(--line);
-      padding: 0 11px;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .filter-btn:first-child { padding-left: 0; }
-    .filter-btn:hover { color: var(--text); }
-    .filter-btn.active { color: var(--text); box-shadow: inset 0 -2px 0 var(--purple); }
-    .filter-btn.err-tab { color: var(--red-soft); }
 
     .log-controls { display: flex; align-items: center; gap: 8px; }
-    .lines-count { font-size: 10.5px; color: var(--dim); margin-right: 4px; }
+    .lines-count { font-size: 10.5px; color: var(--muted); margin-right: 4px; }
 
     .chip-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border: 1px solid var(--line);
-      background: transparent;
-      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.20);
+      border-radius: calc(var(--radius) * 0.6);
       font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.07em;
@@ -346,38 +548,39 @@
       cursor: pointer;
     }
 
-    .chip-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
-    .chip-btn.on-purple {
-      border-color: rgba(139, 92, 246, 0.45);
-      background: rgba(139, 92, 246, 0.12);
-      color: var(--purple-soft);
+    .chip-btn:hover { color: var(--text); }
+    .chip-btn.on-accent {
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
     }
-    .chip-btn.on-green {
-      border-color: rgba(34, 197, 94, 0.35);
-      background: rgba(34, 197, 94, 0.08);
-      color: var(--green-soft);
+    .chip-btn.on-good {
+      border-color: color-mix(in srgb, var(--good) 45%, transparent);
+      background: color-mix(in srgb, var(--good) 12%, transparent);
+      color: var(--good);
     }
 
     .tail-dot { width: 4px; height: 4px; background: currentColor; }
 
     .stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      padding: 4px 0;
-      height: 368px;
-      overflow-y: auto;
+      gap: 4px;
     }
 
     .log-row {
       display: grid;
       grid-template-columns: 64px 56px 1fr;
       align-items: baseline;
-      gap: 10px;
-      padding: 4px 16px;
-      border-bottom: 1px solid var(--line-soft);
+      gap: 12px;
+      padding: 6px 12px;
+      border-radius: calc(var(--radius) * 0.6);
     }
 
-    .log-row:last-child { border-bottom: none; }
     .ts { font-size: 11px; color: var(--dim); white-space: nowrap; }
 
     .lvl {
@@ -386,284 +589,325 @@
       gap: 6px;
       font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
     }
 
     .lvl .tick { height: 9px; }
+    .msg { font-size: 12px; color: var(--text); opacity: 0.93; word-break: break-word; }
 
-    .msg {
-      font-size: 11.8px;
-      color: #d4d4d8;
-      word-break: break-word;
+    .done-l1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
     }
-
-    .hi-main { color: var(--text); font-weight: 600; }
-    .hi-purple { color: var(--purple-soft); font-weight: 600; }
-    .hi-blue { color: var(--blue-soft); font-weight: 600; }
-    .hi-cyan { color: var(--cyan-soft); }
-    .hi-green { color: var(--green-soft); }
-    .hi-amber { color: var(--amber-soft); }
-    .hi-red { color: var(--red-soft); font-weight: 600; }
-    .hi-kv { color: var(--muted); }
-    .hi-dim { color: var(--dim); }
-
-    .pill-mini {
-      display: inline-block;
-      padding: 0 5px;
-      margin-left: 4px;
-      font-size: 10px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 2px;
+    .done-l2 {
+      margin-top: 2px;
+      font-size: 11px;
       color: var(--muted);
     }
 
-    .t-req .lvl { color: var(--blue-soft); }
+    .hi-main { color: var(--text); font-weight: 600; }
+    .hi-accent { color: var(--accent); font-weight: 600; }
+    .hi-accent2 { color: var(--accent-2); }
+    .hi-blue { color: var(--blue); font-weight: 600; }
+    .hi-good { color: var(--good); }
+    .hi-warn { color: var(--warn); }
+    .hi-crit { color: var(--crit); font-weight: 600; }
+    .hi-kv { color: var(--muted); }
+
+    .t-req .lvl { color: var(--blue); }
     .t-req .tick { background: var(--blue); }
 
     .t-sampl .lvl { color: var(--dim); }
     .t-sampl .tick { background: var(--dim); }
-    .t-sampl .msg { color: var(--dim); font-size: 11px; }
+    .t-sampl .msg { color: var(--muted); font-size: 11.5px; opacity: 0.85; }
 
     .t-pref .lvl, .t-dec .lvl { color: var(--muted); }
-    .t-pref .tick { background: rgba(59, 130, 246, 0.45); }
-    .t-dec .tick { background: rgba(139, 92, 246, 0.45); }
+    .t-pref .tick { background: color-mix(in srgb, var(--blue) 55%, transparent); }
+    .t-dec .tick { background: color-mix(in srgb, var(--accent) 55%, transparent); }
 
-    .t-done {
-      background: linear-gradient(90deg, rgba(139, 92, 246, 0.09), transparent 70%);
-    }
-    .t-done .lvl { color: var(--purple-soft); }
-    .t-done .tick { background: var(--purple); }
+    .t-done { background: var(--surface-2); }
+    .t-done .lvl { color: var(--accent); }
+    .t-done .tick { background: var(--accent); }
 
-    .t-img .lvl { color: var(--cyan-soft); }
-    .t-img .tick { background: var(--cyan-soft); }
+    .t-img .lvl { color: var(--accent-2); }
+    .t-img .tick { background: var(--accent-2); }
 
-    .t-gpu { background: rgba(34, 197, 94, 0.04); }
-    .t-gpu .lvl { color: var(--green-soft); }
-    .t-gpu .tick { background: var(--green); }
+    .t-gpu .lvl { color: var(--good); }
+    .t-gpu .tick { background: var(--good); }
 
     .t-boot .lvl { color: var(--muted); }
     .t-boot .tick { background: var(--gray); }
 
-    .t-sys {
-      background: rgba(255, 255, 255, 0.025);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    .t-sys .lvl { color: var(--purple-soft); }
-    .t-sys .tick { background: var(--purple); }
+    .t-sys { background: rgba(255, 255, 255, 0.03); }
+    .t-sys .lvl { color: var(--accent); }
+    .t-sys .tick { background: var(--accent); }
 
     .t-warn {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.09), transparent 70%);
-      box-shadow: inset 2px 0 0 var(--amber);
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      box-shadow: inset 2px 0 0 var(--warn);
     }
-    .t-warn .lvl { color: var(--amber-soft); }
-    .t-warn .tick { background: var(--amber); }
+    .t-warn .lvl { color: var(--warn); }
+    .t-warn .tick { background: var(--warn); }
 
     .t-err {
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), transparent 75%);
-      box-shadow: inset 2px 0 0 var(--red);
+      background: color-mix(in srgb, var(--crit) 12%, transparent);
+      box-shadow: inset 2px 0 0 var(--crit);
     }
-    .t-err .lvl { color: var(--red-soft); }
-    .t-err .tick { background: var(--red); }
+    .t-err .lvl { color: var(--crit); }
+    .t-err .tick { background: var(--crit); }
 
     .logs-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 16px;
-      background: var(--bg);
+      padding: 11px 18px;
       border-top: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.16);
       font-size: 11px;
       color: var(--muted);
+      flex-shrink: 0;
     }
 
-    .logs-footer strong { color: var(--text); font-weight: 500; }
+    .session-stats { display: flex; gap: 18px; }
+    .session-stats strong { color: var(--text); font-weight: 600; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 3px; }
   </style>
 </head>
 <body>
-  <main class="shell">
+  <canvas id="bgCanvas"></canvas>
 
-    <header class="topbar">
-      <div class="top-left">
-        <div class="identity">
-          <span class="status-sq" id="statusSq"></span>
-          <span class="model-name">QWEN4-35B-A3B</span>
+  <div class="stage" id="stage">
+    <div class="hud-root" id="hudRoot">
+
+      <header class="topbar island">
+        <div class="top-left">
+          <div class="identity">
+            <span class="status-diamond" id="statusSq"></span>
+            <span class="model-name">QWEN4-35B-A3B</span>
+          </div>
+          <div class="meta-strip mono" id="topMeta">UD-IQ2_XXS · :8081 · PID --</div>
+          <nav class="seg-control" aria-label="View mode">
+            <button class="nav-btn mono active" data-mode="split">Split</button>
+            <button class="nav-btn mono" data-mode="monitor">Monitor</button>
+            <button class="nav-btn mono" data-mode="logs">
+              Logs <span class="err-badge" id="navErrBadge">0</span>
+            </button>
+          </nav>
         </div>
-        <nav class="nav-tabs">
-          <button class="nav-btn mono active" data-view="monitor">Monitor</button>
-          <button class="nav-btn mono" data-view="logs">
-            Logs
-            <span class="err-badge" id="navErrBadge">0</span>
-          </button>
-        </nav>
+
+        <div class="top-right mono">
+          <span class="gpu-pill"><span class="gpu-dot"></span><span id="topGpu">RTX 4060 Ti</span></span>
+          <span id="topUp" style="color: var(--muted)"></span>
+
+          <div class="seg-control" aria-label="Color palette">
+            <button class="theme-btn active" data-theme="duna"><span class="swatch" style="background:#e5a95c"></span>Duna</button>
+            <button class="theme-btn" data-theme="tron"><span class="swatch" style="background:#5ce1f6"></span>Tron</button>
+            <button class="theme-btn" data-theme="candy"><span class="swatch" style="background:#ffb3d9"></span>Candy</button>
+            <button class="theme-btn" data-theme="phosphor"><span class="swatch" style="background:#f0ad56"></span>Phosphor</button>
+          </div>
+
+          <div class="seg-control" aria-label="Preview zoom">
+            <button class="z-btn active" data-zoom="fit">FIT</button>
+            <button class="z-btn" data-zoom="0.55">55%</button>
+            <button class="z-btn" data-zoom="0.70">70%</button>
+            <button class="z-btn" data-zoom="0.85">85%</button>
+            <button class="z-btn" data-zoom="1">100%</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace mode-split" id="workspace">
+
+        <section class="pane-monitor island">
+          <span class="corner c-tl"></span>
+          <span class="corner c-bl"></span>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-top"><span>Speed</span><span class="mono" id="mPrefillTop">--</span></div>
+              <div class="kpi-val mono"><span id="mDecode">--</span><span class="kpi-unit">tok/s</span></div>
+              <div class="kpi-foot"><span>Last turn</span><span class="mono warn" id="mTurnTime">--</span></div>
+            </div>
+
+            <div class="kpi-box">
+              <div class="kpi-top"><span>Context</span><span class="mono" id="mCtxTokens">--</span></div>
+              <div class="kpi-val mono"><span id="mCtxPct">--</span><span class="kpi-unit">%</span></div>
+              <div class="kpi-foot"><span>Cached</span><span class="mono" id="mCached">--</span></div>
+              <div class="edge-track"><div class="edge-fill" id="mCtxBar" style="width: 0%;"></div></div>
+            </div>
+
+            <div class="kpi-box">
+              <div class="kpi-top"><span>Experts</span><span class="mono" id="mMtpTop">--</span></div>
+              <div class="kpi-val mono"><span id="mExpertPct">--</span><span class="kpi-unit">% hit</span></div>
+              <div class="kpi-foot"><span>KV Cache</span><span class="mono" id="mKvSize">360 MB</span></div>
+            </div>
+          </div>
+
+          <div class="wave-box">
+            <div class="wave-head mono">
+              <span>Decode Throughput History</span>
+              <span id="waveStats">AVG <strong>--</strong> · PEAK <strong>--</strong></span>
+            </div>
+            <svg id="waveSvg" viewBox="0 0 540 58" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+
+          <div class="matrix-box">
+            <div class="row row-head">
+              <span>Process / Component</span>
+              <span class="val">RAM</span>
+              <span class="val">VRAM</span>
+              <span class="val">Load</span>
+            </div>
+
+            <div class="row row-active">
+              <span class="proc mono"><span class="tick" style="background: var(--accent);"></span><span>QWEN4</span><span class="sub-ratio mono" id="mQwenCpu"></span></span>
+              <span class="val mono" id="mQwenRam">7.98 GB</span>
+              <span class="val mono" id="mTotalVram">6.54 GB</span>
+              <span class="load-cell"><span class="mini-bar"><span style="width: 82%; background: var(--accent);"></span></span></span>
+            </div>
+
+            <div class="subtree">
+              <div class="subrow">
+                <span>Model weights &amp; state</span>
+                <span class="val mono">7.62 GB</span>
+                <span class="val mono" id="mWeightsVram">2.75 GB</span>
+                <span class="load-cell"><span class="mini-bar"><span style="width: 48%; background: var(--accent);"></span></span></span>
+              </div>
+              <div class="subrow">
+                <span>GPU Experts <span class="sub-ratio mono" id="mExpertsSub">(4,273 / 10,496)</span></span>
+                <span class="val mono dim">--</span>
+                <span class="val mono" id="mExpertsVram">3.79 GB</span>
+                <span class="load-cell"><span class="mini-bar"><span style="width: 58%; background: var(--accent-2);"></span></span></span>
+              </div>
+              <div class="subrow">
+                <span>KV Cache</span>
+                <span class="val mono" id="mKvRam">360 MB</span>
+                <span class="val mono" id="mKvVram">360 MB</span>
+                <span class="load-cell"><span class="mini-bar"><span style="width: 12%; background: var(--blue);"></span></span></span>
+              </div>
+              <div class="subrow">
+                <span>Context / Prefill</span>
+                <span class="val mono dim">--</span>
+                <span class="val mono" id="mPrefillVram">346 MB</span>
+                <span class="load-cell"><span class="mini-bar"><span style="width: 10%; background: var(--blue);"></span></span></span>
+              </div>
+            </div>
+
+            <div class="row" id="rowOpera">
+              <span class="proc mono"><span class="tick" style="background: var(--crit);"></span><span>Opera</span><span class="sub-ratio mono" id="mOperaCpu"></span></span>
+              <span class="val mono" id="mOperaRam">2.88 GB</span>
+              <span class="val mono" id="mOperaVram">203 MB</span>
+              <span class="load-cell"><span class="mini-bar"><span style="width: 24%; background: var(--crit);"></span></span></span>
+            </div>
+            <div class="row" id="rowZed">
+              <span class="proc mono"><span class="tick" style="background: var(--blue);"></span><span>Zed</span><span class="sub-ratio mono" id="mZedCpu"></span></span>
+              <span class="val mono" id="mZedRam">137 MB</span>
+              <span class="val mono" id="mZedVram">71 MB</span>
+              <span class="load-cell"><span class="mini-bar"><span style="width: 6%; background: var(--blue);"></span></span></span>
+            </div>
+            <div class="row" id="rowWsl">
+              <span class="proc mono"><span class="tick" style="background: var(--good);"></span><span>WSL / Ubuntu</span><span class="sub-ratio mono" id="mWslCpu"></span></span>
+              <span class="val mono" id="mWslRam">121 MB</span>
+              <span class="val mono dim" id="mWslVram">--</span>
+              <span class="load-cell"><span class="mini-bar"><span style="width: 4%; background: var(--good);"></span></span></span>
+            </div>
+            <div class="row" id="rowOthers">
+              <span class="proc mono"><span class="tick" style="background: var(--gray);"></span><span id="mOthersName">Others (124)</span><span class="sub-ratio mono" id="mOthersCpu"></span></span>
+              <span class="val mono" id="mOthersRam">1.12 GB</span>
+              <span class="val mono" id="mOthersVram">68 MB</span>
+              <span class="load-cell"><span class="mini-bar"><span style="width: 10%; background: var(--gray);"></span></span></span>
+            </div>
+          </div>
+
+          <div class="mem-box">
+            <div class="mem-pair">
+              <div>
+                <div class="mem-head">
+                  <span class="mem-label">System RAM</span>
+                  <span><span class="mem-abs mono" id="mRamAbs">15.7 / 16 GB</span><span class="mem-pct mono crit" id="mRamPct">98.4%</span></span>
+                </div>
+                <div class="seg-bar" id="ramSegs">
+                  <div class="seg" style="width: 50.0%; background: var(--accent);"></div>
+                  <div class="seg" style="width: 18.0%; background: var(--crit);"></div>
+                  <div class="seg" style="width: 1.0%; background: var(--blue);"></div>
+                  <div class="seg" style="width: 1.0%; background: var(--good);"></div>
+                  <div class="seg" style="width: 7.0%; background: var(--gray);"></div>
+                  <div class="seg" style="width: 21.4%; background: var(--os);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="mem-head">
+                  <span class="mem-label">System VRAM</span>
+                  <span><span class="mem-abs mono" id="mVramAbs">7.1 / 8 GB</span><span class="mem-pct mono warn" id="mVramPct">88.6%</span></span>
+                </div>
+                <div class="seg-bar" id="vramSegs">
+                  <div class="seg" style="width: 81.8%; background: var(--accent);"></div>
+                  <div class="seg" style="width: 2.5%; background: var(--crit);"></div>
+                  <div class="seg" style="width: 0.9%; background: var(--blue);"></div>
+                  <div class="seg" style="width: 0.9%; background: var(--gray);"></div>
+                  <div class="seg" style="width: 2.5%; background: var(--os);"></div>
+                </div>
+              </div>
+            </div>
+            <div class="legend-bar mono">
+              <div class="legend-items">
+                <span class="lg"><i style="background: var(--accent);"></i>QWEN4</span>
+                <span class="lg"><i style="background: var(--crit);"></i>OPERA</span>
+                <span class="lg"><i style="background: var(--blue);"></i>ZED</span>
+                <span class="lg"><i style="background: var(--good);"></i>WSL</span>
+                <span class="lg"><i style="background: var(--gray);"></i>OTHERS</span>
+                <span class="lg"><i style="background: var(--os);"></i>OS</span>
+              </div>
+              <span id="cfgStrip">ctx 65536 · kv q4 · mtp 1</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane-logs island">
+          <span class="corner c-tr"></span>
+          <span class="corner c-br"></span>
+
+          <div class="subbar">
+            <div class="seg-control">
+              <button class="nav-btn filter-btn mono active" data-filter="all">All</button>
+              <button class="nav-btn filter-btn mono" data-filter="summary">Req / Done</button>
+              <button class="nav-btn filter-btn mono" data-filter="stream">Stream</button>
+              <button class="nav-btn filter-btn mono" data-filter="sys">System</button>
+              <button class="nav-btn filter-btn mono" data-filter="err" id="errFilterBtn">Errors</button>
+            </div>
+            <div class="log-controls mono">
+              <span class="lines-count" id="logCount">0 LINES</span>
+              <button class="chip-btn on-accent" id="compactBtn">COMPACT</button>
+              <button class="chip-btn on-good" id="followBtn"><span class="tail-dot"></span>FOLLOW</button>
+            </div>
+          </div>
+
+          <div class="stream mono" id="logStream"></div>
+
+          <footer class="logs-footer mono">
+            <div class="session-stats">
+              <span>REQS <strong id="sReqs">0</strong></span>
+              <span>AVG DEC <strong id="sAvgDec">--</strong></span>
+              <span>PEAK <strong id="sPeakDec">--</strong></span>
+              <span>CACHE <strong id="sAvgCache">--</strong></span>
+            </div>
+            <span id="logEngineFooter">Engine: <strong>--</strong></span>
+            <span id="logPidFooter">RustingStrata · PID --</span>
+          </footer>
+        </section>
+
       </div>
-      <div class="top-right mono">
-        <span class="tag-muted" id="topMeta">-- · --</span>
-        <span id="topGpu">--</span>
-        <span id="topUp" style="color: var(--muted)"></span>
-      </div>
-    </header>
-
-    <!-- ABA 1: MONITOR -->
-    <div id="view-monitor" class="view active">
-      <section class="telemetry">
-        <div class="metric">
-          <div class="metric-top"><span>Speed</span><span class="mono" id="mPrefillTop">--</span></div>
-          <div class="metric-main">
-            <span class="kpi mono"><span id="mDecode">--</span><span class="unit">tok/s</span></span>
-            <svg id="sparkSvg" width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true"></svg>
-          </div>
-          <div class="metric-foot">
-            <span>Last turn</span>
-            <span class="mono warn" id="mTurnTime">--</span>
-          </div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-top">
-            <span>Context</span>
-            <span class="mono" id="mCtxTokens">--</span>
-          </div>
-          <div class="metric-main">
-            <span class="kpi mono"><span id="mCtxPct">--</span><span class="unit">%</span></span>
-          </div>
-          <div class="metric-foot">
-            <span>Cached hit</span>
-            <span class="mono" id="mCached">--</span>
-          </div>
-          <div class="edge-track">
-            <div class="edge-fill" id="mCtxBar" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-top"><span>Experts</span><span class="mono" id="mMtpTop">--</span></div>
-          <div class="metric-main">
-            <span class="kpi mono"><span id="mExpertPct">--</span><span class="unit">% hit</span></span>
-          </div>
-          <div class="metric-foot">
-            <span>KV Cache</span>
-            <span class="mono" id="mKvSize">--</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="table-wrap">
-        <div class="row row-head">
-          <span>Process / Component</span>
-          <span class="val">RAM</span>
-          <span class="val">VRAM</span>
-        </div>
-
-        <div class="row row-active">
-          <span class="proc mono">
-            <span class="tick" style="background: var(--purple);"></span>
-            <span>QWEN4</span>
-            <span class="sub-ratio mono" id="mQwenCpu"></span>
-          </span>
-          <span class="val mono dim" id="mQwenRam">--</span>
-          <span class="val mono" id="mTotalVram">--</span>
-        </div>
-
-        <div class="subtree">
-          <div class="subrow">
-            <span>Model weights &amp; state</span>
-            <span class="val mono dim" id="mWeightsVram">--</span>
-            <span class="val mono dim">--</span>
-          </div>
-          <div class="subrow">
-            <span>GPU Experts <span class="sub-ratio mono" id="mExpertsSub">--</span></span>
-            <span class="val mono dim">--</span>
-            <span class="val mono dim" id="mExpertsVram">--</span>
-          </div>
-          <div class="subrow">
-            <span>KV Cache</span>
-            <span class="val mono dim" id="mKvRam">--</span>
-            <span class="val mono dim" id="mKvVram">--</span>
-          </div>
-          <div class="subrow">
-            <span>Context / Prefill</span>
-            <span class="val mono dim">--</span>
-            <span class="val mono dim" id="mPrefillVram">--</span>
-          </div>
-        </div>
-
-        <div class="row" id="rowOpera">
-          <span class="proc mono"><span class="tick" style="background: var(--red);"></span><span>Opera</span><span class="sub-ratio mono" id="mOperaCpu"></span></span>
-          <span class="val mono dim" id="mOperaRam">--</span>
-          <span class="val mono dim" id="mOperaVram">--</span>
-        </div>
-        <div class="row" id="rowZed">
-          <span class="proc mono"><span class="tick" style="background: var(--blue);"></span><span>Zed</span><span class="sub-ratio mono" id="mZedCpu"></span></span>
-          <span class="val mono dim" id="mZedRam">--</span>
-          <span class="val mono dim" id="mZedVram">--</span>
-        </div>
-        <div class="row" id="rowWsl">
-          <span class="proc mono"><span class="tick" style="background: var(--green);"></span><span>WSL / Ubuntu</span><span class="sub-ratio mono" id="mWslCpu"></span></span>
-          <span class="val mono dim" id="mWslRam">--</span>
-          <span class="val mono dim" id="mWslVram">--</span>
-        </div>
-        <div class="row" id="rowOthers">
-          <span class="proc mono"><span class="tick" style="background: var(--gray);"></span><span id="mOthersName">Others</span><span class="sub-ratio mono" id="mOthersCpu"></span></span>
-          <span class="val mono dim" id="mOthersRam">--</span>
-          <span class="val mono dim" id="mOthersVram">--</span>
-        </div>
-      </section>
-
-      <footer class="mem-footer">
-        <div class="mem-cell">
-          <div class="mem-head">
-            <span class="mem-label">System RAM</span>
-            <span class="mem-pct mono" id="mRamPct">--</span>
-          </div>
-          <div class="seg-bar" id="ramSegs"></div>
-        </div>
-
-        <div class="mem-cell">
-          <div class="mem-head">
-            <span class="mem-label">System VRAM</span>
-            <span class="mem-pct mono" id="mVramPct">--</span>
-          </div>
-          <div class="seg-bar" id="vramSegs"></div>
-        </div>
-      </footer>
     </div>
+  </div>
 
-    <!-- ABA 2: LOGS (GERADA VIA REGEX) -->
-    <div id="view-logs" class="view">
-      <div class="subbar">
-        <div class="filters mono">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="summary">Req / Done</button>
-          <button class="filter-btn" data-filter="stream">Stream</button>
-          <button class="filter-btn" data-filter="sys">System</button>
-          <button class="filter-btn err-tab" data-filter="err" id="errFilterBtn">Errors</button>
-        </div>
-        <div class="log-controls mono">
-          <span class="lines-count" id="logCount">0 LINES</span>
-          <button class="chip-btn on-purple" id="compactBtn" title="Agrupa prefill/decode repetidos">COMPACT</button>
-          <button class="chip-btn on-green" id="followBtn"><span class="tail-dot"></span>FOLLOW</button>
-        </div>
-      </div>
-
-      <section class="stream mono" id="logStream"></section>
-
-      <footer class="logs-footer mono">
-        <span id="logEngineFooter">Engine: <strong>--</strong></span>
-        <span id="logPidFooter">PID --</span>
-      </footer>
-    </div>
-
-  </main>
-
-  <!--
-    Demo de logs embutido: usado APENAS quando o frontend roda fora do Tauri
-    (prévia no navegador). Dentro do app os logs vem do comando IPC get_log.
-  -->
-  <script id="raw-logs-demo" type="text/plain">
+  <script id="raw-logs" type="text/plain">
 [2026-12-09 19:26:07 UTC] === Qwen4 Tray iniciando ===
 [2026-12-09 19:26:07 UTC] iniciado pid=8992 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
 Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
@@ -719,13 +963,892 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
 [17:53:34] decode: 40.9 tok/s, 707 tok
 [17:53:36] decode: 42.5 tok/s, 796 tok
   </script>
-  </script>
 
   <script>
     const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtNum = n => Number(n).toLocaleString('en-US');
 
-    // ---- Integracao com o backend (HTTP em http://127.0.0.1:8082) ----
+    /* ================= LAYERED TEXTURED BACKGROUNDS + GENTLE PARTICLES ================= */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const staticCanvas = document.createElement('canvas');
+    const sCtx = staticCanvas.getContext('2d');
+
+    let currentTheme = 'duna';
+    let viewW = 0, viewH = 0, viewDpr = 1;
+    let particles = [];
+
+    // Deterministic pseudo-random helper for repeatable textures
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildGrainPattern(ctx, alphaMax, warmBias = 0) {
+      const tile = document.createElement('canvas');
+      tile.width = 128; tile.height = 128;
+      const tc = tile.getContext('2d');
+      const img = tc.createImageData(128, 128);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = Math.min(255, v + warmBias);
+        img.data[i + 1] = v;
+        img.data[i + 2] = Math.max(0, v - warmBias);
+        img.data[i + 3] = Math.random() * alphaMax;
+      }
+      tc.putImageData(img, 0, 0);
+      return ctx.createPattern(tile, 'repeat');
+    }
+
+    function drawDunaStatic(ctx, w, h) {
+      const rand = mulberry32(4201);
+      // Warm dusty twilight sky
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#090807');
+      sky.addColorStop(0.5, '#17120c');
+      sky.addColorStop(1, '#0b0907');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Massive low desert sun / veiled planet
+      const sx = w * 0.78, sy = h * 0.25, sr = Math.min(w, h) * 0.24;
+      const corona = ctx.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 2.8);
+      corona.addColorStop(0, 'rgba(245, 192, 118, 0.24)');
+      corona.addColorStop(0.35, 'rgba(229, 169, 92, 0.10)');
+      corona.addColorStop(1, 'transparent');
+      ctx.fillStyle = corona;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      const disc = ctx.createRadialGradient(sx - sr * 0.25, sy - sr * 0.2, sr * 0.1, sx, sy, sr);
+      disc.addColorStop(0, 'rgba(242, 200, 140, 0.18)');
+      disc.addColorStop(0.75, 'rgba(130, 88, 48, 0.14)');
+      disc.addColorStop(1, 'rgba(229, 169, 92, 0.30)');
+      ctx.fillStyle = disc;
+      ctx.fill();
+      ctx.clip();
+      // Subtle planetary dust bands across sun disc
+      for (let b = 0; b < 14; b++) {
+        ctx.fillStyle = b % 2 === 0 ? 'rgba(14, 11, 8, 0.16)' : 'rgba(245, 206, 150, 0.05)';
+        ctx.fillRect(sx - sr, sy - sr + b * (sr * 0.15), sr * 2, sr * 0.07);
+      }
+      ctx.restore();
+
+      // Distant brutalist Arrakeen monolith silhouette
+      ctx.fillStyle = 'rgba(20, 16, 12, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.04, h * 0.56);
+      ctx.lineTo(w * 0.11, h * 0.38);
+      ctx.lineTo(w * 0.22, h * 0.38);
+      ctx.lineTo(w * 0.28, h * 0.56);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cool Fremen blue undertone at lower-left shadow
+      const ibad = ctx.createRadialGradient(w * 0.12, h * 0.88, 0, w * 0.12, h * 0.88, Math.max(w, h) * 0.45);
+      ibad.addColorStop(0, 'rgba(109, 195, 232, 0.12)');
+      ibad.addColorStop(1, 'transparent');
+      ctx.fillStyle = ibad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Layered wind-carved sand dunes with textured sandstone ripples
+      const layers = 8;
+      for (let i = 0; i < layers; i++) {
+        const baseY = h * (0.44 + i * 0.072);
+        const amp = 26 + (i % 3) * 18;
+        const ph = i * 1.25;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        const crestPts = [];
+        for (let x = 0; x <= w; x += 12) {
+          const y = baseY + Math.sin(x * 0.0021 + ph) * amp + Math.cos(x * 0.0049 - ph * 0.6) * (amp * 0.34);
+          ctx.lineTo(x, y);
+          crestPts.push([x, y]);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+
+        const duneGrad = ctx.createLinearGradient(0, baseY - amp, 0, h);
+        const warm = 18 + i * 3;
+        duneGrad.addColorStop(0, `rgba(${warm + 26}, ${warm + 14}, ${warm + 4}, 0.86)`);
+        duneGrad.addColorStop(0.18, `rgba(${warm + 6}, ${warm + 2}, ${warm - 2}, 0.94)`);
+        duneGrad.addColorStop(1, '#0b0907');
+        ctx.fillStyle = duneGrad;
+        ctx.fill();
+
+        // Crisp sunlit copper ridge + subtle sand stipple
+        ctx.beginPath();
+        crestPts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(241, 184, 110, 0.34)' : 'rgba(231, 223, 211, 0.10)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Fine wind-ripple lines below ridge
+        for (let r = 1; r <= 3; r++) {
+          ctx.beginPath();
+          crestPts.forEach(([x, y], idx) => {
+            const ry = y + r * 7 + Math.sin(x * 0.03 + r) * 1.5;
+            idx === 0 ? ctx.moveTo(x, ry) : ctx.lineTo(x, ry);
+          });
+          ctx.strokeStyle = `rgba(229, 169, 92, ${0.06 - r * 0.014})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      // Coarse sandstone grain
+      for (let s = 0; s < 900; s++) {
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(241, 184, 110, 0.14)' : 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(rand() * w, h * 0.42 + rand() * h * 0.58, 1.5, 1.5);
+      }
+      ctx.fillStyle = buildGrainPattern(ctx, 16, 12);
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawTronStatic(ctx, w, h) {
+      ctx.fillStyle = '#02050a';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle micro carbon-weave texture in upper void
+      const cTile = document.createElement('canvas');
+      cTile.width = 8; cTile.height = 8;
+      const cc = cTile.getContext('2d');
+      cc.fillStyle = 'rgba(92, 225, 246, 0.025)';
+      cc.fillRect(0, 0, 4, 4);
+      cc.fillRect(4, 4, 4, 4);
+      ctx.fillStyle = ctx.createPattern(cTile, 'repeat');
+      ctx.fillRect(0, 0, w, h * 0.54);
+
+      const hy = h * 0.54;
+      const vx = w * 0.5;
+
+      // Intense horizon bloom (Tron Legacy skyline energy)
+      const hBloom = ctx.createRadialGradient(vx, hy, 10, vx, hy, w * 0.52);
+      hBloom.addColorStop(0, 'rgba(92, 225, 246, 0.28)');
+      hBloom.addColorStop(0.35, 'rgba(125, 184, 255, 0.10)');
+      hBloom.addColorStop(1, 'transparent');
+      ctx.fillStyle = hBloom;
+      ctx.fillRect(0, 0, w, h);
+
+      // Clu orange beacon offset right
+      const clu = ctx.createRadialGradient(w * 0.86, h * 0.22, 0, w * 0.86, h * 0.22, Math.max(w, h) * 0.36);
+      clu.addColorStop(0, 'rgba(244, 157, 86, 0.16)');
+      clu.addColorStop(1, 'transparent');
+      ctx.fillStyle = clu;
+      ctx.fillRect(0, 0, w, h);
+
+      // Distant angular Tron skyline towers & recognizer silhouette
+      const towers = [[0.14,0.09,0.03],[0.19,0.14,0.02],[0.27,0.07,0.04],[0.36,0.11,0.025],[0.64,0.12,0.03],[0.71,0.08,0.035],[0.81,0.15,0.025],[0.87,0.09,0.04]];
+      towers.forEach(([tx, th, tw]) => {
+        const x = tx * w, bw = tw * w, bh = th * h;
+        ctx.fillStyle = '#040a12';
+        ctx.fillRect(x, hy - bh, bw, bh);
+        ctx.strokeStyle = tx > 0.8 ? 'rgba(244, 157, 86, 0.32)' : 'rgba(92, 225, 246, 0.26)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, hy - bh, bw, bh);
+        // Vertical light strip on building
+        ctx.fillStyle = tx > 0.8 ? 'rgba(244, 157, 86, 0.35)' : 'rgba(92, 225, 246, 0.30)';
+        ctx.fillRect(x + bw * 0.46, hy - bh + 4, 1.5, bh - 8);
+      });
+
+      // Mirror reflection under wet Grid floor
+      const floorGrad = ctx.createLinearGradient(0, hy, 0, h);
+      floorGrad.addColorStop(0, 'rgba(10, 26, 42, 0.72)');
+      floorGrad.addColorStop(0.25, 'rgba(4, 10, 18, 0.90)');
+      floorGrad.addColorStop(1, '#02050a');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, hy, w, h - hy);
+
+      // Glowing horizon line
+      ctx.save();
+      ctx.shadowColor = '#5ce1f6';
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = 'rgba(92, 225, 246, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, hy); ctx.lineTo(w, hy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Perspective Grid with glowing central lane
+      for (let i = -16; i <= 16; i++) {
+        ctx.beginPath();
+        ctx.moveTo(vx + i * 26, hy);
+        ctx.lineTo(vx + i * 210, h);
+        ctx.strokeStyle = Math.abs(i) <= 1 ? 'rgba(92, 225, 246, 0.38)' : 'rgba(92, 225, 246, 0.13)';
+        ctx.lineWidth = Math.abs(i) === 0 ? 1.5 : 1;
+        ctx.stroke();
+      }
+      for (let k = 1; k <= 13; k++) {
+        const t = Math.pow(k / 13, 2.2);
+        const y = hy + t * (h - hy);
+        ctx.beginPath();
+        ctx.moveTo(0, y); ctx.lineTo(w, y);
+        ctx.strokeStyle = `rgba(92, 225, 246, ${(0.07 + t * 0.22).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Upper 45-deg orthogonal data highways with glow nodes
+      const traces = [
+        { pts: [[0.02,0.14],[0.18,0.14],[0.24,0.21],[0.42,0.21]], col: '#5ce1f6' },
+        { pts: [[0.98,0.24],[0.80,0.24],[0.74,0.16],[0.60,0.16]], col: '#f49d56' },
+        { pts: [[0.04,0.36],[0.15,0.36],[0.20,0.30],[0.33,0.30]], col: '#7db8ff' },
+        { pts: [[0.96,0.40],[0.84,0.40],[0.79,0.33],[0.66,0.33]], col: '#5ce1f6' },
+      ];
+      traces.forEach(tr => {
+        ctx.save();
+        ctx.shadowColor = tr.col;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = tr.col;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        tr.pts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h));
+        ctx.stroke();
+        const [lx, ly] = tr.pts[tr.pts.length - 1];
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = tr.col;
+        ctx.beginPath();
+        ctx.arc(lx * w, ly * h, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawCandyStatic(ctx, w, h) {
+      const rand = mulberry32(8888);
+      // Velvety twilight-berry sky gradient
+      const sky = ctx.createLinearGradient(0, 0, w, h);
+      sky.addColorStop(0, '#191226');
+      sky.addColorStop(0.5, '#221833');
+      sky.addColorStop(1, '#182036');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Lush pastel nebula blooms (cotton candy, baby sky, mint, buttercream)
+      const blooms = [
+        [0.14, 0.22, 0.46, 'rgba(255, 179, 217, 0.26)'],
+        [0.86, 0.20, 0.44, 'rgba(166, 227, 255, 0.24)'],
+        [0.20, 0.82, 0.44, 'rgba(168, 240, 198, 0.20)'],
+        [0.82, 0.80, 0.44, 'rgba(255, 229, 153, 0.18)'],
+        [0.50, 0.50, 0.36, 'rgba(184, 199, 255, 0.12)'],
+      ];
+      blooms.forEach(([bx, by, br, col]) => {
+        const g = ctx.createRadialGradient(w * bx, h * by, 0, w * bx, h * by, Math.max(w, h) * br);
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+
+      // Volumetric cotton-candy cloud puffs in background margins
+      const clouds = [
+        [0.08, 0.28, 130, 'rgba(255, 179, 217, 0.14)'],
+        [0.16, 0.34, 95,  'rgba(255, 229, 153, 0.10)'],
+        [0.91, 0.26, 140, 'rgba(166, 227, 255, 0.14)'],
+        [0.83, 0.34, 90,  'rgba(168, 240, 198, 0.11)'],
+        [0.10, 0.78, 120, 'rgba(168, 240, 198, 0.12)'],
+        [0.90, 0.76, 130, 'rgba(255, 179, 217, 0.13)'],
+      ];
+      clouds.forEach(([cx, cy, r, col]) => {
+        const cg = ctx.createRadialGradient(cx * w, cy * h, r * 0.1, cx * w, cy * h, r);
+        cg.addColorStop(0, col);
+        cg.addColorStop(1, 'transparent');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx * w, cy * h, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Layered silky pastel waves across bottom half
+      const waves = [
+        { y: 0.42, amp: 44, ph: 0.3, col: 'rgba(255, 179, 217, 0.26)', fill: 'rgba(255, 179, 217, 0.055)' },
+        { y: 0.56, amp: 38, ph: 1.7, col: 'rgba(166, 227, 255, 0.25)', fill: 'rgba(166, 227, 255, 0.05)' },
+        { y: 0.70, amp: 42, ph: 3.0, col: 'rgba(168, 240, 198, 0.24)', fill: 'rgba(168, 240, 198, 0.045)' },
+        { y: 0.84, amp: 34, ph: 4.4, col: 'rgba(255, 229, 153, 0.22)', fill: 'rgba(255, 229, 153, 0.04)' },
+      ];
+      waves.forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 14) {
+          const y = h * r.y + Math.sin(x * 0.0028 + r.ph) * r.amp + Math.cos(x * 0.0017 - r.ph) * (r.amp * 0.5);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = r.fill;
+        ctx.fill();
+        ctx.strokeStyle = r.col;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      });
+
+      // Glossy pastel candy spheres & faceted gems in outer margins
+      const gems = [
+        [0.06, 0.16, 22, '#ffb3d9', '#ffe5f3'],
+        [0.93, 0.18, 26, '#a6e3ff', '#e3f7ff'],
+        [0.05, 0.66, 18, '#a8f0c6', '#e3ffef'],
+        [0.94, 0.72, 20, '#ffe599', '#fff6d6'],
+        [0.48, 0.07, 14, '#b8c7ff', '#edf1ff'],
+      ];
+      gems.forEach(([gx, gy, gr, c1, c2]) => {
+        const x = gx * w, y = gy * h;
+        const sg = ctx.createRadialGradient(x - gr * 0.35, y - gr * 0.35, 1, x, y, gr);
+        sg.addColorStop(0, c2);
+        sg.addColorStop(0.55, c1);
+        sg.addColorStop(1, 'rgba(25, 18, 38, 0.15)');
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(x, y, gr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Sugar-sprinkle micro speckles
+      const sprinkleCols = ['#ffb3d9', '#a6e3ff', '#a8f0c6', '#ffe599'];
+      for (let i = 0; i < 65; i++) {
+        ctx.save();
+        ctx.translate(rand() * w, rand() * h);
+        ctx.rotate(rand() * Math.PI);
+        ctx.fillStyle = sprinkleCols[i % sprinkleCols.length];
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(-3, -1, 6, 2);
+        ctx.restore();
+      }
+      ctx.fillStyle = buildGrainPattern(ctx, 9, 0);
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawPhosphorStatic(ctx, w, h) {
+      // Warm mahogany / bakelite CRT room
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.44, 0, w * 0.5, h * 0.44, Math.max(w, h) * 0.72);
+      bg.addColorStop(0, '#21190e');
+      bg.addColorStop(0.55, '#130e08');
+      bg.addColorStop(1, '#080603');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Warm diagonal projector beam cone (Ready Player One 80s nostalgia)
+      ctx.save();
+      const beam = ctx.createLinearGradient(0, 0, w * 0.78, h * 0.9);
+      beam.addColorStop(0, 'rgba(240, 173, 86, 0.16)');
+      beam.addColorStop(0.5, 'rgba(240, 173, 86, 0.05)');
+      beam.addColorStop(1, 'transparent');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(w * 0.36, 0);
+      ctx.lineTo(w, h * 0.85);
+      ctx.lineTo(w * 0.42, h);
+      ctx.lineTo(0, h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle CRT phosphor aperture-grille micro-lines (static, baked cleanly)
+      const gTile = document.createElement('canvas');
+      gTile.width = 4; gTile.height = 4;
+      const gc = gTile.getContext('2d');
+      gc.fillStyle = 'rgba(240, 173, 86, 0.025)';
+      gc.fillRect(0, 0, 4, 1);
+      gc.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      gc.fillRect(0, 2, 4, 1);
+      ctx.fillStyle = ctx.createPattern(gTile, 'repeat');
+      ctx.fillRect(0, 0, w, h);
+
+      // Frozen retro oscilloscope / vector landscape waves
+      for (let k = 0; k < 6; k++) {
+        ctx.save();
+        const mid = h * (0.24 + k * 0.115);
+        const col = k % 2 === 0 ? 'rgba(240, 173, 86, 0.24)' : 'rgba(140, 212, 150, 0.18)';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 6) {
+          const env = Math.sin((x / w) * Math.PI);
+          const y = mid + (Math.sin(x * 0.012 + k * 1.1) * 28 + Math.cos(x * 0.029 - k) * 10) * env;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Warm vintage CRT glass edge vignette + film grain
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.76);
+      vig.addColorStop(0, 'transparent');
+      vig.addColorStop(1, 'rgba(0, 0, 0, 0.64)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = buildGrainPattern(ctx, 18, 16);
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function initParticles() {
+      const count = currentTheme === 'candy' ? 38 : 44;
+      const paletteMap = {
+        duna: ['#f1b078', '#e5a95c', '#e7dfd3', '#6dc3e8'],
+        tron: ['#5ce1f6', '#7db8ff', '#5ce1f6', '#f49d56'],
+        candy: ['#ffb3d9', '#a6e3ff', '#a8f0c6', '#ffe599'],
+        phosphor: ['#f0ad56', '#f5c77e', '#8cd496', '#eae0c8']
+      };
+      const cols = paletteMap[currentTheme] || paletteMap.duna;
+      particles = Array.from({ length: count }, (_, idx) => {
+        let vx = 0, vy = 0;
+        if (currentTheme === 'duna') {
+          vx = 8 + Math.random() * 14;  // gentle wind drift
+          vy = (Math.random() - 0.5) * 3;
+        } else if (currentTheme === 'tron') {
+          vx = (Math.random() - 0.5) * 3;
+          vy = -(6 + Math.random() * 10); // lazy upward data embers
+        } else if (currentTheme === 'candy') {
+          vx = (Math.random() - 0.5) * 5;
+          vy = -(4 + Math.random() * 8);  // floating pastel motes
+        } else {
+          vx = (Math.random() - 0.5) * 4; // dust in warm projector beam
+          vy = 2 + Math.random() * 5;
+        }
+        return {
+          x: Math.random() * (viewW || window.innerWidth),
+          y: Math.random() * (viewH || window.innerHeight),
+          r: currentTheme === 'candy' ? (1.8 + Math.random() * 2.6) : (0.9 + Math.random() * 1.4),
+          vx, vy,
+          alpha: 0.16 + Math.random() * 0.34,
+          phase: Math.random() * Math.PI * 2,
+          color: cols[idx % cols.length]
+        };
+      });
+    }
+
+    function buildStaticBackdrop() {
+      viewDpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      bgCanvas.width = viewW * viewDpr;
+      bgCanvas.height = viewH * viewDpr;
+      staticCanvas.width = viewW * viewDpr;
+      staticCanvas.height = viewH * viewDpr;
+
+      sCtx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
+      bgCtx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
+
+      if (currentTheme === 'tron') drawTronStatic(sCtx, viewW, viewH);
+      else if (currentTheme === 'candy') drawCandyStatic(sCtx, viewW, viewH);
+      else if (currentTheme === 'phosphor') drawPhosphorStatic(sCtx, viewW, viewH);
+      else drawDunaStatic(sCtx, viewW, viewH);
+
+      initParticles();
+    }
+
+    let lastTs = performance.now();
+    function animateBackground(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (!document.hidden && staticCanvas.width > 0) {
+        bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+        bgCtx.drawImage(staticCanvas, 0, 0);
+        bgCtx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
+
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.phase += dt * 1.1;
+
+          if (p.x > viewW + 10) p.x = -10;
+          if (p.x < -10) p.x = viewW + 10;
+          if (p.y > viewH + 10) p.y = -10;
+          if (p.y < -10) p.y = viewH + 10;
+
+          const twinkle = 0.72 + 0.28 * Math.sin(p.phase);
+          bgCtx.globalAlpha = p.alpha * twinkle;
+          bgCtx.fillStyle = p.color;
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(animateBackground);
+    }
+
+    /* ================= LOG PARSER ================= */
+    function parseRawLogs(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const entries = [];
+      const state = {
+        engine: 'RustingStrata', quant: 'UD-IQ2_XXS', kv: 'KV q4', endpoint: ':8081',
+        pid: '--', gpu: 'RTX 4060 Ti · sm_89', ctxMax: 65536, kvMb: 360, prefillMb: 346,
+        weightsMb: 2745, expertsMb: 3791, expertsGpu: 4273, expertsTotal: 10496,
+        settingsClean: 'ctx 65536 · kv q4 · mtp 1 · threads 6',
+        lastPrompt: 0, lastCached: 0, lastDecode: 0, lastPrefill: 0,
+        lastExpertRate: 0, lastMtp: null, lastTurnTime: '--',
+        decodeHistory: [], cacheHistory: [], doneCount: 0, errCount: 0
+      };
+
+      for (const raw of lines) {
+        let m;
+
+        if ((m = raw.match(/^\[\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2}:\d{2})\s+UTC\]\s+(.+)$/))) {
+          const ts = m[1], body = m[2];
+          if (/^===\s*(.+?)\s*===$/.test(body)) {
+            entries.push({ ts, type: 'sys', group: 'sys', tag: 'TRAY', html: `<span class="hi-accent">${esc(body.replace(/===/g, '').trim())}</span>` });
+          } else if ((m = body.match(/^iniciado pid=(\d+)\s+script=(.+)$/))) {
+            state.pid = m[1];
+            const scriptShort = m[2].split(/[\\/]/).slice(-2).join('/');
+            entries.push({ ts, type: 'sys', group: 'sys', tag: 'PID', html: `<span class="hi-main">pid=${m[1]}</span> <span class="hi-kv">· ${esc(scriptShort)}</span>` });
+          } else if (body.startsWith('stop ignorado')) {
+            entries.push({ ts, type: 'warn', group: 'err', tag: 'WARN', html: `<span class="hi-warn">${esc(body)}</span>` });
+          } else {
+            entries.push({ ts, type: 'boot', group: 'sys', tag: 'TRAY', html: esc(body) });
+          }
+          continue;
+        }
+
+        if (raw.startsWith('Iniciando')) {
+          // Formato flexivel: engine | nome (quant) | campos KV/chunk/threads/mtp | url
+          const fields = raw.replace(/^Iniciando\s+/, '').split('|').map(f => f.trim()).filter(Boolean);
+          if (fields.length) state.engine = fields[0];
+          const url = fields.find(f => /^https?:\/\//.test(f));
+          if (url) state.endpoint = ':' + url.split(':').pop();
+          const kvField = fields.find(f => /^KV[= ]/.test(f));
+          if (kvField) state.kv = kvField.startsWith('KV=') ? 'KV ' + kvField.slice(3) : kvField;
+          const qField = fields.slice(1).find(f => !/^(chunk|KV|threads|mtp)=/.test(f) && !/^https?:/.test(f));
+          if (qField) {
+            const qm = qField.match(/\(([^)]+)\)/);
+            state.quant = qm ? qm[1] : qField;
+          }
+          entries.push({
+            ts: '--:--:--', type: 'boot', group: 'sys', tag: 'INIT',
+            html: `<span class="hi-main">${esc(state.engine)}</span> <span class="hi-kv">· ${esc(qField || '')} · ${esc(state.kv)} · ${esc(url || '')}</span>`
+          });
+          continue;
+        }
+
+        if ((m = raw.match(/^\[(\d{2}:\d{2}:\d{2})\]\s+(.+)$/))) {
+          const ts = m[1], body = m[2];
+
+          if ((m = body.match(/^error:\s*(.+)$/))) {
+            state.errCount++;
+            entries.push({ ts, type: 'err', group: 'err', tag: 'ERR', html: `<span class="hi-crit">${esc(m[1])}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^(RustingStrata\s+v[\d.]+\s+is out\s+\([^)]+\)):\s*(.+)$/))) {
+            entries.push({ ts, type: 'warn', group: 'sys', tag: 'UPD', html: `<span class="hi-warn">${esc(m[1])}</span> <span class="hi-kv">· ${esc(m[2])}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^cuda device \d+:\s*([^,]+),\s*(.+)$/))) {
+            state.gpu = `${m[1].replace('NVIDIA GeForce ', '')} · ${m[2]}`;
+            entries.push({ ts, type: 'gpu', group: 'sys', tag: 'GPU', html: `<span class="hi-good">${esc(m[1])}</span> <span class="hi-kv">· ${esc(m[2])}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^GPU memory:\s*(\d+)\s*MB for weights and state \(KV (\d+)\s*MB for (\d+) tokens, prefill (\d+)\s*MB\),\s*(\d+)\s*of\s*(\d+)\s*experts on the GPU in (\d+)\s*MB$/))) {
+            state.weightsMb = +m[1]; state.kvMb = +m[2]; state.ctxMax = +m[3];
+            state.prefillMb = +m[4]; state.expertsGpu = +m[5]; state.expertsTotal = +m[6]; state.expertsMb = +m[7];
+            entries.push({
+              ts, type: 'gpu', group: 'sys', tag: 'VRAM',
+              html: `<span class="hi-good">${fmtNum(m[1])} MB</span> <span class="hi-kv">weights</span> · <span class="hi-accent">${fmtNum(m[7])} MB</span> <span class="hi-kv">experts (${fmtNum(m[5])}/${fmtNum(m[6])}) · KV ${m[2]} MB</span>`
+            });
+            continue;
+          }
+
+          if ((m = body.match(/^settings:\s*(.+)$/))) {
+            state.settingsClean = m[1].replace(/\s*\([^)]+\)/g, '').split(',').slice(0, 5).map(s => s.trim()).join(' · ');
+          }
+
+          if ((m = body.match(/^image:\s*(\d+x\d+)\s*tokens encoded in\s*([\d.]+)\s*s$/))) {
+            entries.push({ ts, type: 'img', group: 'summary', tag: 'IMG', html: `<span class="hi-accent2">${m[1]} grid</span> <span class="hi-kv">encoded in</span> <span class="hi-main">${m[2]} s</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^request:\s*(POST|GET)\s+(\S+)\s+(.+)$/))) {
+            const pm = m[3].match(/prompt=(\d+)/);
+            if (pm) state.lastPrompt = +pm[1];
+            const rest = m[3].replace(/prompt=(\d+)\s*tok/, '<span class="hi-main">prompt=$1 tok</span>');
+            entries.push({ ts, type: 'req', group: 'summary', tag: 'REQ', html: `<span class="hi-blue">${m[1]} ${esc(m[2])}</span> <span class="hi-kv">${rest}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^sampling:\s*(.+)$/))) {
+            entries.push({ ts, type: 'sampl', group: 'summary', tag: 'SAMPL', html: esc(m[1]) });
+            continue;
+          }
+
+          if ((m = body.match(/^prefill:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
+            state.lastPrefill = +m[1];
+            entries.push({ ts, type: 'pref', group: 'stream', tag: 'PREF', speed: +m[1], tok: +m[2], html: `<span class="hi-blue">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^decode:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
+            state.lastDecode = +m[1];
+            entries.push({ ts, type: 'dec', group: 'stream', tag: 'DEC', speed: +m[1], tok: +m[2], html: `<span class="hi-main">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^done:.*prompt=(\d+)\s*tok\s*\((\d+)\s*cached\)\s*->\s*(\d+)\s*tok in\s*([\d.]+)\s*s,\s*decode\s*([\d.]+)\s*tok\/s,\s*prefill\s*([\d.]+)\s*tok\/s,\s*expert hit rate\s*([\d.]+)%(?:,\s*MTP drafts accepted\s*(\d+\/\d+)\s*\(([\d.]+)%\))?,\s*finish=(\S+)$/))) {
+            state.doneCount++;
+            state.lastPrompt = +m[1]; state.lastCached = +m[2];
+            state.lastTurnTime = `${m[4]} s`; state.lastDecode = +m[5];
+            state.lastPrefill = +m[6]; state.lastExpertRate = +m[7];
+            state.lastMtp = m[9] ? `${m[9]}%` : null;
+            state.decodeHistory.push(+m[5]);
+
+            const cachePct = state.lastPrompt ? (state.lastCached / state.lastPrompt) * 100 : 0;
+            state.cacheHistory.push(cachePct);
+            const mtpPart = m[8] ? ` · <span class="hi-good">MTP ${m[9]}%</span>` : '';
+            const finCls = m[10] === 'stop' ? 'hi-good' : 'hi-kv';
+
+            entries.push({
+              ts, type: 'done', group: 'summary', tag: 'DONE',
+              html: `
+                <div class="done-l1">
+                  <span><span class="hi-accent">${fmtNum(m[3])} tok</span> <span class="hi-kv">in ${m[4]} s ·</span> <span class="hi-main">${m[5]} tok/s</span></span>
+                  <span class="${finCls}">${esc(m[10])}</span>
+                </div>
+                <div class="done-l2">prompt ${fmtNum(m[1])} (${Math.round(cachePct)}% cached) · prefill ${m[6]} tok/s · exp ${m[7]}%${mtpPart}</div>`
+            });
+            continue;
+          }
+
+          const bm = body.match(/^(listening on|loading|calibration:|expert profile:|settings:|warm-up:|loaded)\s*(.*)$/i);
+          if (bm) {
+            const shortBody = bm[2].replace(/[A-Z]:\\[^\s]+\\([^\\\s]+)/g, '…\\$1');
+            entries.push({ ts, type: 'boot', group: 'sys', tag: 'BOOT', html: `<span class="hi-main">${esc(bm[1])}</span> <span class="hi-kv">${esc(shortBody)}</span>` });
+            continue;
+          }
+
+          entries.push({ ts, type: 'boot', group: 'sys', tag: 'LOG', html: esc(body) });
+        }
+      }
+
+      return { entries, state, rawCount: lines.length };
+    }
+
+    function compactEntries(entries) {
+      const out = [];
+      let i = 0;
+      while (i < entries.length) {
+        const cur = entries[i];
+        if (cur.type === 'pref' || cur.type === 'dec') {
+          let j = i;
+          while (j < entries.length && entries[j].type === cur.type) j++;
+          const count = j - i;
+          if (count > 1) {
+            const first = entries[i], last = entries[j - 1];
+            const cls = cur.type === 'pref' ? 'hi-blue' : 'hi-main';
+            out.push({
+              ts: last.ts, type: cur.type, group: 'stream', tag: cur.tag,
+              html: `<span class="${cls}">${first.speed} → ${last.speed} tok/s</span> <span class="hi-kv">· ${fmtNum(last.tok)} tok · ${count} ticks</span>`
+            });
+            i = j;
+            continue;
+          }
+        }
+        out.push(cur);
+        i++;
+      }
+      return out;
+    }
+
+    let parsed = null;
+    let activeFilter = 'all';
+    let isCompact = true;
+
+    function renderAll(rawText) {
+      parsed = parseRawLogs(rawText);
+      const s = parsed.state;
+
+      document.getElementById('topMeta').textContent = `${s.quant} · ${s.endpoint} · PID ${s.pid}`;
+      document.getElementById('topGpu').textContent = s.gpu;
+      document.getElementById('navErrBadge').textContent = s.errCount;
+      document.getElementById('errFilterBtn').textContent = `Errors · ${s.errCount}`;
+
+      document.getElementById('mDecode').textContent = s.lastDecode.toFixed(1);
+      document.getElementById('mPrefillTop').textContent = s.lastPrefill ? `PREF ${s.lastPrefill.toFixed(0)} tok/s` : '--';
+      document.getElementById('mTurnTime').textContent = s.lastTurnTime;
+
+      const ctxPct = ((s.lastPrompt / s.ctxMax) * 100).toFixed(1);
+      document.getElementById('mCtxTokens').textContent = `${(s.lastPrompt / 1000).toFixed(1)}k / ${(s.ctxMax / 1000).toFixed(1)}k`;
+      document.getElementById('mCtxPct').textContent = ctxPct;
+      document.getElementById('mCtxBar').style.width = `${Math.min(100, ctxPct)}%`;
+      const cachePct = s.lastPrompt ? Math.round((s.lastCached / s.lastPrompt) * 100) : 0;
+      document.getElementById('mCached').textContent = `${fmtNum(s.lastCached)} (${cachePct}%)`;
+
+      document.getElementById('mExpertPct').textContent = s.lastExpertRate.toFixed(1);
+      document.getElementById('mMtpTop').textContent = s.lastMtp ? `MTP ${s.lastMtp}` : 'MTP OFF';
+      document.getElementById('mKvSize').textContent = `${s.kvMb} MB`;
+
+      document.getElementById('mExpertsSub').textContent = `(${fmtNum(s.expertsGpu)} / ${fmtNum(s.expertsTotal)})`;
+      document.getElementById('mWeightsVram').textContent = `${(s.weightsMb / 1000).toFixed(2)} GB`;
+      document.getElementById('mExpertsVram').textContent = `${(s.expertsMb / 1000).toFixed(2)} GB`;
+      document.getElementById('mTotalVram').textContent = `${((s.weightsMb + s.expertsMb) / 1000).toFixed(2)} GB`;
+      document.getElementById('mKvRam').textContent = `${s.kvMb} MB`;
+      document.getElementById('mKvVram').textContent = `${s.kvMb} MB`;
+      document.getElementById('mPrefillVram').textContent = `${s.prefillMb} MB`;
+      document.getElementById('cfgStrip').textContent = s.settingsClean;
+
+      const avgDec = s.decodeHistory.length ? (s.decodeHistory.reduce((a, b) => a + b, 0) / s.decodeHistory.length).toFixed(1) : '--';
+      const peakDec = s.decodeHistory.length ? Math.max(...s.decodeHistory).toFixed(1) : '--';
+      const avgCache = s.cacheHistory.length ? Math.round(s.cacheHistory.reduce((a, b) => a + b, 0) / s.cacheHistory.length) : 0;
+
+      document.getElementById('waveStats').innerHTML = `AVG <strong>${avgDec} tok/s</strong> · PEAK <strong>${peakDec} tok/s</strong>`;
+      document.getElementById('sReqs').textContent = s.doneCount;
+      document.getElementById('sAvgDec').textContent = `${avgDec} tok/s`;
+      document.getElementById('sPeakDec').textContent = `${peakDec} tok/s`;
+      document.getElementById('sAvgCache').textContent = `${avgCache}%`;
+      document.getElementById('logEngineFooter').innerHTML = `Engine: <strong>${esc(s.engine)}</strong> · ${esc(s.quant)} · ${esc(s.kv)}`;
+      document.getElementById('logPidFooter').textContent = `${s.engine} · PID ${s.pid} · ${s.endpoint}`;
+
+      const hist = s.decodeHistory;
+      const svg = document.getElementById('waveSvg');
+      if (hist.length > 1) {
+        const min = Math.min(...hist) * 0.85, max = Math.max(...hist) * 1.08;
+        const avgY = 54 - ((parseFloat(avgDec) - min) / Math.max(1, max - min)) * 48;
+        const pts = hist.map((v, idx) => {
+          const x = 4 + (idx / (hist.length - 1)) * 532;
+          const y = 54 - ((v - min) / Math.max(1, max - min)) * 48;
+          return [x.toFixed(1), y.toFixed(1)];
+        });
+        const lineStr = pts.map(p => p.join(',')).join(' ');
+        const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--accent-2)" />`).join('');
+        svg.innerHTML = `
+          <defs><linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent-2)" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+          </linearGradient></defs>
+          <line x1="0" y1="${avgY.toFixed(1)}" x2="540" y2="${avgY.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4 4" />
+          <polygon points="4,56 ${lineStr} 536,56" fill="url(#waveGrad)" />
+          <polyline points="${lineStr}" stroke="var(--accent-2)" stroke-width="1.6" fill="none" />
+          ${dots}`;
+      }
+
+      renderStream();
+    }
+
+    function renderStream() {
+      const list = isCompact ? compactEntries(parsed.entries) : parsed.entries;
+      const filtered = activeFilter === 'all' ? list : list.filter(e => e.group === activeFilter);
+      const stream = document.getElementById('logStream');
+      const prevTop = stream.scrollTop;
+      const wasAtEnd = prevTop + stream.clientHeight >= stream.scrollHeight - 40;
+      stream.innerHTML = filtered.map(e => `
+        <div class="log-row t-${e.type}">
+          <span class="ts">${e.ts}</span>
+          <span class="lvl"><span class="tick"></span>${e.tag}</span>
+          <span class="msg">${e.html}</span>
+        </div>`).join('');
+      document.getElementById('logCount').textContent = `${filtered.length} / ${parsed.rawCount} LINES`;
+      if (isFollow || wasAtEnd) stream.scrollTop = stream.scrollHeight;
+      else stream.scrollTop = prevTop;
+      if (stream.scrollTop + stream.clientHeight >= stream.scrollHeight - 40 && !isFollow) setFollow(true);
+    }
+
+    const workspace = document.getElementById('workspace');
+    document.querySelectorAll('.nav-btn[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        workspace.className = 'workspace mode-' + btn.dataset.mode;
+        document.querySelectorAll('.nav-btn[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderStream();
+      });
+    });
+
+    document.getElementById('compactBtn').addEventListener('click', e => {
+      isCompact = !isCompact;
+      e.currentTarget.classList.toggle('on-accent', isCompact);
+      renderStream();
+    });
+
+    let isFollow = true;
+    const followBtn = document.getElementById('followBtn');
+    function setFollow(on) {
+      isFollow = on;
+      followBtn.classList.toggle('on-good', on);
+      if (on) {
+        const stream = document.getElementById('logStream');
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+    followBtn.addEventListener('click', () => setFollow(!isFollow));
+    document.getElementById('logStream').addEventListener('scroll', e => {
+      const st = e.currentTarget;
+      const atEnd = st.scrollTop + st.clientHeight >= st.scrollHeight - 40;
+      if (atEnd !== isFollow) setFollow(atEnd);
+    });
+
+    const VALID_THEMES = ['duna', 'tron', 'candy', 'phosphor'];
+    const THEME_KEY = 'qwen4_hud_theme';
+
+    function applyTheme(theme) {
+      currentTheme = VALID_THEMES.includes(theme) ? theme : 'duna';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === currentTheme));
+      try { localStorage.setItem(THEME_KEY, currentTheme); } catch {}
+      buildStaticBackdrop();
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    let savedTheme = 'duna';
+    try {
+      const stored = localStorage.getItem(THEME_KEY);
+      if (VALID_THEMES.includes(stored)) savedTheme = stored;
+    } catch {}
+
+    const stage = document.getElementById('stage');
+    const hudRoot = document.getElementById('hudRoot');
+    let zoomMode = 'fit';
+
+    function applyZoom(mode) {
+      zoomMode = mode;
+      document.querySelectorAll('.z-btn').forEach(b => b.classList.toggle('active', b.dataset.zoom === mode));
+      let scale = 1;
+      if (mode === 'fit') {
+        const pad = window.innerWidth < 1000 ? 24 : 48;
+        scale = Math.min(1, (window.innerWidth - pad) / 1460, (window.innerHeight - pad) / 830);
+        scale = Math.max(0.32, Number(scale.toFixed(3)));
+        stage.classList.remove('scrollable');
+      } else {
+        scale = parseFloat(mode);
+        const overflows = (1460 * scale > window.innerWidth - 16) || (830 * scale > window.innerHeight - 16);
+        stage.classList.toggle('scrollable', overflows);
+      }
+      hudRoot.style.transform = `scale(${scale})`;
+    }
+
+    document.querySelectorAll('.z-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyZoom(btn.dataset.zoom));
+    });
+
+    window.addEventListener('resize', () => {
+      buildStaticBackdrop();
+      if (zoomMode === 'fit') applyZoom('fit');
+    });
+
+    /* ================= INTEGRACAO COM O BACKEND (proxy /api -> http://127.0.0.1:8082) ================= */
     async function apiJson(path) {
       try {
         const r = await fetch(path);
@@ -768,328 +1891,6 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
       el.classList.toggle('dim', bytes == null);
     }
 
-    function parseRawLogs(text) {
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const entries = [];
-      const state = {
-        engine: 'RustingStrata',
-        quant: 'GSQ-RCO-IQ2_S',
-        kv: 'KV q4',
-        endpoint: ':8081',
-        pid: '--',
-        gpu: 'RTX 4060 Ti',
-        ctxMax: 65536,
-        kvMb: 360,
-        prefillMb: 346,
-        weightsMb: 2745,
-        expertsMb: 3791,
-        expertsGpu: 4273,
-        expertsTotal: 10496,
-        lastPrompt: 0,
-        lastCached: 0,
-        lastDecode: 0,
-        lastPrefill: 0,
-        lastExpertRate: 0,
-        lastMtp: null,
-        lastTurnTime: '--',
-        decodeHistory: [],
-        errCount: 0
-      };
-
-      for (const raw of lines) {
-        let m;
-
-        if ((m = raw.match(/^\[\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2}:\d{2})\s+UTC\]\s+(.+)$/))) {
-          const ts = m[1], body = m[2];
-          if (/^===\s*(.+?)\s*===$/.test(body)) {
-            entries.push({ ts, type: 'sys', group: 'sys', tag: 'TRAY', html: `<span class="hi-purple">${esc(body.replace(/===/g, '').trim())}</span>` });
-          } else if ((m = body.match(/^iniciado pid=(\d+)\s+script=(.+)$/))) {
-            state.pid = m[1];
-            const scriptShort = m[2].split(/[\\/]/).slice(-2).join('/');
-            entries.push({ ts, type: 'sys', group: 'sys', tag: 'PID', html: `<span class="hi-main">pid=${m[1]}</span> <span class="hi-kv">· ${esc(scriptShort)}</span>` });
-          } else if (body.startsWith('stop ignorado')) {
-            entries.push({ ts, type: 'warn', group: 'err', tag: 'WARN', html: `<span class="hi-amber">${esc(body)}</span>` });
-          } else {
-            entries.push({ ts, type: 'boot', group: 'sys', tag: 'TRAY', html: esc(body) });
-          }
-          continue;
-        }
-
-        if (raw.startsWith('Iniciando')) {
-          // Formato novo: engine | quant | chunk=... | KV=... | [threads=...] | mtp=... | url
-          // Formato old:  engine | nome (quant) | KV ... | url
-          const fields = raw.replace(/^Iniciando\s+/, '').split('|').map(f => f.trim()).filter(Boolean);
-          if (fields.length) state.engine = fields[0];
-          const url = fields.find(f => /^https?:\/\//.test(f));
-          if (url) state.endpoint = ':' + url.split(':').pop();
-          const kvField = fields.find(f => /^KV[= ]/.test(f));
-          if (kvField) state.kv = kvField.startsWith('KV=') ? 'KV ' + kvField.slice(3) : kvField;
-          const qField = fields.slice(1).find(f => !/^(chunk|KV|threads|mtp)=/.test(f) && !/^https?:/.test(f));
-          if (qField) {
-            const qm = qField.match(/\(([^)]+)\)/);
-            state.quant = qm ? qm[1] : qField;
-          }
-          entries.push({
-            ts: '--:--:--', type: 'boot', group: 'sys', tag: 'INIT',
-            html: `<span class="hi-main">${esc(state.engine)}</span> <span class="hi-kv">· ${esc(qField || '')} · ${esc(state.kv)} · ${esc(url || '')}</span>`
-          });
-          continue;
-        }
-
-        if ((m = raw.match(/^\[(\d{2}:\d{2}:\d{2})\]\s+(.+)$/))) {
-          const ts = m[1], body = m[2];
-
-          if ((m = body.match(/^error:\s*(.+)$/))) {
-            state.errCount++;
-            entries.push({ ts, type: 'err', group: 'err', tag: 'ERR', html: `<span class="hi-red">${esc(m[1]).replace(/\(os error (\d+)\)/, '</span><span class="pill-mini hi-red">os error $1</span>')}` });
-            continue;
-          }
-
-          if ((m = body.match(/^(RustingStrata\s+v[\d.]+\s+is out\s+\([^)]+\)):\s*(.+)$/))) {
-            entries.push({ ts, type: 'warn', group: 'sys', tag: 'UPD', html: `<span class="hi-amber">${esc(m[1])}</span> <span class="hi-kv">· ${esc(m[2])}</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^cuda device \d+:\s*([^,]+),\s*(.+)$/))) {
-            state.gpu = m[1].replace('NVIDIA GeForce ', '');
-            entries.push({ ts, type: 'gpu', group: 'sys', tag: 'GPU', html: `<span class="hi-green">${esc(m[1])}</span> <span class="pill-mini">${esc(m[2])}</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^GPU memory:\s*(\d+)\s*MB for weights and state \(KV (\d+)\s*MB for (\d+) tokens, prefill (\d+)\s*MB\),\s*(\d+)\s*of\s*(\d+)\s*experts on the GPU in (\d+)\s*MB$/))) {
-            state.weightsMb = +m[1];
-            state.kvMb = +m[2];
-            state.ctxMax = +m[3];
-            state.prefillMb = +m[4];
-            state.expertsGpu = +m[5];
-            state.expertsTotal = +m[6];
-            state.expertsMb = +m[7];
-            entries.push({
-              ts, type: 'gpu', group: 'sys', tag: 'VRAM',
-              html: `<span class="hi-green">${fmtNum(m[1])} MB</span> <span class="hi-kv">weights</span> · <span class="hi-purple">${fmtNum(m[7])} MB</span> <span class="hi-kv">experts (${fmtNum(m[5])}/${fmtNum(m[6])})</span> · <span class="hi-kv">KV ${m[2]} MB · prefill ${m[4]} MB</span>`
-            });
-            continue;
-          }
-
-          if ((m = body.match(/^image:\s*(\d+x\d+)\s*tokens encoded in\s*([\d.]+)\s*s$/))) {
-            entries.push({ ts, type: 'img', group: 'summary', tag: 'IMG', html: `<span class="hi-cyan">${m[1]} grid</span> <span class="hi-kv">encoded in</span> <span class="hi-main">${m[2]} s</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^request:\s*(POST|GET)\s+(\S+)\s+(.+)$/))) {
-            const pm = m[3].match(/prompt=(\d+)/);
-            if (pm) state.lastPrompt = +pm[1];
-            const rest = m[3]
-              .replace(/prompt=(\d+)\s*tok/, '<span class="hi-main">prompt=$1 tok</span>')
-              .replace(/tools=(\d+)/, '<span class="pill-mini">tools=$1</span>');
-            entries.push({ ts, type: 'req', group: 'summary', tag: 'REQ', html: `<span class="hi-blue">${m[1]} ${esc(m[2])}</span> <span class="hi-kv">${rest}</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^sampling:\s*(.+)$/))) {
-            entries.push({ ts, type: 'sampl', group: 'summary', tag: 'SAMPL', html: esc(m[1]) });
-            continue;
-          }
-
-          if ((m = body.match(/^prefill:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
-            state.lastPrefill = +m[1];
-            entries.push({ ts, type: 'pref', group: 'stream', tag: 'PREF', speed: +m[1], tok: +m[2], html: `<span class="hi-blue">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^decode:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
-            state.lastDecode = +m[1];
-            entries.push({ ts, type: 'dec', group: 'stream', tag: 'DEC', speed: +m[1], tok: +m[2], html: `<span class="hi-main">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
-            continue;
-          }
-
-          if ((m = body.match(/^done:.*prompt=(\d+)\s*tok\s*\((\d+)\s*cached\)\s*->\s*(\d+)\s*tok in\s*([\d.]+)\s*s,\s*decode\s*([\d.]+)\s*tok\/s,\s*prefill\s*([\d.]+)\s*tok\/s,\s*expert hit rate\s*([\d.]+)%(?:,\s*MTP drafts accepted\s*(\d+\/\d+)\s*\(([\d.]+)%\))?,\s*finish=(\S+)$/))) {
-            state.lastPrompt = +m[1];
-            state.lastCached = +m[2];
-            state.lastTurnTime = `${m[4]} s`;
-            state.lastDecode = +m[5];
-            state.lastPrefill = +m[6];
-            state.lastExpertRate = +m[7];
-            state.lastMtp = m[9] ? `${m[9]}%` : null;
-            state.decodeHistory.push(+m[5]);
-
-            const cachePct = state.lastPrompt ? Math.round((state.lastCached / state.lastPrompt) * 100) : 0;
-            const mtpHtml = m[8] ? ` · <span class="hi-green">MTP ${m[9]}%</span>` : '';
-            const finCls = m[10] === 'stop' ? 'hi-green' : 'hi-kv';
-            entries.push({
-              ts, type: 'done', group: 'summary', tag: 'DONE',
-              html: `<span class="hi-purple">${fmtNum(m[3])} tok in ${m[4]} s</span> <span class="hi-kv">· dec</span> <span class="hi-main">${m[5]} tok/s</span> <span class="hi-kv">· pref ${m[6]} · cache ${cachePct}% · exp ${m[7]}%</span>${mtpHtml}<span class="pill-mini ${finCls}">${esc(m[10])}</span>`
-            });
-            continue;
-          }
-
-          const bm = body.match(/^(listening on|loading|calibration:|expert profile:|settings:|warm-up:|loaded)\s*(.*)$/i);
-          if (bm) {
-            const shortBody = bm[2].replace(/[A-Z]:\\[^\s]+\\([^\\\s]+)/g, '…\\$1');
-            entries.push({ ts, type: 'boot', group: 'sys', tag: 'BOOT', html: `<span class="hi-main">${esc(bm[1])}</span> <span class="hi-kv">${esc(shortBody)}</span>` });
-            continue;
-          }
-
-          entries.push({ ts, type: 'boot', group: 'sys', tag: 'LOG', html: esc(body) });
-        }
-      }
-
-      return { entries, state, rawCount: lines.length };
-    }
-
-    function compactEntries(entries) {
-      const out = [];
-      let i = 0;
-      while (i < entries.length) {
-        const cur = entries[i];
-        if (cur.type === 'pref' || cur.type === 'dec') {
-          let j = i;
-          while (j < entries.length && entries[j].type === cur.type) j++;
-          const count = j - i;
-          if (count > 1) {
-            const first = entries[i], last = entries[j - 1];
-            const cls = cur.type === 'pref' ? 'hi-blue' : 'hi-main';
-            out.push({
-              ts: last.ts,
-              type: cur.type,
-              group: 'stream',
-              tag: cur.tag,
-              html: `<span class="${cls}">${first.speed} → ${last.speed} tok/s</span> <span class="hi-kv">· ${fmtNum(last.tok)} tok</span> <span class="pill-mini">${count} ticks</span>`
-            });
-            i = j;
-            continue;
-          }
-        }
-        out.push(cur);
-        i++;
-      }
-      return out;
-    }
-
-    let parsed = null;
-    let activeFilter = 'all';
-    let isCompact = true;
-
-    function renderAll(rawText) {
-      parsed = parseRawLogs(rawText);
-      const s = parsed.state;
-
-      document.getElementById('topMeta').textContent = `${s.quant} · ${s.endpoint}`;
-      document.getElementById('topGpu').textContent = s.gpu;
-      document.getElementById('navErrBadge').textContent = s.errCount;
-      document.getElementById('errFilterBtn').textContent = `Errors · ${s.errCount}`;
-
-      document.getElementById('mDecode').textContent = s.lastDecode.toFixed(1);
-      document.getElementById('mPrefillTop').textContent = s.lastPrefill ? `PREFILL ${s.lastPrefill.toFixed(0)} tok/s` : '--';
-      document.getElementById('mTurnTime').textContent = s.lastTurnTime;
-
-      const ctxPct = ((s.lastPrompt / s.ctxMax) * 100).toFixed(1);
-      document.getElementById('mCtxTokens').textContent = `${(s.lastPrompt / 1000).toFixed(1)}k / ${(s.ctxMax / 1000).toFixed(1)}k`;
-      document.getElementById('mCtxPct').textContent = ctxPct;
-      document.getElementById('mCtxBar').style.width = `${Math.min(100, ctxPct)}%`;
-      const cachePct = s.lastPrompt ? Math.round((s.lastCached / s.lastPrompt) * 100) : 0;
-      document.getElementById('mCached').textContent = `${fmtNum(s.lastCached)} (${cachePct}%)`;
-
-      document.getElementById('mExpertPct').textContent = s.lastExpertRate.toFixed(1);
-      document.getElementById('mMtpTop').textContent = s.lastMtp ? `MTP ${s.lastMtp}` : 'MTP OFF';
-      document.getElementById('mKvSize').textContent = `${s.kvMb} MB`;
-
-      document.getElementById('mExpertsSub').textContent = `(${fmtNum(s.expertsGpu)} / ${fmtNum(s.expertsTotal)})`;
-      document.getElementById('mWeightsVram').textContent = `${(s.weightsMb / 1000).toFixed(2)} GB`;
-      document.getElementById('mExpertsVram').textContent = `${(s.expertsMb / 1000).toFixed(2)} GB`;
-      document.getElementById('mTotalVram').textContent = `${((s.weightsMb + s.expertsMb) / 1000).toFixed(2)} GB`;
-      document.getElementById('mKvRam').textContent = `${s.kvMb} MB`;
-      document.getElementById('mKvVram').textContent = `${s.kvMb} MB`;
-      document.getElementById('mPrefillVram').textContent = `${s.prefillMb} MB`;
-
-      const hist = s.decodeHistory.slice(-16);
-      const svg = document.getElementById('sparkSvg');
-      if (hist.length > 1) {
-        const min = Math.min(...hist) * 0.9, max = Math.max(...hist) * 1.05;
-        const pts = hist.map((v, idx) => {
-          const x = 1 + (idx / (hist.length - 1)) * 62;
-          const y = 20 - ((v - min) / Math.max(1, max - min)) * 18;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        }).join(' ');
-        svg.innerHTML = `
-          <defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
-          </linearGradient></defs>
-          <polygon points="1,21 ${pts} 63,21" fill="url(#spk)"/>
-          <polyline points="${pts}" stroke="#a78bfa" stroke-width="1.3" fill="none"/>`;
-      }
-
-      document.getElementById('logEngineFooter').innerHTML = `Engine: <strong>${esc(s.engine)}</strong> · ${esc(s.quant)} · ${esc(s.kv)}`;
-      document.getElementById('logPidFooter').textContent = `PID ${s.pid}`;
-      renderStream();
-    }
-
-    function renderStream() {
-      const list = isCompact ? compactEntries(parsed.entries) : parsed.entries;
-      const filtered = activeFilter === 'all' ? list : list.filter(e => e.group === activeFilter);
-      const stream = document.getElementById('logStream');
-      const prevTop = stream.scrollTop;
-      // Se o usuario estava no fim (ou follow esta ligado), desce junto; senao
-      // preserva a posicao de leitura.
-      const wasAtEnd = prevTop + stream.clientHeight >= stream.scrollHeight - 40;
-      stream.innerHTML = filtered.map(e => `
-        <div class="log-row t-${e.type}">
-          <span class="ts">${e.ts}</span>
-          <span class="lvl"><span class="tick"></span>${e.tag}</span>
-          <span class="msg">${e.html}</span>
-        </div>`).join('');
-      document.getElementById('logCount').textContent = `${filtered.length} / ${parsed.rawCount} LINES`;
-      if (isFollow || wasAtEnd) stream.scrollTop = stream.scrollHeight;
-      else stream.scrollTop = prevTop;
-      // Ao chegar no fim pelo scroll, reativa o FOLLOW automaticamente.
-      if (stream.scrollTop + stream.clientHeight >= stream.scrollHeight - 40 && !isFollow) {
-        setFollow(true);
-      }
-    }
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('view-' + btn.dataset.view).classList.add('active');
-      });
-    });
-
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter = btn.dataset.filter;
-        renderStream();
-      });
-    });
-
-    document.getElementById('compactBtn').addEventListener('click', e => {
-      isCompact = !isCompact;
-      e.currentTarget.classList.toggle('on-purple', isCompact);
-      renderStream();
-    });
-
-    let isFollow = true;
-    const followBtn = document.getElementById('followBtn');
-    function setFollow(on) {
-      isFollow = on;
-      followBtn.classList.toggle('on-green', on);
-      if (on) {
-        const stream = document.getElementById('logStream');
-        stream.scrollTop = stream.scrollHeight;
-      }
-    }
-    followBtn.addEventListener('click', () => setFollow(!isFollow));
-    document.getElementById('logStream').addEventListener('scroll', e => {
-      const st = e.currentTarget;
-      const atEnd = st.scrollTop + st.clientHeight >= st.scrollHeight - 40;
-      if (atEnd !== isFollow) setFollow(atEnd);
-    });
-
-    // ---- Render do snapshot de sistema (GET /api/snapshot) ----
     function pctClass(p) { return p >= 95 ? 'crit' : (p >= 85 ? 'warn' : ''); }
 
     function buildSegs(elId, entries, total) {
@@ -1098,64 +1899,60 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
       el.innerHTML = '';
       if (total == null || total <= 0) return;
       let used = 0;
-      for (const e of entries) {
-        const b = e.bytes || 0;
-        if (b <= 0) continue;
-        used += b;
-        const d = document.createElement('div');
-        d.className = 'seg';
-        d.style.width = (b / total * 100).toFixed(2) + '%';
-        d.style.background = `var(${e.color})`;
-        d.title = `${e.name}: ${fmtSize(b)}`;
-        el.appendChild(d);
+      for (const ent of entries) {
+        const mb = ent.bytes / (1024 * 1024);
+        if (mb <= 0) continue;
+        const seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.style.flexGrow = String(mb / total);
+        seg.style.background = `var(${ent.color})`;
+        seg.title = `${ent.name}: ${fmtSize(ent.bytes)}`;
+        el.appendChild(seg);
+        used += mb;
       }
-      const rest = document.createElement('div');
-      rest.className = 'seg';
-      rest.style.width = Math.max(0, (total - used) / total * 100).toFixed(2) + '%';
-      rest.style.background = 'var(--os)';
-      rest.title = `Outros: ${fmtSize(Math.max(0, total - used))}`;
-      el.appendChild(rest);
+      const free = total - used;
+      if (free > 0) {
+        const seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.style.flexGrow = String(free / total);
+        seg.style.background = 'var(--surface-3)';
+        seg.title = `Livre: ${fmtSize(free * 1024 * 1024)}`;
+        el.appendChild(seg);
+      }
     }
 
-    const SEG_COLORS = { 'Qwen4': '--purple', 'Opera': '--red', 'Zed': '--blue', 'WSL / Ubuntu': '--green' };
+    const SEG_COLORS = { 'Qwen4': '--accent', 'Opera': '--crit', 'Zed': '--blue', 'WSL / Ubuntu': '--good' };
 
     function renderSystem(snap) {
       if (!snap || !snap.global) return;
       const g = snap.global;
       const groups = snap.groups || [];
-      const others = snap.others || { count: 0, ram_bytes: 0, vram_bytes: 0 };
+      const others = snap.others || { count: 0, ram_bytes: 0, vram_bytes: 0, cpu_pct: null };
 
       const qw = (groups.find(x => x.name === 'Qwen4') || {}).stats || null;
       setCell('mQwenRam', qw ? qw.ram_bytes : null);
 
       const named = [
-        ['rowOpera', 'mOperaRam', 'mOperaVram', 'Opera'],
-        ['rowZed', 'mZedRam', 'mZedVram', 'Zed'],
-        ['rowWsl', 'mWslRam', 'mWslVram', 'WSL / Ubuntu'],
+        ['rowOpera', 'mOperaRam', 'mOperaVram', 'mOperaCpu', 'Opera'],
+        ['rowZed', 'mZedRam', 'mZedVram', 'mZedCpu', 'Zed'],
+        ['rowWsl', 'mWslRam', 'mWslVram', 'mWslCpu', 'WSL / Ubuntu'],
       ];
-      for (const [rowId, ramId, vramId, name] of named) {
+      for (const [rowId, ramId, vramId, cpuId, name] of named) {
         const st = (groups.find(x => x.name === name) || {}).stats || null;
         const active = st && (st.ram_bytes > 0 || st.vram_bytes > 0 || st.count > 0);
         const row = document.getElementById(rowId);
         if (row) row.style.display = active ? '' : 'none';
         setCell(ramId, st ? st.ram_bytes : null);
         setCell(vramId, st ? st.vram_bytes : null);
+        const cpuEl = document.getElementById(cpuId);
+        if (cpuEl) cpuEl.textContent = st ? fmtCpu(st.cpu_pct) : '';
       }
 
       document.getElementById('mOthersName').textContent = `Others (${fmtNum(others.count || 0)})`;
       setCell('mOthersRam', others.ram_bytes || null);
       setCell('mOthersVram', others.vram_bytes || null);
-
-      // CPU% reais por grupo (GroupStats.cpu_pct do coletor)
-      const setCpu = (id, st) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = st ? fmtCpu(st.cpu_pct) : '';
-      };
-      setCpu('mQwenCpu', qw);
-      for (const [cpuId, name] of [['mOperaCpu', 'Opera'], ['mZedCpu', 'Zed'], ['mWslCpu', 'WSL / Ubuntu']]) {
-        setCpu(cpuId, (groups.find(x => x.name === name) || {}).stats || null);
-      }
-      setCpu('mOthersCpu', others);
+      document.getElementById('mOthersCpu').textContent = fmtCpu(others.cpu_pct);
+      document.getElementById('mQwenCpu').textContent = qw ? fmtCpu(qw.cpu_pct) : '';
 
       // VRAM real do processo Qwen4 (soma por GPU do sysinfo) — substitui a
       // estimativa vinda do log quando o dado do sistema chega.
@@ -1165,11 +1962,11 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
       const up = document.getElementById('topUp');
       if (up) up.textContent = snap.model ? fmtUptime(snap.model.uptime_secs) : '';
 
-      const segGroups = groups.map(x => ({ name: x.name, bytes: x.stats.ram_bytes || 0, color: SEG_COLORS[x.name] || '--gray' }));
+      const segGroups = groups.map(x => ({ name: x.name, bytes: (x.stats && x.stats.ram_bytes) || 0, color: SEG_COLORS[x.name] || '--gray' }));
       if ((others.ram_bytes || 0) > 0) segGroups.push({ name: 'Others', bytes: others.ram_bytes, color: '--gray' });
       buildSegs('ramSegs', segGroups, g.ram_total);
 
-      const segVram = groups.map(x => ({ name: x.name, bytes: x.stats.vram_bytes || 0, color: SEG_COLORS[x.name] || '--gray' }));
+      const segVram = groups.map(x => ({ name: x.name, bytes: (x.stats && x.stats.vram_bytes) || 0, color: SEG_COLORS[x.name] || '--gray' }));
       if ((others.vram_bytes || 0) > 0) segVram.push({ name: 'Others', bytes: others.vram_bytes, color: '--gray' });
       buildSegs('vramSegs', segVram, g.vram_total);
 
@@ -1182,6 +1979,7 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
         ramEl.textContent = '--';
         ramEl.className = 'mem-pct mono dim';
       }
+      document.getElementById('mRamAbs').textContent = g.ram_total > 0 ? `${fmtSize(g.ram_used)} / ${fmtSize(g.ram_total)}` : '-- / --';
 
       let vu = g.vram_used;
       if (vu == null) vu = segVram.reduce((a, s) => a + s.bytes, 0) || null;
@@ -1195,6 +1993,7 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
         vramEl.textContent = '--';
         vramEl.className = 'mem-pct mono dim';
       }
+      document.getElementById('mVramAbs').textContent = (vt != null && vu != null) ? `${fmtSize(vu)} / ${fmtSize(vt)}` : '-- / --';
     }
 
     async function pollSystem() {
@@ -1208,7 +2007,6 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
       }
     }
 
-    let lastLogText = null;
     async function pollLogs() {
       const text = await apiText('/api/log');
       if (text == null) return;
@@ -1218,12 +2016,20 @@ Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:80
       }
     }
 
-    (function bootstrap() {
-      pollSystem();
-      pollLogs();
+    let lastLogText = null;
+
+    async function bootstrap() {
+      await pollSystem();
+      await pollLogs();
       setInterval(pollSystem, 2000);
-      setInterval(pollLogs, 1500);
-    })();
+      setInterval(pollLogs, 1000);
+    }
+
+    renderAll(document.getElementById('raw-logs').textContent);
+    bootstrap();
+    applyTheme(savedTheme);
+    applyZoom('fit');
+    requestAnimationFrame(animateBackground);
   </script>
 </body>
 </html>
