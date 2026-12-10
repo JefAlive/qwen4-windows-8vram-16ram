@@ -1,25 +1,29 @@
-﻿# === OPCOES RAPIDAS DE EXECUCAO (8V16D + Pi no WSL) ===
-$Motor        = "rustingstrata"  # "rustingstrata" (max vel.) | "llama" (estavel / ideal se ligar LoRA)
-$UsarLoRAPi   = $false           # $true ativa a LoRA do Pi (em 8GB VRAM recomenda-se $Motor = "llama")
-$ModoRapido   = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
-$UsarMTP      = $true            # Decodificacao especulativa nativa
-$KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) ou "q8"
-$Contexto     = 65536            # 65536 recomendado p/ Pi em 8V16D (KV q4 ~+180MB vs 32k)
-$UsarVisao    = $true   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
-$Porta        = 8081
-$ExporParaWSL = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
+﻿# === OPCOES RAPIDAS DE EXECUCAO (8V16D + RustingStrata + Pi no WSL) ===
+$QuantNome       = "GSQ-RCO-IQ2_S"      # "GSQ-RCO-IQ2_S" (exotico 96.8%, 13.39GB) | "UD-IQ2_XXS" (11.9GB)
+$ModoRapido      = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
+$UsarMTP         = $true            # Decodificacao especulativa nativa
+$MtpDrafts       = 1   # 2 p/ GSQ-RCO-IQ2_S (calibrado) | 1 p/ UD-IQ2_XXS
+$ChunkSize       = "1024"           # 1024 mantem folga de VRAM em 65K + Visao (evite "dynamic" em 16GB RAM)
+$VramMarginMB    = 0                # 0 = nao passa --vram-margin (mantem pool maior de experts com Visao)
+$Threads         = 10      # 10 p/ GSQ-RCO-IQ2_S (calibrado) | 6 p/ UD-IQ2_XXS
+$ThinkingBudget  = 3072             # Corta overthinking travando </think> em 3072 tokens (0 = sem limite)
+$KvCache         = "turbo4"         # "turbo4" (atencao TurboQuant 4-bit) ou "q4" (max velocidade pura)
+$Contexto        = 65536            # 65536 tokens para o Pi
+$CacheRamMB      = 1024    # 1024 p/ GSQ-RCO-IQ2_S | 2048 p/ UD-IQ2_XXS
+$UsarVisao       = $true   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
+$UsarPromptCache = $false           # $true persiste cache em disco no uso diario; $false p/ benchmark limpo
+$Porta           = 8081
+$ExporParaWSL    = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
 
-# Ajustes especificos para fallback llama.cpp (Ryzen 9 7900 + RTX 4060 Ti 8GB)
-$UsarMoECache = $true
-$MoECacheMiB  = 2560
-
-$StrataDir   = "C:\Users\T-GAMER\Qwen4\tools\rustingstrata"
-$StrataExe   = "C:\Users\T-GAMER\Qwen4\tools\rustingstrata\rustingstrata.exe"
-$LlamaServer = "C:\Users\T-GAMER\Qwen4\tools\llama\llama-server.exe"
-$ModelFile   = "C:\Users\T-GAMER\Qwen4\tools\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
-$LoraFile    = "C:\Users\T-GAMER\Qwen4\tools\loras\Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
-$MmprojFile  = "C:\Users\T-GAMER\Qwen4\tools\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
-$QuantNome   = "UD-IQ2_XXS"
+$BaseDir        = Split-Path $PSScriptRoot -Parent
+$StrataDir      = Join-Path $BaseDir "tools\rustingstrata"
+$StrataExe      = Join-Path $StrataDir "rustingstrata.exe"
+$QuantDir       = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF\$QuantNome"
+$ModelObj       = Get-ChildItem -Path $QuantDir -Filter "*-00001-of-*.gguf" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ModelObj) { throw "Modelo -00001-of-*.gguf nao encontrado em $QuantDir" }
+$ModelFile      = $ModelObj.FullName
+$MmprojFile     = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
+$PromptCacheDir = Join-Path $StrataDir "prompt-cache"
 
 $BindHost = if ($ExporParaWSL) { "0.0.0.0" } else { "127.0.0.1" }
 $env:PATH = "$StrataDir;$env:PATH"
@@ -33,74 +37,36 @@ if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
     }
 }
 
+$ArgsList = @(
+    "serve",
+    "--model", $ModelFile,
+    "--alias", "qwen4-35b",
+    "--addr", "${BindHost}:$Porta",
+    "--gpu", "--backend", "cuda",
+    "--ctx", "$Contexto",
+    "--kv", $KvCache,
+    "--parallel", "1",
+    "--chunk", "$ChunkSize",
+    "--cache-ram", "$CacheRamMB",
+    "--threads", "$Threads",
+    "--mtp", $(if ($UsarMTP) { "$MtpDrafts" } else { "0" })
+)
 
-if ($Motor -eq "rustingstrata") {
-    if ($UsarLoRAPi) {
-        Write-Warning "AVISO: Em 8GB VRAM, LoRA no RustingStrata pode cair para ~7-8 tok/s (F32). Para LoRA rapida, mude `$Motor = 'llama'."
-    }
-    $ArgsList = @(
-        "serve",
-        "--model", $ModelFile,
-        "--alias", "qwen4-35b",
-        "--addr", "${BindHost}:$Porta",
-        "--gpu", "--backend", "cuda",
-        "--ctx", "$Contexto",
-        "--kv", $KvCache,
-        "--parallel", "1",
-        "--chunk", "1024",
-        "--threads", "6",
-        "--mtp", $(if ($UsarMTP) { "1" } else { "0" })
-    )
-    if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
-    if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
-    if ($ModoRapido) {
-        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
-    } elseif ($QuantNome -match 'IQ1_|IQ2_XXS') {
-        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
-    } else {
-        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
-    }
-
-    Write-Host "Iniciando RustingStrata | Qwen4-35B-A3B ($QuantNome) | KV $KvCache | http://${BindHost}:$Porta" -ForegroundColor Green
-    & $StrataExe @ArgsList
-} else {
-    $kvLlama = if ($KvCache -eq "q4") { "q4_0" } else { "q8_0" }
-    $moeMiB  = if ($UsarLoRAPi) { 1792 } else { $MoECacheMiB }
-
-    $ArgsList = @(
-        "-m", $ModelFile,
-        "-a", "qwen4-35b",
-        "-np", "1",
-        "-ngl", "99", "--fit", "off", "-fa", "on", "--jinja",
-        "--load-mode", "none", "--lazy-mode", "on",
-        "-ot", "per_layer_token_embd=CPU",
-        "-c", "$Contexto", "-ctk", $kvLlama, "-ctv", $kvLlama,
-        "-b", "2048", "-ub", "2048",
-        "-t", "12", "-tb", "16",
-        "--cache-ram", "0",
-        "--host", $BindHost, "--port", "$Porta"
-    )
-    if ($UsarMoECache) {
-        $ArgsList += @("-cmoe", "--moe-cache-mib", "$moeMiB", "--moe-cache-cpu-share", "0.95")
-    } else {
-        $ArgsList += @("-ot", "blk\.(1[0-9]|2[0-9]|3[0-9]|40)\.ffn_.*_exps\.=CPU")
-    }
-    if ($UsarMTP) {
-        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--spec-draft-n-ubatch", "16")
-    }
-    if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--no-mmproj-offload") }
-    if ($ModoRapido) {
-        $ArgsList += @("--reasoning", "off", "--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
-    } else {
-        if ($QuantNome -match 'IQ1_|IQ2_XXS') {
-            $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
-        } else {
-            $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
-        }
-    }
-
-    Write-Host "Iniciando llama.cpp | Qwen4-35B-A3B ($QuantNome) | LoRA=$UsarLoRAPi | http://${BindHost}:$Porta" -ForegroundColor Green
-    & $LlamaServer @ArgsList
+if ($ThinkingBudget -gt 0 -and -not $ModoRapido) { $ArgsList += @("--thinking-budget", "$ThinkingBudget") }
+if ($VramMarginMB -gt 0) { $ArgsList += @("--vram-margin", "$VramMarginMB") }
+if ($UsarPromptCache) {
+    New-Item -ItemType Directory -Force -Path $PromptCacheDir | Out-Null
+    $ArgsList += @("--prompt-cache", $PromptCacheDir)
 }
+if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
+if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
+
+# presence-penalty mantido em 0.0 (padrao) p/ nao quebrar identificadores de codigo, JSON e tool edit no Pi
+if ($ModoRapido) {
+    $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0")
+} else {
+    $ArgsList += @("--temp", "0.6", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
+}
+
+Write-Host "Iniciando RustingStrata | $QuantNome | chunk=$ChunkSize | KV=$KvCache | threads=$Threads | mtp=$(if ($UsarMTP) { $MtpDrafts } else { 0 }) | http://${BindHost}:$Porta" -ForegroundColor Green
+& $StrataExe @ArgsList

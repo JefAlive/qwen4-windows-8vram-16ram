@@ -29,7 +29,8 @@ try { Add-Type -AssemblyName System.Net.Http -ErrorAction Stop } catch { }
 
 $BaseUrl = $BaseUrl.TrimEnd('/')
 if (-not $OutputFile) {
-    $OutputFile = Join-Path (Get-Location).Path "benchmark-qwen4.md"
+    $RepoRoot = Split-Path $PSScriptRoot -Parent
+    $OutputFile = Join-Path $RepoRoot "benchmark-qwen4.md"
 }
 
 function Write-Step($msg) { Write-Host "[bench] $msg" -ForegroundColor Cyan }
@@ -130,7 +131,8 @@ $props = $null
 try { $props = Invoke-RestMethod -Uri "$BaseUrl/props" -TimeoutSec 20 } catch { Write-Warn2 "Nao consegui ler /props (seguindo sem metadados do modelo)." }
 
 if ($props) {
-    $detectedEngine = "llama.cpp"
+    $detectedEngine = if ($props.build_info -and $props.build_info -match "rustingstrata") { "RustingStrata" } else { "llama.cpp" }
+    if (-not $quant) { $quant = $QuantHint }
 } else {
     $detectedEngine = if ($Engine -ne "auto") { $Engine } else { "RustingStrata" }
     $nCtx = $CtxHint
@@ -408,7 +410,8 @@ $md += "| Quantizacao | " + $quant + " |"
 $md += "| Contexto (n_ctx) | " + (Fmt $nCtx 0) + " tokens |"
 $md += "| Contexto de treino (n_ctx_train) | " + (Fmt $nCtxTrain 0) + " tokens |"
 $md += "| Slots paralelos | " + (Fmt $slots 0) + " |"
-$md += "| Build llama.cpp | " + $buildInfo + " |"
+$md += "| Build do motor | " + $buildInfo + " |"
+if (-not $nCtx) { $nCtx = $CtxHint }
 $md += ""
 
 $md += "## Metricas por cenario"

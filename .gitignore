@@ -17,3 +17,15 @@ qwen4-tray*.log
 #   - Binarios de teste/debug devem ficar em tray/target/ (ignorado por tray/.gitignore).
 #   - NAO copiar qwen4-tray-dbg/new/old.exe para a raiz: o build-windows.sh ja copia
 #     somente o qwen4-tray.exe oficial.
+# Frontend (vite dev)
+tray/ui/node_modules/
+tray/ui/dist/
+
+repomix-output.xml
+monitor-screenshot.png
+monitor-final.png
+gpu_debug.log
+scripts/*.png
+prompt-cache/
+/tools/llama/
+/tools/loras/

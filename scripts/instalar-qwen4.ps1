@@ -2,27 +2,24 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 # === CONFIGURACAO ===
-$BaseDir   = Join-Path $HOME "Qwen4"
-$LlamaDir  = Join-Path $BaseDir "tools\llama"
-$StrataDir = Join-Path $BaseDir "tools\rustingstrata"
-$ModelDir  = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF"
-$LoraDir   = Join-Path $BaseDir "tools\loras"
+$BaseDir   = Split-Path $PSScriptRoot -Parent
+$ToolsDir  = Join-Path $BaseDir "tools"
+$StrataDir = Join-Path $ToolsDir "rustingstrata"
+$ModelDir  = Join-Path $ToolsDir "Qwen4-35B-A3B-GGUF"
 
 # Opcoes para 8GB VRAM + 16GB RAM (8V16D):
-#   "UD-IQ2_XXS" -> 23.4 GB download | 11.9 GB ativos | ~93.6% precisao (padrao atual, mais folga de RAM)
-#   "UD-IQ2_XS"  -> 24.5 GB download | 13.0 GB ativos | ~93.8% precisao (um pouco mais de qualidade)
-#   "UD-IQ3_XXS" -> 28.7 GB download | 17.2 GB ativos | muito apertado em 16 GB no Windows
-$Quant = "UD-IQ2_XXS"
+#   "UD-IQ2_XXS"    -> Unsloth 23.4 GB | 11.9 GB ativos | 93.6% | mais folga de RAM
+#   "UD-IQ2_XS"     -> Unsloth 24.5 GB | 13.0 GB ativos | 93.8% | mais qualidade
+#   "GSQ-RCO-IQ2_S" -> ISTA-DASLab ~35.15 GB (13.39 GB shard 1 + 21.76 GB ngram Q8_0 no SSD) | ~95.3-96.8%
+$Quant = "GSQ-RCO-IQ2_S"
 
-$BaixarVisao     = $true   # $true baixa o mmproj (~0.90 GB) e habilita o reconhecimento de imagens do proprio Qwen4
-$BaixarLlamaCpp  = $true   # Mantem llama.cpp como fallback / uso com LoRA
-$BaixarLoRAPi    = $true   # Baixa Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf (~108.4 MB)
-$ConfigurarPiWSL = $false   # Instala Node 22+ e @earendil-works/pi-coding-agent no Ubuntu WSL
-$WslDistro       = ""      # Vazio = distro padrao do WSL (ex: "Ubuntu")
-$CalibrarStrata  = $false   # Calibra o RustingStrata para a sua 4060 Ti (1x por modelo)
+$BaixarVisao     = $true   # $true baixa o mmproj (~0.90 GB) p/ visao
+$ConfigurarPiWSL = $false  # $true instala Node 22+ e Pi no Ubuntu WSL
+$WslDistro       = ""      # Vazio = distro padrao do WSL
+$CalibrarStrata  = $false  # $true roda calibracao longa (64K, turbo4)
 $Porta           = 8081
 
-New-Item -ItemType Directory -Force -Path $BaseDir, $LlamaDir, $StrataDir, $ModelDir, $LoraDir | Out-Null
+New-Item -ItemType Directory -Force -Path $BaseDir, $ToolsDir, $StrataDir, $ModelDir | Out-Null
 
 function Get-HostNvrtc {
     $candidates = @("nvrtc64_130_0.dll", "nvrtc64_120_0.dll")
@@ -44,7 +41,7 @@ function Get-HostNvrtc {
 }
 
 # 1. RustingStrata + NVRTC
-Write-Host "[1/6] Verificando RustingStrata (CUDA)..." -ForegroundColor Cyan
+Write-Host "[1/4] Verificando RustingStrata (CUDA)..." -ForegroundColor Cyan
 $strataExe = Join-Path $StrataDir "rustingstrata.exe"
 if (-not (Test-Path $strataExe)) {
     $sReleases = Invoke-RestMethod "https://api.github.com/repos/RustingStudio/RustingStrata/releases?per_page=10"
@@ -52,9 +49,7 @@ if (-not (Test-Path $strataExe)) {
     foreach ($rel in $sReleases) {
         foreach ($asset in $rel.assets) {
             if ($asset.name -eq "rustingstrata-windows-x86_64.exe") {
-                $sRelease = $rel
-                $sAsset = $asset
-                break
+                $sRelease = $rel; $sAsset = $asset; break
             }
         }
         if ($sAsset) { break }
@@ -89,89 +84,62 @@ if (-not (Get-HostNvrtc)) {
     Write-Host "  [OK] NVRTC disponivel para CUDA no RustingStrata." -ForegroundColor DarkGreen
 }
 
-# 2. llama.cpp (opcional / fallback / LoRA)
-if ($BaixarLlamaCpp) {
-    Write-Host "[2/6] Verificando llama.cpp..." -ForegroundColor Cyan
-    if (-not (Test-Path (Join-Path $LlamaDir "llama-server.exe"))) {
-        $releases = Invoke-RestMethod "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=15"
-        $release = $null
-        $llamaAsset = $null
-        foreach ($rel in $releases) {
-            foreach ($a in $rel.assets) {
-                if ($a.name -match '^llama-.*-bin-win-cuda-12\.4-x64\.zip$') {
-                    $release = $rel; $llamaAsset = $a; break
-                }
-            }
-            if (-not $llamaAsset) {
-                foreach ($a in $rel.assets) {
-                    if ($a.name -match '^llama-.*-bin-win-cuda-.*-x64\.zip$') {
-                        $release = $rel; $llamaAsset = $a; break
-                    }
-                }
-            }
-            if ($llamaAsset) { break }
-        }
-        if (-not $llamaAsset) { throw "Nao encontrei nenhum release com binario Windows CUDA." }
-
-        if ($llamaAsset.name -match 'bin-win-cuda-([0-9.]+)-x64\.zip') { $cudaVer = $Matches[1] }
-        else { throw "Nao foi possivel identificar a versao CUDA em $($llamaAsset.name)" }
-
-        $cudartAsset = $null
-        foreach ($a in $release.assets) {
-            if ($a.name -match "^cudart-llama-bin-win-cuda-$([regex]::Escape($cudaVer))-x64\.zip$") {
-                $cudartAsset = $a; break
-            }
-        }
-        if (-not $cudartAsset) { throw "Nao encontrei o cudart correspondente para CUDA $cudaVer." }
-
-        $llamaZip  = Join-Path $BaseDir $llamaAsset.name
-        $cudartZip = Join-Path $BaseDir $cudartAsset.name
-
-        Write-Host "  Baixando llama.cpp $($release.tag_name) (CUDA $cudaVer)..." -ForegroundColor Yellow
-        curl.exe -L --fail -o $llamaZip $llamaAsset.browser_download_url
-        curl.exe -L --fail -o $cudartZip $cudartAsset.browser_download_url
-        Expand-Archive -Path $llamaZip -DestinationPath $LlamaDir -Force
-        Expand-Archive -Path $cudartZip -DestinationPath $LlamaDir -Force
-        Remove-Item $llamaZip, $cudartZip -Force -ErrorAction SilentlyContinue
-
-        $exe = Get-ChildItem -Path $LlamaDir -Filter "llama-server.exe" -Recurse | Select-Object -First 1
-        if ($exe -and $exe.DirectoryName -ne $LlamaDir) {
-            Move-Item -Path (Join-Path $exe.DirectoryName "*") -Destination $LlamaDir -Force
-        }
-    } else {
-        Write-Host "  [OK] llama-server.exe ja instalado." -ForegroundColor DarkGreen
-    }
-}
-
-# 3. Modelo Unsloth Qwen4-35B-A3B
-Write-Host "[3/6] Baixando unsloth/Qwen4-35B-A3B-GGUF ($Quant)..." -ForegroundColor Cyan
+# 2. Modelo (Unsloth ou ISTA-DASLab GSQ-RCO)
 $quantPath = Join-Path $ModelDir $Quant
 New-Item -ItemType Directory -Force -Path $quantPath | Out-Null
 
-$hfRaw = Invoke-RestMethod "https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF/tree/main/$Quant"
-$hfFiles = @()
-foreach ($item in $hfRaw) {
-    if ($item.type -eq "file" -and $item.path -match '\.gguf$') {
-        $hfFiles += $item
-    }
-}
-if ($hfFiles.Count -eq 0) { throw "Nao encontrei arquivos GGUF em $Quant na Hugging Face." }
+if ($Quant -eq "GSQ-RCO-IQ2_S") {
+    Write-Host "[2/4] Verificando ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF (IQ2_S + ngram Q8_0)..." -ForegroundColor Cyan
+    $s1Name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf"
+    $s2Name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf"
+    $s1Path = Join-Path $quantPath $s1Name
+    $s2Path = Join-Path $quantPath $s2Name
 
-foreach ($file in $hfFiles) {
-    $fileName = Split-Path $file.path -Leaf
-    $destPath = Join-Path $quantPath $fileName
-    $expectedSize = [int64]0
-    if ($file.lfs -and $file.lfs.size) { $expectedSize = [int64]$file.lfs.size }
-    elseif ($file.size) { $expectedSize = [int64]$file.size }
+    $treeRoot  = Invoke-RestMethod "https://huggingface.co/api/models/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/main"
+    $treeNgram = Invoke-RestMethod "https://huggingface.co/api/models/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/main/ngram"
 
-    $url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/$($file.path)"
+    $f1 = $null; foreach ($i in $treeRoot)  { if ($i.path -eq $s1Name) { $f1 = $i; break } }
+    $f2 = $null; foreach ($i in $treeNgram) { if ($i.path -eq "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf") { $f2 = $i; break } }
+    if (-not $f1 -or -not $f2) { throw "Arquivos GSQ-RCO IQ2_S ou ngram-Q8_0 nao encontrados no Hugging Face." }
 
-    if ((Test-Path $destPath) -and ($expectedSize -gt 0) -and ((Get-Item $destPath).Length -eq $expectedSize)) {
-        Write-Host "  [OK] Completo: $fileName" -ForegroundColor DarkGreen
+    $sz1 = if ($f1.lfs -and $f1.lfs.size) { [int64]$f1.lfs.size } else { [int64]$f1.size }
+    $sz2 = if ($f2.lfs -and $f2.lfs.size) { [int64]$f2.lfs.size } else { [int64]$f2.size }
+
+    if ((Test-Path $s1Path) -and ((Get-Item $s1Path).Length -eq $sz1)) {
+        Write-Host "  [OK] Completo: $s1Name" -ForegroundColor DarkGreen
     } else {
-        $gb = [math]::Round($expectedSize / 1GB, 2)
-        Write-Host "  Baixando $fileName ($gb GB)..." -ForegroundColor Yellow
-        curl.exe -L -C - --fail -o $destPath $url
+        Write-Host "  Baixando $s1Name ($([math]::Round($sz1 / 1GB, 2)) GB)..." -ForegroundColor Yellow
+        curl.exe -L -C - --fail -o $s1Path "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/main/$($f1.path)"
+    }
+    if ((Test-Path $s2Path) -and ((Get-Item $s2Path).Length -eq $sz2)) {
+        Write-Host "  [OK] Completo: $s2Name (ngram Q8_0)" -ForegroundColor DarkGreen
+    } else {
+        Write-Host "  Baixando ngram Q8_0 como $s2Name ($([math]::Round($sz2 / 1GB, 2)) GB)..." -ForegroundColor Yellow
+        curl.exe -L -C - --fail -o $s2Path "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/main/$($f2.path)"
+    }
+} else {
+    Write-Host "[2/4] Verificando unsloth/Qwen4-35B-A3B-GGUF ($Quant)..." -ForegroundColor Cyan
+    $hfRaw = Invoke-RestMethod "https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF/tree/main/$Quant"
+    $hfFiles = @()
+    foreach ($item in $hfRaw) {
+        if ($item.type -eq "file" -and $item.path -match '\.gguf$') { $hfFiles += $item }
+    }
+    if ($hfFiles.Count -eq 0) { throw "Nao encontrei arquivos GGUF em $Quant na Hugging Face." }
+
+    foreach ($file in $hfFiles) {
+        $fileName = Split-Path $file.path -Leaf
+        $destPath = Join-Path $quantPath $fileName
+        $expectedSize = [int64]0
+        if ($file.lfs -and $file.lfs.size) { $expectedSize = [int64]$file.lfs.size }
+        elseif ($file.size) { $expectedSize = [int64]$file.size }
+        $url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/$($file.path)"
+
+        if ((Test-Path $destPath) -and ($expectedSize -gt 0) -and ((Get-Item $destPath).Length -eq $expectedSize)) {
+            Write-Host "  [OK] Completo: $fileName" -ForegroundColor DarkGreen
+        } else {
+            Write-Host "  Baixando $fileName ($([math]::Round($expectedSize / 1GB, 2)) GB)..." -ForegroundColor Yellow
+            curl.exe -L -C - --fail -o $destPath $url
+        }
     }
 }
 
@@ -183,47 +151,23 @@ if ($BaixarVisao) {
     }
 }
 
-# 4. LoRA especifica do Pi (v2.0)
-$loraFile = Join-Path $LoraDir "Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
-if ($BaixarLoRAPi) {
-    Write-Host "[4/6] Baixando LoRA especifica do Pi (jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA v3)..." -ForegroundColor Cyan
-    $loraTree = Invoke-RestMethod "https://huggingface.co/api/models/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA/tree/main"
-    $loraMeta = $null
-    foreach ($item in $loraTree) {
-        if ($item.path -eq "Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf") {
-            $loraMeta = $item
-            break
-        }
-    }
-    $loraSize = [int64]0
-    if ($null -ne $loraMeta) {
-        if ($loraMeta.lfs -and $loraMeta.lfs.size) { $loraSize = [int64]$loraMeta.lfs.size }
-        elseif ($loraMeta.size) { $loraSize = [int64]$loraMeta.size }
-    }
-
-    if ((Test-Path $loraFile) -and ($loraSize -eq 0 -or (Get-Item $loraFile).Length -eq $loraSize)) {
-        Write-Host "  [OK] LoRA ja baixada: $(Split-Path $loraFile -Leaf)" -ForegroundColor DarkGreen
-    } else {
-        curl.exe -L -C - --fail -o $loraFile "https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf"
-    }
-}
-
 $ggufFile = Get-ChildItem -Path $quantPath -Filter "*-00001-of-*.gguf" | Select-Object -First 1
-if (-not $ggufFile) {
-    $ggufFile = Get-ChildItem -Path $quantPath -Filter "*.gguf" | Where-Object { $_.Name -notmatch 'mmproj' } | Select-Object -First 1
-}
-if (-not $ggufFile) { throw "Arquivo .gguf nao encontrado em $quantPath." }
+if (-not $ggufFile) { throw "Arquivo -00001-of-*.gguf nao encontrado em $quantPath." }
 
-# 5. Calibracao do RustingStrata
+$cacheRamVal = if ($Quant -eq "GSQ-RCO-IQ2_S") { "1024" } else { "2048" }
+$threadsVal  = if ($Quant -eq "GSQ-RCO-IQ2_S") { "10" } else { "6" }
+$mtpVal      = if ($Quant -eq "GSQ-RCO-IQ2_S") { "2" } else { "1" }
+
+# 3. Calibracao do RustingStrata (textos longos reais)
 if ($CalibrarStrata) {
-    Write-Host "[5/6] Calibrando RustingStrata para a RTX 4060 Ti (--ctx 32768 --kv q4)..." -ForegroundColor Cyan
+    Write-Host "[3/4] Calibrando RustingStrata para a RTX 4060 Ti (--ctx 65536 --kv turbo4 --pp 512,4096,12000)..." -ForegroundColor Cyan
     $env:PATH = "$StrataDir;$env:PATH"
-    & $strataExe calibrate --model $ggufFile.FullName --gpu --ctx 32768 --kv q4
+    & $strataExe calibrate --model $ggufFile.FullName --gpu --ctx 65536 --kv turbo4 --pp 512,4096,12000 --tg 64 --cache-ram $cacheRamVal --threads $threadsVal
 }
 
-# 6. Instalar e configurar Pi no Ubuntu WSL
+# 4. Instalar e configurar Pi no Ubuntu WSL
 if ($ConfigurarPiWSL) {
-    Write-Host "[6/6] Instalando e configurando Pi (@earendil-works/pi-coding-agent) no Ubuntu WSL..." -ForegroundColor Cyan
+    Write-Host "[4/4] Instalando e configurando Pi (@earendil-works/pi-coding-agent) no Ubuntu WSL..." -ForegroundColor Cyan
     $wslArgs = @()
     if ($WslDistro) { $wslArgs += @("-d", $WslDistro) }
 
@@ -234,13 +178,10 @@ set -euo pipefail
 NEED_NODE=1
 if command -v node >/dev/null 2>&1; then
   NODE_MAJOR=$(node -v | sed -E 's/^v([0-9]+).*/\1/')
-  if [ "$NODE_MAJOR" -ge 22 ]; then
-    NEED_NODE=0
-  fi
+  if [ "$NODE_MAJOR" -ge 22 ]; then NEED_NODE=0; fi
 fi
 
 if [ "$NEED_NODE" -eq 1 ]; then
-  echo "[wsl] Instalando Node.js 22.x..."
   sudo apt-get update -y
   sudo apt-get install -y curl ca-certificates gnupg
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
@@ -252,7 +193,6 @@ if npm list -g @mariozechner/pi-coding-agent >/dev/null 2>&1; then
 fi
 
 if ! command -v pi >/dev/null 2>&1; then
-  echo "[wsl] Instalando @earendil-works/pi-coding-agent..."
   if ! npm install -g --ignore-scripts @earendil-works/pi-coding-agent; then
     sudo npm install -g --ignore-scripts @earendil-works/pi-coding-agent
   fi
@@ -268,9 +208,7 @@ const { execSync } = require('child_process');
 
 const port = process.argv[2] || '8081';
 let mode = 'nat';
-try {
-  mode = execSync('wslinfo --networking-mode 2>/dev/null', { encoding: 'utf8' }).trim();
-} catch {}
+try { mode = execSync('wslinfo --networking-mode 2>/dev/null', { encoding: 'utf8' }).trim(); } catch {}
 
 let host = '127.0.0.1';
 if (mode !== 'mirrored') {
@@ -327,7 +265,16 @@ modelsData.providers['qwen4-local'] = {
       input: ['text', 'image'],
       contextWindow: 65536,
       maxTokens: 8192,
-      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      thinkingLevelMap: {
+        off: 'off',
+        minimal: null,
+        low: 'low',
+        medium: null,
+        high: 'high',
+        xhigh: 'xhigh',
+        max: null
+      }
     }
   ]
 };
@@ -361,31 +308,34 @@ echo "[wsl] Pi instalado: $(pi --version)"
     }
 }
 
-# Gera iniciar-qwen4.ps1 (template literal: sem expansao acidental no PowerShell)
 $mmprojPath = Join-Path $ModelDir "mmproj-BF16.gguf"
 $runScript = @'
-# === OPCOES RAPIDAS DE EXECUCAO (8V16D + Pi no WSL) ===
-$Motor        = "rustingstrata"  # "rustingstrata" (max vel.) | "llama" (estavel / ideal se ligar LoRA)
-$UsarLoRAPi   = $false           # $true ativa a LoRA do Pi (em 8GB VRAM recomenda-se $Motor = "llama")
-$ModoRapido   = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
-$UsarMTP      = $true            # Decodificacao especulativa nativa
-$KvCache      = "q4"             # "q4" (libera muito mais experts em 8GB VRAM) ou "q8"
-$Contexto     = 65536            # 65536 recomendado p/ Pi em 8V16D (KV q4 ~+180MB vs 32k)
-$UsarVisao    = __USAR_VISAO__   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
-$Porta        = __PORTA__
-$ExporParaWSL = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
+# === OPCOES RAPIDAS DE EXECUCAO (8V16D + RustingStrata + Pi no WSL) ===
+$QuantNome       = "__QUANT__"      # "GSQ-RCO-IQ2_S" (exotico 96.8%, 13.39GB) | "UD-IQ2_XXS" (11.9GB)
+$ModoRapido      = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
+$UsarMTP         = $true            # Decodificacao especulativa nativa
+$MtpDrafts       = __MTP_DRAFTS__   # 2 p/ GSQ-RCO-IQ2_S (calibrado) | 1 p/ UD-IQ2_XXS
+$ChunkSize       = "1024"           # 1024 mantem folga de VRAM em 65K + Visao (evite "dynamic" em 16GB RAM)
+$VramMarginMB    = 0                # 0 = nao passa --vram-margin (mantem pool maior de experts com Visao)
+$Threads         = __THREADS__      # 10 p/ GSQ-RCO-IQ2_S (calibrado) | 6 p/ UD-IQ2_XXS
+$ThinkingBudget  = 3072             # Corta overthinking travando </think> em 3072 tokens (0 = sem limite)
+$KvCache         = "turbo4"         # "turbo4" (atencao TurboQuant 4-bit) ou "q4" (max velocidade pura)
+$Contexto        = 65536            # 65536 tokens para o Pi
+$CacheRamMB      = __CACHE_RAM__    # 1024 p/ GSQ-RCO-IQ2_S | 2048 p/ UD-IQ2_XXS
+$UsarVisao       = __USAR_VISAO__   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
+$UsarPromptCache = $false           # $true persiste cache em disco no uso diario; $false p/ benchmark limpo
+$Porta           = __PORTA__
+$ExporParaWSL    = $true            # Escuta em 0.0.0.0 + --allowed-hosts "*" (sem chamar wsl.exe)
 
-# Ajustes especificos para fallback llama.cpp (Ryzen 9 7900 + RTX 4060 Ti 8GB)
-$UsarMoECache = __USAR_MOE_CACHE__
-$MoECacheMiB  = 2560
-
-$StrataDir   = "__STRATA_DIR__"
-$StrataExe   = "__STRATA_EXE__"
-$LlamaServer = "__LLAMA_SERVER__"
-$ModelFile   = "__MODEL_FILE__"
-$LoraFile    = "__LORA_FILE__"
-$MmprojFile  = "__MMPROJ_FILE__"
-$QuantNome   = "__QUANT__"
+$BaseDir        = Split-Path $PSScriptRoot -Parent
+$StrataDir      = Join-Path $BaseDir "tools\rustingstrata"
+$StrataExe      = Join-Path $StrataDir "rustingstrata.exe"
+$QuantDir       = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF\$QuantNome"
+$ModelObj       = Get-ChildItem -Path $QuantDir -Filter "*-00001-of-*.gguf" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ModelObj) { throw "Modelo -00001-of-*.gguf nao encontrado em $QuantDir" }
+$ModelFile      = $ModelObj.FullName
+$MmprojFile     = Join-Path $BaseDir "tools\Qwen4-35B-A3B-GGUF\mmproj-BF16.gguf"
+$PromptCacheDir = Join-Path $StrataDir "prompt-cache"
 
 $BindHost = if ($ExporParaWSL) { "0.0.0.0" } else { "127.0.0.1" }
 $env:PATH = "$StrataDir;$env:PATH"
@@ -399,94 +349,51 @@ if ($UsarVisao -and -not (Test-Path $MmprojFile)) {
     }
 }
 
+$ArgsList = @(
+    "serve",
+    "--model", $ModelFile,
+    "--alias", "qwen4-35b",
+    "--addr", "${BindHost}:$Porta",
+    "--gpu", "--backend", "cuda",
+    "--ctx", "$Contexto",
+    "--kv", $KvCache,
+    "--parallel", "1",
+    "--chunk", "$ChunkSize",
+    "--cache-ram", "$CacheRamMB",
+    "--threads", "$Threads",
+    "--mtp", $(if ($UsarMTP) { "$MtpDrafts" } else { "0" })
+)
 
-if ($Motor -eq "rustingstrata") {
-    if ($UsarLoRAPi) {
-        Write-Warning "AVISO: Em 8GB VRAM, LoRA no RustingStrata pode cair para ~7-8 tok/s (F32). Para LoRA rapida, mude `$Motor = 'llama'."
-    }
-    $ArgsList = @(
-        "serve",
-        "--model", $ModelFile,
-        "--alias", "qwen4-35b",
-        "--addr", "${BindHost}:$Porta",
-        "--gpu", "--backend", "cuda",
-        "--ctx", "$Contexto",
-        "--kv", $KvCache,
-        "--parallel", "1",
-    )
-    if (-not $UsarMTP) { $ArgsList += @("--mtp", "0") }
-    if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
-    if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
-    if ($ModoRapido) {
-        $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
-    } elseif ($QuantNome -match 'IQ1_|IQ2_XXS') {
-        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
-    } else {
-        $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
-    }
-
-    Write-Host "Iniciando RustingStrata | Qwen4-35B-A3B ($QuantNome) | KV $KvCache | http://${BindHost}:$Porta" -ForegroundColor Green
-    & $StrataExe @ArgsList
-} else {
-    $kvLlama = if ($KvCache -eq "q4") { "q4_0" } else { "q8_0" }
-    $moeMiB  = if ($UsarLoRAPi) { 1792 } else { $MoECacheMiB }
-
-    $ArgsList = @(
-        "-m", $ModelFile,
-        "-a", "qwen4-35b",
-        "-np", "1",
-        "-ngl", "99", "--fit", "off", "-fa", "on", "--jinja",
-        "--load-mode", "none", "--lazy-mode", "on",
-        "-ot", "per_layer_token_embd=CPU",
-        "-c", "$Contexto", "-ctk", $kvLlama, "-ctv", $kvLlama,
-        "-b", "2048", "-ub", "2048",
-        "-t", "12", "-tb", "16",
-        "--cache-ram", "0",
-        "--host", $BindHost, "--port", "$Porta"
-    )
-    if ($UsarMoECache) {
-        $ArgsList += @("-cmoe", "--moe-cache-mib", "$moeMiB", "--moe-cache-cpu-share", "0.95")
-    } else {
-        $ArgsList += @("-ot", "blk\.(1[0-9]|2[0-9]|3[0-9]|40)\.ffn_.*_exps\.=CPU")
-    }
-    if ($UsarMTP) {
-        $ArgsList += @("--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--spec-draft-n-ubatch", "16")
-    }
-    if ($UsarLoRAPi -and (Test-Path $LoraFile)) { $ArgsList += @("--lora", $LoraFile) }
-    if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--no-mmproj-offload") }
-    if ($ModoRapido) {
-        $ArgsList += @("--reasoning", "off", "--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5")
-    } else {
-        if ($QuantNome -match 'IQ1_|IQ2_XXS') {
-            $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.01", "--presence-penalty", "1.5")
-        } else {
-            $ArgsList += @("--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
-        }
-    }
-
-    Write-Host "Iniciando llama.cpp | Qwen4-35B-A3B ($QuantNome) | LoRA=$UsarLoRAPi | http://${BindHost}:$Porta" -ForegroundColor Green
-    & $LlamaServer @ArgsList
+if ($ThinkingBudget -gt 0 -and -not $ModoRapido) { $ArgsList += @("--thinking-budget", "$ThinkingBudget") }
+if ($VramMarginMB -gt 0) { $ArgsList += @("--vram-margin", "$VramMarginMB") }
+if ($UsarPromptCache) {
+    New-Item -ItemType Directory -Force -Path $PromptCacheDir | Out-Null
+    $ArgsList += @("--prompt-cache", $PromptCacheDir)
 }
+if ($ExporParaWSL) { $ArgsList += @("--allowed-hosts", "*") }
+if ($UsarVisao -and (Test-Path $MmprojFile)) { $ArgsList += @("--mmproj", $MmprojFile, "--max-body", "64") }
+
+# presence-penalty mantido em 0.0 (padrao) p/ nao quebrar identificadores de codigo, JSON e tool edit no Pi
+if ($ModoRapido) {
+    $ArgsList += @("--temp", "0.7", "--top-p", "0.80", "--top-k", "20", "--min-p", "0.0")
+} else {
+    $ArgsList += @("--temp", "0.6", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0")
+}
+
+Write-Host "Iniciando RustingStrata | $QuantNome | chunk=$ChunkSize | KV=$KvCache | threads=$Threads | mtp=$(if ($UsarMTP) { $MtpDrafts } else { 0 }) | http://${BindHost}:$Porta" -ForegroundColor Green
+& $StrataExe @ArgsList
 '@
 
-$usarMoeCacheStr = if ($Quant -eq "UD-IQ3_XXS") { '$false' } else { '$true' }
-$usarVisaoStr   = if (Test-Path $mmprojPath) { '$true' } else { '$false' }
+$usarVisaoStr = if (Test-Path $mmprojPath) { '$true' } else { '$false' }
 $runScript = $runScript.
     Replace("__QUANT__", $Quant).
     Replace("__PORTA__", "$Porta").
-    Replace("__USAR_MOE_CACHE__", $usarMoeCacheStr).
-    Replace("__USAR_VISAO__", $usarVisaoStr).
-    Replace("__STRATA_DIR__", $StrataDir).
-    Replace("__STRATA_EXE__", $strataExe).
-    Replace("__LLAMA_SERVER__", "$LlamaDir\llama-server.exe").
-    Replace("__MODEL_FILE__", $ggufFile.FullName).
-    Replace("__LORA_FILE__", $loraFile).
-    Replace("__MMPROJ_FILE__", $mmprojPath)
+    Replace("__CACHE_RAM__", $cacheRamVal).
+    Replace("__THREADS__", $threadsVal).
+    Replace("__MTP_DRAFTS__", $mtpVal).
+    Replace("__USAR_VISAO__", $usarVisaoStr)
 
-$scriptsDir = Join-Path $BaseDir "scripts"
-if (-not (Test-Path $scriptsDir)) { New-Item -ItemType Directory -Force -Path $scriptsDir | Out-Null }
-Set-Content -Path (Join-Path $scriptsDir "iniciar-qwen4.ps1") -Value $runScript -Encoding UTF8
+Set-Content -Path (Join-Path $PSScriptRoot "iniciar-qwen4.ps1") -Value $runScript -Encoding UTF8
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($isAdmin) {
@@ -501,6 +408,6 @@ if ($isAdmin) {
 }
 
 Write-Host "`nPRONTO! Para iniciar o servidor:" -ForegroundColor Green
-Write-Host "  powershell -ExecutionPolicy Bypass -File `"$BaseDir\scripts\iniciar-qwen4.ps1`"" -ForegroundColor Yellow
+Write-Host "  powershell -ExecutionPolicy Bypass -File `"$PSScriptRoot\iniciar-qwen4.ps1`"" -ForegroundColor Yellow
 Write-Host "Depois, dentro do Ubuntu WSL na pasta do seu projeto, rode apenas:" -ForegroundColor Green
 Write-Host "  pi" -ForegroundColor Yellow

@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qwen4 - Telemetry &amp; Logs</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #0d0d10;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-soft: rgba(255, 255, 255, 0.04);
+      --text: #f4f4f5;
+      --muted: #8b8b96;
+      --dim: #52525c;
+      --purple: #8b5cf6;
+      --purple-soft: #a78bfa;
+      --red: #ef4444;
+      --red-soft: #fca5a5;
+      --amber: #f59e0b;
+      --amber-soft: #fcd34d;
+      --blue: #3b82f6;
+      --blue-soft: #93c5fd;
+      --green: #22c55e;
+      --green-soft: #86efac;
+      --cyan-soft: #67e8f9;
+      --gray: #71717a;
+      --os: #2e2e36;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #030304;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 0 16px;
+      height: 40px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .top-left { display: flex; align-items: stretch; }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 14px;
+      border-right: 1px solid var(--line);
+    }
+
+    .status-sq {
+      width: 6px;
+      height: 6px;
+      background: var(--gray);
+      box-shadow: 0 0 10px var(--gray);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .model-name {
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-tabs { display: flex; align-items: stretch; }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 0 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.12s, background 0.12s;
+    }
+
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.02); }
+    .nav-btn.active {
+      color: var(--text);
+      background: rgba(139, 92, 246, 0.06);
+      box-shadow: inset 0 -2px 0 var(--purple);
+    }
+
+    .err-badge {
+      padding: 1px 5px;
+      font-size: 9.5px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--red-soft);
+      border-radius: 2px;
+      line-height: 1.2;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tag-muted {
+      color: var(--dim);
+      border-right: 1px solid var(--line);
+      padding-right: 12px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ===== ABA MONITOR ===== */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric {
+      position: relative;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric + .metric { border-left: 1px solid var(--line); }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .metric-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+    .unit { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+
+    .metric-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .warn { color: var(--amber); font-weight: 600; }
+    .crit { color: var(--red); font-weight: 600; }
+
+    .edge-track {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .edge-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6d28d9, var(--purple-soft));
+    }
+
+    .table-wrap { padding: 8px 0; border-bottom: 1px solid var(--line); }
+
+    .row, .subrow {
+      display: grid;
+      grid-template-columns: 1fr 96px 96px;
+      align-items: center;
+      padding: 5px 16px;
+    }
+
+    .row-head {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding-bottom: 7px;
+    }
+
+    .row-active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.11), transparent 75%);
+      box-shadow: inset 2px 0 0 var(--purple);
+      font-weight: 600;
+    }
+
+    .row-active .val { color: var(--purple-soft); }
+
+    .proc {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.01em;
+    }
+
+    .sub-ratio {
+      font-size: 11px;
+      color: var(--dim);
+      margin-left: 4px;
+    }
+
+    .tick { width: 2px; height: 11px; flex-shrink: 0; }
+    .val { text-align: right; font-size: 12.5px; }
+    .dim { color: var(--dim); }
+
+    .subtree {
+      margin: 2px 16px 6px 26px;
+      padding-left: 14px;
+      border-left: 1px solid var(--line);
+    }
+
+    .subrow { padding: 2.5px 0; font-size: 12px; color: var(--muted); }
+    .subrow .val { font-size: 12px; color: #d4d4d8; }
+
+    .mem-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+    }
+
+    .mem-cell {
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mem-cell + .mem-cell { border-left: 1px solid var(--line); }
+
+    .mem-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .mem-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mem-pct { font-size: 12.5px; }
+
+    .seg-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 2px;
+    }
+
+    .seg { height: 100%; }
+
+    /* ===== ABA LOGS ===== */
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 16px;
+      height: 34px;
+      gap: 8px;
+    }
+
+    .filters { display: flex; align-items: stretch; height: 100%; }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line);
+      padding: 0 11px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .filter-btn:first-child { padding-left: 0; }
+    .filter-btn:hover { color: var(--text); }
+    .filter-btn.active { color: var(--text); box-shadow: inset 0 -2px 0 var(--purple); }
+    .filter-btn.err-tab { color: var(--red-soft); }
+
+    .log-controls { display: flex; align-items: center; gap: 8px; }
+    .lines-count { font-size: 10.5px; color: var(--dim); margin-right: 4px; }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+    .chip-btn.on-purple {
+      border-color: rgba(139, 92, 246, 0.45);
+      background: rgba(139, 92, 246, 0.12);
+      color: var(--purple-soft);
+    }
+    .chip-btn.on-green {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      color: var(--green-soft);
+    }
+
+    .tail-dot { width: 4px; height: 4px; background: currentColor; }
+
+    .stream {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0;
+      height: 368px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 64px 56px 1fr;
+      align-items: baseline;
+      gap: 10px;
+      padding: 4px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .log-row:last-child { border-bottom: none; }
+    .ts { font-size: 11px; color: var(--dim); white-space: nowrap; }
+
+    .lvl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .lvl .tick { height: 9px; }
+
+    .msg {
+      font-size: 11.8px;
+      color: #d4d4d8;
+      word-break: break-word;
+    }
+
+    .hi-main { color: var(--text); font-weight: 600; }
+    .hi-purple { color: var(--purple-soft); font-weight: 600; }
+    .hi-blue { color: var(--blue-soft); font-weight: 600; }
+    .hi-cyan { color: var(--cyan-soft); }
+    .hi-green { color: var(--green-soft); }
+    .hi-amber { color: var(--amber-soft); }
+    .hi-red { color: var(--red-soft); font-weight: 600; }
+    .hi-kv { color: var(--muted); }
+    .hi-dim { color: var(--dim); }
+
+    .pill-mini {
+      display: inline-block;
+      padding: 0 5px;
+      margin-left: 4px;
+      font-size: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 2px;
+      color: var(--muted);
+    }
+
+    .t-req .lvl { color: var(--blue-soft); }
+    .t-req .tick { background: var(--blue); }
+
+    .t-sampl .lvl { color: var(--dim); }
+    .t-sampl .tick { background: var(--dim); }
+    .t-sampl .msg { color: var(--dim); font-size: 11px; }
+
+    .t-pref .lvl, .t-dec .lvl { color: var(--muted); }
+    .t-pref .tick { background: rgba(59, 130, 246, 0.45); }
+    .t-dec .tick { background: rgba(139, 92, 246, 0.45); }
+
+    .t-done {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.09), transparent 70%);
+    }
+    .t-done .lvl { color: var(--purple-soft); }
+    .t-done .tick { background: var(--purple); }
+
+    .t-img .lvl { color: var(--cyan-soft); }
+    .t-img .tick { background: var(--cyan-soft); }
+
+    .t-gpu { background: rgba(34, 197, 94, 0.04); }
+    .t-gpu .lvl { color: var(--green-soft); }
+    .t-gpu .tick { background: var(--green); }
+
+    .t-boot .lvl { color: var(--muted); }
+    .t-boot .tick { background: var(--gray); }
+
+    .t-sys {
+      background: rgba(255, 255, 255, 0.025);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .t-sys .lvl { color: var(--purple-soft); }
+    .t-sys .tick { background: var(--purple); }
+
+    .t-warn {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.09), transparent 70%);
+      box-shadow: inset 2px 0 0 var(--amber);
+    }
+    .t-warn .lvl { color: var(--amber-soft); }
+    .t-warn .tick { background: var(--amber); }
+
+    .t-err {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), transparent 75%);
+      box-shadow: inset 2px 0 0 var(--red);
+    }
+    .t-err .lvl { color: var(--red-soft); }
+    .t-err .tick { background: var(--red); }
+
+    .logs-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 16px;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .logs-footer strong { color: var(--text); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="identity">
+          <span class="status-sq" id="statusSq"></span>
+          <span class="model-name">QWEN4-35B-A3B</span>
+        </div>
+        <nav class="nav-tabs">
+          <button class="nav-btn mono active" data-view="monitor">Monitor</button>
+          <button class="nav-btn mono" data-view="logs">
+            Logs
+            <span class="err-badge" id="navErrBadge">0</span>
+          </button>
+        </nav>
+      </div>
+      <div class="top-right mono">
+        <span class="tag-muted" id="topMeta">-- · --</span>
+        <span id="topGpu">--</span>
+        <span id="topUp" style="color: var(--muted)"></span>
+      </div>
+    </header>
+
+    <!-- ABA 1: MONITOR -->
+    <div id="view-monitor" class="view active">
+      <section class="telemetry">
+        <div class="metric">
+          <div class="metric-top"><span>Speed</span><span class="mono" id="mPrefillTop">--</span></div>
+          <div class="metric-main">
+            <span class="kpi mono"><span id="mDecode">--</span><span class="unit">tok/s</span></span>
+            <svg id="sparkSvg" width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true"></svg>
+          </div>
+          <div class="metric-foot">
+            <span>Last turn</span>
+            <span class="mono warn" id="mTurnTime">--</span>
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-top">
+            <span>Context</span>
+            <span class="mono" id="mCtxTokens">--</span>
+          </div>
+          <div class="metric-main">
+            <span class="kpi mono"><span id="mCtxPct">--</span><span class="unit">%</span></span>
+          </div>
+          <div class="metric-foot">
+            <span>Cached hit</span>
+            <span class="mono" id="mCached">--</span>
+          </div>
+          <div class="edge-track">
+            <div class="edge-fill" id="mCtxBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-top"><span>Experts</span><span class="mono" id="mMtpTop">--</span></div>
+          <div class="metric-main">
+            <span class="kpi mono"><span id="mExpertPct">--</span><span class="unit">% hit</span></span>
+          </div>
+          <div class="metric-foot">
+            <span>KV Cache</span>
+            <span class="mono" id="mKvSize">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <div class="row row-head">
+          <span>Process / Component</span>
+          <span class="val">RAM</span>
+          <span class="val">VRAM</span>
+        </div>
+
+        <div class="row row-active">
+          <span class="proc mono">
+            <span class="tick" style="background: var(--purple);"></span>
+            <span>QWEN4</span>
+            <span class="sub-ratio mono" id="mQwenCpu"></span>
+          </span>
+          <span class="val mono dim" id="mQwenRam">--</span>
+          <span class="val mono" id="mTotalVram">--</span>
+        </div>
+
+        <div class="subtree">
+          <div class="subrow">
+            <span>Model weights &amp; state</span>
+            <span class="val mono dim" id="mWeightsVram">--</span>
+            <span class="val mono dim">--</span>
+          </div>
+          <div class="subrow">
+            <span>GPU Experts <span class="sub-ratio mono" id="mExpertsSub">--</span></span>
+            <span class="val mono dim">--</span>
+            <span class="val mono dim" id="mExpertsVram">--</span>
+          </div>
+          <div class="subrow">
+            <span>KV Cache</span>
+            <span class="val mono dim" id="mKvRam">--</span>
+            <span class="val mono dim" id="mKvVram">--</span>
+          </div>
+          <div class="subrow">
+            <span>Context / Prefill</span>
+            <span class="val mono dim">--</span>
+            <span class="val mono dim" id="mPrefillVram">--</span>
+          </div>
+        </div>
+
+        <div class="row" id="rowOpera">
+          <span class="proc mono"><span class="tick" style="background: var(--red);"></span><span>Opera</span><span class="sub-ratio mono" id="mOperaCpu"></span></span>
+          <span class="val mono dim" id="mOperaRam">--</span>
+          <span class="val mono dim" id="mOperaVram">--</span>
+        </div>
+        <div class="row" id="rowZed">
+          <span class="proc mono"><span class="tick" style="background: var(--blue);"></span><span>Zed</span><span class="sub-ratio mono" id="mZedCpu"></span></span>
+          <span class="val mono dim" id="mZedRam">--</span>
+          <span class="val mono dim" id="mZedVram">--</span>
+        </div>
+        <div class="row" id="rowWsl">
+          <span class="proc mono"><span class="tick" style="background: var(--green);"></span><span>WSL / Ubuntu</span><span class="sub-ratio mono" id="mWslCpu"></span></span>
+          <span class="val mono dim" id="mWslRam">--</span>
+          <span class="val mono dim" id="mWslVram">--</span>
+        </div>
+        <div class="row" id="rowOthers">
+          <span class="proc mono"><span class="tick" style="background: var(--gray);"></span><span id="mOthersName">Others</span><span class="sub-ratio mono" id="mOthersCpu"></span></span>
+          <span class="val mono dim" id="mOthersRam">--</span>
+          <span class="val mono dim" id="mOthersVram">--</span>
+        </div>
+      </section>
+
+      <footer class="mem-footer">
+        <div class="mem-cell">
+          <div class="mem-head">
+            <span class="mem-label">System RAM</span>
+            <span class="mem-pct mono" id="mRamPct">--</span>
+          </div>
+          <div class="seg-bar" id="ramSegs"></div>
+        </div>
+
+        <div class="mem-cell">
+          <div class="mem-head">
+            <span class="mem-label">System VRAM</span>
+            <span class="mem-pct mono" id="mVramPct">--</span>
+          </div>
+          <div class="seg-bar" id="vramSegs"></div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ABA 2: LOGS (GERADA VIA REGEX) -->
+    <div id="view-logs" class="view">
+      <div class="subbar">
+        <div class="filters mono">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="summary">Req / Done</button>
+          <button class="filter-btn" data-filter="stream">Stream</button>
+          <button class="filter-btn" data-filter="sys">System</button>
+          <button class="filter-btn err-tab" data-filter="err" id="errFilterBtn">Errors</button>
+        </div>
+        <div class="log-controls mono">
+          <span class="lines-count" id="logCount">0 LINES</span>
+          <button class="chip-btn on-purple" id="compactBtn" title="Agrupa prefill/decode repetidos">COMPACT</button>
+          <button class="chip-btn on-green" id="followBtn"><span class="tail-dot"></span>FOLLOW</button>
+        </div>
+      </div>
+
+      <section class="stream mono" id="logStream"></section>
+
+      <footer class="logs-footer mono">
+        <span id="logEngineFooter">Engine: <strong>--</strong></span>
+        <span id="logPidFooter">PID --</span>
+      </footer>
+    </div>
+
+  </main>
+
+  <!--
+    Demo de logs embutido: usado APENAS quando o frontend roda fora do Tauri
+    (prévia no navegador). Dentro do app os logs vem do comando IPC get_log.
+  -->
+  <script id="raw-logs-demo" type="text/plain">
+[2026-12-09 19:26:07 UTC] === Qwen4 Tray iniciando ===
+[2026-12-09 19:26:07 UTC] iniciado pid=8992 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[16:26:08] error: Normalmente é permitida apenas uma utilização de cada endereço de soquete (protocolo/endereço de rede/porta). (os error 10048)
+[2026-12-09 19:49:50 UTC] stop ignorado: nao esta rodando
+[2026-12-09 19:51:18 UTC] === Qwen4 Tray iniciando ===
+[2026-12-09 19:51:18 UTC] iniciado pid=4680 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[16:51:18] listening on http://0.0.0.0:8081/ (models folder: C:\Users\T-GAMER\AppData\Local\rusting_strata\models)
+[16:51:18] loading C:\Users\T-GAMER\Qwen4\tools\Qwen4-35B-A3B-GGUF\UD-IQ2_XXS\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+[16:51:19] RustingStrata v1.8.2 is out (this is 1.8.0): run `rustingstrata update` to install it
+[16:51:19] cuda device 0: NVIDIA GeForce RTX 4060 Ti, sm_89
+[16:51:19] calibration: C:\Users\T-GAMER\AppData\Local\rusting_strata\strata-Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.json
+[16:51:21] expert profile: C:\Users\T-GAMER\AppData\Local\rusting_strata\profile-qwen4exp-40x256-912.f32
+[16:51:23] GPU memory: 2745 MB for weights and state (KV 360 MB for 65536 tokens, prefill 346 MB), 4273 of 10496 experts on the GPU in 3791 MB
+[16:51:24] settings: ctx 65536, kv q4, chunk 1024 (flag), mtp 1 (flag), short 32 (calibration), threads 6 (flag), cache-ram 4096 MB
+[16:51:26] warm-up: 512 tokens in 2.6 s
+[16:51:26] loaded qwen4-35b
+[16:51:43] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=9088 tok stream=true tools=4
+[16:51:43] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[16:51:47] prefill: 238.2 tok/s, 1024 tok
+[16:51:55] prefill: 515.5 tok/s, 6520 tok
+[16:52:00] prefill: 540.5 tok/s, 9084 tok
+[16:52:02] decode: 40.9 tok/s, 82 tok
+[16:52:02] done: key=open model=qwen4-35b prompt=9088 tok (0 cached) -> 120 tok in 2.66 s, decode 45.2 tok/s, prefill 539.5 tok/s, expert hit rate 56.1%, MTP drafts accepted 54/64 (84.4%), finish=tool_calls
+[16:52:27] image: 3x3 tokens encoded in 1.2 s
+[16:52:27] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=47 tok stream=false tools=0
+[16:52:28] done: key=open model=qwen4-35b prompt=47 tok (0 cached) -> 20 tok in 0.47 s, decode 42.2 tok/s, prefill 61.1 tok/s, expert hit rate 58.8%, finish=length
+[16:54:58] done: key=open model=qwen4-35b prompt=8648 tok (8049 cached) -> 948 tok in 13.19 s, decode 71.9 tok/s, prefill 628.2 tok/s, expert hit rate 86.5%, MTP drafts accepted 372/432 (86.1%), finish=tool_calls
+[17:12:38] done: key=open model=qwen4-35b prompt=7707 tok (75 cached) -> 1721 tok in 24.06 s, decode 71.5 tok/s, prefill 948.3 tok/s, expert hit rate 88.1%, MTP drafts accepted 726/854 (85.0%), finish=stop
+[17:20:51] image: 44x20 tokens encoded in 1.8 s
+[17:21:08] done: key=open model=qwen4-35b prompt=50816 tok (49857 cached) -> 835 tok in 15.71 s, decode 53.1 tok/s, prefill 565.8 tok/s, expert hit rate 88.0%, finish=stop
+[17:33:05] done: key=open model=qwen4-35b prompt=15578 tok (0 cached) -> 3281 tok in 50.00 s, decode 65.6 tok/s, prefill 725.8 tok/s, expert hit rate 85.8%, MTP drafts accepted 1466/1664 (88.1%), finish=stop
+[17:38:00] done: key=open model=qwen4-35b prompt=30794 tok (24668 cached) -> 6016 tok in 112.52 s, decode 53.5 tok/s, prefill 871.7 tok/s, expert hit rate 90.7%, finish=tool_calls
+[17:49:16] done: key=open model=qwen4-35b prompt=49202 tok (48524 cached) -> 1057 tok in 20.53 s, decode 51.5 tok/s, prefill 518.7 tok/s, expert hit rate 85.8%, finish=tool_calls
+[2026-12-09 20:50:19 UTC] === Qwen4 Tray iniciando ===
+[2026-12-09 20:50:19 UTC] iniciado pid=15808 script=C:\Users\T-GAMER\Qwen4\scripts/iniciar-qwen4.ps1
+Iniciando RustingStrata | Qwen4-35B-A3B (UD-IQ2_XXS) | KV q4 | http://0.0.0.0:8081
+[17:50:21] error: Normalmente é permitida apenas uma utilização de cada endereço de soquete (protocolo/endereço de rede/porta). (os error 10048)
+[17:51:40] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=51410 tok stream=true tools=4
+[17:51:40] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[17:51:44] decode: 34.3 tok/s, 70 tok
+[17:51:52] decode: 37.2 tok/s, 359 tok
+[17:52:00] decode: 40.3 tok/s, 675 tok
+[17:52:02] done: key=open model=qwen4-35b prompt=51410 tok (50664 cached) -> 733 tok in 19.65 s, decode 37.3 tok/s, prefill 385.5 tok/s, expert hit rate 92.1%, finish=tool_calls
+[17:53:06] request: POST /v1/chat/completions key=open model=qwen4-35b prompt=52303 tok stream=true tools=4
+[17:53:06] sampling: temp=1 top_k=20 top_p=0.95 min_p=0.01 presence=1.5 frequency=0 repeat=1/64 dry=0/1.75/2
+[17:53:09] decode: 9.7 tok/s, 20 tok
+[17:53:11] decode: 38.0 tok/s, 97 tok
+[17:53:17] decode: 37.7 tok/s, 310 tok
+[17:53:22] decode: 11.5 tok/s, 381 tok
+[17:53:30] decode: 37.0 tok/s, 558 tok
+[17:53:34] decode: 40.9 tok/s, 707 tok
+[17:53:36] decode: 42.5 tok/s, 796 tok
+  </script>
+  </script>
+
+  <script>
+    const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtNum = n => Number(n).toLocaleString('en-US');
+
+    // ---- Integracao com o backend (HTTP em http://127.0.0.1:8082) ----
+    async function apiJson(path) {
+      try {
+        const r = await fetch(path);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; }
+    }
+
+    async function apiText(path) {
+      try {
+        const r = await fetch(path);
+        if (!r.ok) return null;
+        return await r.text();
+      } catch (e) { return null; }
+    }
+
+    function fmtSize(bytes) {
+      if (bytes == null || Number.isNaN(bytes)) return '--';
+      const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+      let v = bytes, i = 0;
+      while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+      return `${i === 0 ? v : v.toFixed(2)} ${u[i]}`;
+    }
+
+    function fmtCpu(p) {
+      if (p == null || !isFinite(p) || p < 0.05) return '';
+      return `· ${p.toFixed(1)}% cpu`;
+    }
+
+    function fmtUptime(secs) {
+      if (secs == null || secs <= 0) return '';
+      const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+      return `up ${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setCell(id, bytes) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = bytes == null ? '--' : fmtSize(bytes);
+      el.classList.toggle('dim', bytes == null);
+    }
+
+    function parseRawLogs(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const entries = [];
+      const state = {
+        engine: 'RustingStrata',
+        quant: 'GSQ-RCO-IQ2_S',
+        kv: 'KV q4',
+        endpoint: ':8081',
+        pid: '--',
+        gpu: 'RTX 4060 Ti',
+        ctxMax: 65536,
+        kvMb: 360,
+        prefillMb: 346,
+        weightsMb: 2745,
+        expertsMb: 3791,
+        expertsGpu: 4273,
+        expertsTotal: 10496,
+        lastPrompt: 0,
+        lastCached: 0,
+        lastDecode: 0,
+        lastPrefill: 0,
+        lastExpertRate: 0,
+        lastMtp: null,
+        lastTurnTime: '--',
+        decodeHistory: [],
+        errCount: 0
+      };
+
+      for (const raw of lines) {
+        let m;
+
+        if ((m = raw.match(/^\[\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2}:\d{2})\s+UTC\]\s+(.+)$/))) {
+          const ts = m[1], body = m[2];
+          if (/^===\s*(.+?)\s*===$/.test(body)) {
+            entries.push({ ts, type: 'sys', group: 'sys', tag: 'TRAY', html: `<span class="hi-purple">${esc(body.replace(/===/g, '').trim())}</span>` });
+          } else if ((m = body.match(/^iniciado pid=(\d+)\s+script=(.+)$/))) {
+            state.pid = m[1];
+            const scriptShort = m[2].split(/[\\/]/).slice(-2).join('/');
+            entries.push({ ts, type: 'sys', group: 'sys', tag: 'PID', html: `<span class="hi-main">pid=${m[1]}</span> <span class="hi-kv">· ${esc(scriptShort)}</span>` });
+          } else if (body.startsWith('stop ignorado')) {
+            entries.push({ ts, type: 'warn', group: 'err', tag: 'WARN', html: `<span class="hi-amber">${esc(body)}</span>` });
+          } else {
+            entries.push({ ts, type: 'boot', group: 'sys', tag: 'TRAY', html: esc(body) });
+          }
+          continue;
+        }
+
+        if (raw.startsWith('Iniciando')) {
+          // Formato novo: engine | quant | chunk=... | KV=... | [threads=...] | mtp=... | url
+          // Formato old:  engine | nome (quant) | KV ... | url
+          const fields = raw.replace(/^Iniciando\s+/, '').split('|').map(f => f.trim()).filter(Boolean);
+          if (fields.length) state.engine = fields[0];
+          const url = fields.find(f => /^https?:\/\//.test(f));
+          if (url) state.endpoint = ':' + url.split(':').pop();
+          const kvField = fields.find(f => /^KV[= ]/.test(f));
+          if (kvField) state.kv = kvField.startsWith('KV=') ? 'KV ' + kvField.slice(3) : kvField;
+          const qField = fields.slice(1).find(f => !/^(chunk|KV|threads|mtp)=/.test(f) && !/^https?:/.test(f));
+          if (qField) {
+            const qm = qField.match(/\(([^)]+)\)/);
+            state.quant = qm ? qm[1] : qField;
+          }
+          entries.push({
+            ts: '--:--:--', type: 'boot', group: 'sys', tag: 'INIT',
+            html: `<span class="hi-main">${esc(state.engine)}</span> <span class="hi-kv">· ${esc(qField || '')} · ${esc(state.kv)} · ${esc(url || '')}</span>`
+          });
+          continue;
+        }
+
+        if ((m = raw.match(/^\[(\d{2}:\d{2}:\d{2})\]\s+(.+)$/))) {
+          const ts = m[1], body = m[2];
+
+          if ((m = body.match(/^error:\s*(.+)$/))) {
+            state.errCount++;
+            entries.push({ ts, type: 'err', group: 'err', tag: 'ERR', html: `<span class="hi-red">${esc(m[1]).replace(/\(os error (\d+)\)/, '</span><span class="pill-mini hi-red">os error $1</span>')}` });
+            continue;
+          }
+
+          if ((m = body.match(/^(RustingStrata\s+v[\d.]+\s+is out\s+\([^)]+\)):\s*(.+)$/))) {
+            entries.push({ ts, type: 'warn', group: 'sys', tag: 'UPD', html: `<span class="hi-amber">${esc(m[1])}</span> <span class="hi-kv">· ${esc(m[2])}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^cuda device \d+:\s*([^,]+),\s*(.+)$/))) {
+            state.gpu = m[1].replace('NVIDIA GeForce ', '');
+            entries.push({ ts, type: 'gpu', group: 'sys', tag: 'GPU', html: `<span class="hi-green">${esc(m[1])}</span> <span class="pill-mini">${esc(m[2])}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^GPU memory:\s*(\d+)\s*MB for weights and state \(KV (\d+)\s*MB for (\d+) tokens, prefill (\d+)\s*MB\),\s*(\d+)\s*of\s*(\d+)\s*experts on the GPU in (\d+)\s*MB$/))) {
+            state.weightsMb = +m[1];
+            state.kvMb = +m[2];
+            state.ctxMax = +m[3];
+            state.prefillMb = +m[4];
+            state.expertsGpu = +m[5];
+            state.expertsTotal = +m[6];
+            state.expertsMb = +m[7];
+            entries.push({
+              ts, type: 'gpu', group: 'sys', tag: 'VRAM',
+              html: `<span class="hi-green">${fmtNum(m[1])} MB</span> <span class="hi-kv">weights</span> · <span class="hi-purple">${fmtNum(m[7])} MB</span> <span class="hi-kv">experts (${fmtNum(m[5])}/${fmtNum(m[6])})</span> · <span class="hi-kv">KV ${m[2]} MB · prefill ${m[4]} MB</span>`
+            });
+            continue;
+          }
+
+          if ((m = body.match(/^image:\s*(\d+x\d+)\s*tokens encoded in\s*([\d.]+)\s*s$/))) {
+            entries.push({ ts, type: 'img', group: 'summary', tag: 'IMG', html: `<span class="hi-cyan">${m[1]} grid</span> <span class="hi-kv">encoded in</span> <span class="hi-main">${m[2]} s</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^request:\s*(POST|GET)\s+(\S+)\s+(.+)$/))) {
+            const pm = m[3].match(/prompt=(\d+)/);
+            if (pm) state.lastPrompt = +pm[1];
+            const rest = m[3]
+              .replace(/prompt=(\d+)\s*tok/, '<span class="hi-main">prompt=$1 tok</span>')
+              .replace(/tools=(\d+)/, '<span class="pill-mini">tools=$1</span>');
+            entries.push({ ts, type: 'req', group: 'summary', tag: 'REQ', html: `<span class="hi-blue">${m[1]} ${esc(m[2])}</span> <span class="hi-kv">${rest}</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^sampling:\s*(.+)$/))) {
+            entries.push({ ts, type: 'sampl', group: 'summary', tag: 'SAMPL', html: esc(m[1]) });
+            continue;
+          }
+
+          if ((m = body.match(/^prefill:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
+            state.lastPrefill = +m[1];
+            entries.push({ ts, type: 'pref', group: 'stream', tag: 'PREF', speed: +m[1], tok: +m[2], html: `<span class="hi-blue">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^decode:\s*([\d.]+)\s*tok\/s,\s*(\d+)\s*tok$/))) {
+            state.lastDecode = +m[1];
+            entries.push({ ts, type: 'dec', group: 'stream', tag: 'DEC', speed: +m[1], tok: +m[2], html: `<span class="hi-main">${m[1]} tok/s</span> <span class="hi-kv">· ${fmtNum(m[2])} tok</span>` });
+            continue;
+          }
+
+          if ((m = body.match(/^done:.*prompt=(\d+)\s*tok\s*\((\d+)\s*cached\)\s*->\s*(\d+)\s*tok in\s*([\d.]+)\s*s,\s*decode\s*([\d.]+)\s*tok\/s,\s*prefill\s*([\d.]+)\s*tok\/s,\s*expert hit rate\s*([\d.]+)%(?:,\s*MTP drafts accepted\s*(\d+\/\d+)\s*\(([\d.]+)%\))?,\s*finish=(\S+)$/))) {
+            state.lastPrompt = +m[1];
+            state.lastCached = +m[2];
+            state.lastTurnTime = `${m[4]} s`;
+            state.lastDecode = +m[5];
+            state.lastPrefill = +m[6];
+            state.lastExpertRate = +m[7];
+            state.lastMtp = m[9] ? `${m[9]}%` : null;
+            state.decodeHistory.push(+m[5]);
+
+            const cachePct = state.lastPrompt ? Math.round((state.lastCached / state.lastPrompt) * 100) : 0;
+            const mtpHtml = m[8] ? ` · <span class="hi-green">MTP ${m[9]}%</span>` : '';
+            const finCls = m[10] === 'stop' ? 'hi-green' : 'hi-kv';
+            entries.push({
+              ts, type: 'done', group: 'summary', tag: 'DONE',
+              html: `<span class="hi-purple">${fmtNum(m[3])} tok in ${m[4]} s</span> <span class="hi-kv">· dec</span> <span class="hi-main">${m[5]} tok/s</span> <span class="hi-kv">· pref ${m[6]} · cache ${cachePct}% · exp ${m[7]}%</span>${mtpHtml}<span class="pill-mini ${finCls}">${esc(m[10])}</span>`
+            });
+            continue;
+          }
+
+          const bm = body.match(/^(listening on|loading|calibration:|expert profile:|settings:|warm-up:|loaded)\s*(.*)$/i);
+          if (bm) {
+            const shortBody = bm[2].replace(/[A-Z]:\\[^\s]+\\([^\\\s]+)/g, '…\\$1');
+            entries.push({ ts, type: 'boot', group: 'sys', tag: 'BOOT', html: `<span class="hi-main">${esc(bm[1])}</span> <span class="hi-kv">${esc(shortBody)}</span>` });
+            continue;
+          }
+
+          entries.push({ ts, type: 'boot', group: 'sys', tag: 'LOG', html: esc(body) });
+        }
+      }
+
+      return { entries, state, rawCount: lines.length };
+    }
+
+    function compactEntries(entries) {
+      const out = [];
+      let i = 0;
+      while (i < entries.length) {
+        const cur = entries[i];
+        if (cur.type === 'pref' || cur.type === 'dec') {
+          let j = i;
+          while (j < entries.length && entries[j].type === cur.type) j++;
+          const count = j - i;
+          if (count > 1) {
+            const first = entries[i], last = entries[j - 1];
+            const cls = cur.type === 'pref' ? 'hi-blue' : 'hi-main';
+            out.push({
+              ts: last.ts,
+              type: cur.type,
+              group: 'stream',
+              tag: cur.tag,
+              html: `<span class="${cls}">${first.speed} → ${last.speed} tok/s</span> <span class="hi-kv">· ${fmtNum(last.tok)} tok</span> <span class="pill-mini">${count} ticks</span>`
+            });
+            i = j;
+            continue;
+          }
+        }
+        out.push(cur);
+        i++;
+      }
+      return out;
+    }
+
+    let parsed = null;
+    let activeFilter = 'all';
+    let isCompact = true;
+
+    function renderAll(rawText) {
+      parsed = parseRawLogs(rawText);
+      const s = parsed.state;
+
+      document.getElementById('topMeta').textContent = `${s.quant} · ${s.endpoint}`;
+      document.getElementById('topGpu').textContent = s.gpu;
+      document.getElementById('navErrBadge').textContent = s.errCount;
+      document.getElementById('errFilterBtn').textContent = `Errors · ${s.errCount}`;
+
+      document.getElementById('mDecode').textContent = s.lastDecode.toFixed(1);
+      document.getElementById('mPrefillTop').textContent = s.lastPrefill ? `PREFILL ${s.lastPrefill.toFixed(0)} tok/s` : '--';
+      document.getElementById('mTurnTime').textContent = s.lastTurnTime;
+
+      const ctxPct = ((s.lastPrompt / s.ctxMax) * 100).toFixed(1);
+      document.getElementById('mCtxTokens').textContent = `${(s.lastPrompt / 1000).toFixed(1)}k / ${(s.ctxMax / 1000).toFixed(1)}k`;
+      document.getElementById('mCtxPct').textContent = ctxPct;
+      document.getElementById('mCtxBar').style.width = `${Math.min(100, ctxPct)}%`;
+      const cachePct = s.lastPrompt ? Math.round((s.lastCached / s.lastPrompt) * 100) : 0;
+      document.getElementById('mCached').textContent = `${fmtNum(s.lastCached)} (${cachePct}%)`;
+
+      document.getElementById('mExpertPct').textContent = s.lastExpertRate.toFixed(1);
+      document.getElementById('mMtpTop').textContent = s.lastMtp ? `MTP ${s.lastMtp}` : 'MTP OFF';
+      document.getElementById('mKvSize').textContent = `${s.kvMb} MB`;
+
+      document.getElementById('mExpertsSub').textContent = `(${fmtNum(s.expertsGpu)} / ${fmtNum(s.expertsTotal)})`;
+      document.getElementById('mWeightsVram').textContent = `${(s.weightsMb / 1000).toFixed(2)} GB`;
+      document.getElementById('mExpertsVram').textContent = `${(s.expertsMb / 1000).toFixed(2)} GB`;
+      document.getElementById('mTotalVram').textContent = `${((s.weightsMb + s.expertsMb) / 1000).toFixed(2)} GB`;
+      document.getElementById('mKvRam').textContent = `${s.kvMb} MB`;
+      document.getElementById('mKvVram').textContent = `${s.kvMb} MB`;
+      document.getElementById('mPrefillVram').textContent = `${s.prefillMb} MB`;
+
+      const hist = s.decodeHistory.slice(-16);
+      const svg = document.getElementById('sparkSvg');
+      if (hist.length > 1) {
+        const min = Math.min(...hist) * 0.9, max = Math.max(...hist) * 1.05;
+        const pts = hist.map((v, idx) => {
+          const x = 1 + (idx / (hist.length - 1)) * 62;
+          const y = 20 - ((v - min) / Math.max(1, max - min)) * 18;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        svg.innerHTML = `
+          <defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+          </linearGradient></defs>
+          <polygon points="1,21 ${pts} 63,21" fill="url(#spk)"/>
+          <polyline points="${pts}" stroke="#a78bfa" stroke-width="1.3" fill="none"/>`;
+      }
+
+      document.getElementById('logEngineFooter').innerHTML = `Engine: <strong>${esc(s.engine)}</strong> · ${esc(s.quant)} · ${esc(s.kv)}`;
+      document.getElementById('logPidFooter').textContent = `PID ${s.pid}`;
+      renderStream();
+    }
+
+    function renderStream() {
+      const list = isCompact ? compactEntries(parsed.entries) : parsed.entries;
+      const filtered = activeFilter === 'all' ? list : list.filter(e => e.group === activeFilter);
+      const stream = document.getElementById('logStream');
+      const prevTop = stream.scrollTop;
+      // Se o usuario estava no fim (ou follow esta ligado), desce junto; senao
+      // preserva a posicao de leitura.
+      const wasAtEnd = prevTop + stream.clientHeight >= stream.scrollHeight - 40;
+      stream.innerHTML = filtered.map(e => `
+        <div class="log-row t-${e.type}">
+          <span class="ts">${e.ts}</span>
+          <span class="lvl"><span class="tick"></span>${e.tag}</span>
+          <span class="msg">${e.html}</span>
+        </div>`).join('');
+      document.getElementById('logCount').textContent = `${filtered.length} / ${parsed.rawCount} LINES`;
+      if (isFollow || wasAtEnd) stream.scrollTop = stream.scrollHeight;
+      else stream.scrollTop = prevTop;
+      // Ao chegar no fim pelo scroll, reativa o FOLLOW automaticamente.
+      if (stream.scrollTop + stream.clientHeight >= stream.scrollHeight - 40 && !isFollow) {
+        setFollow(true);
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderStream();
+      });
+    });
+
+    document.getElementById('compactBtn').addEventListener('click', e => {
+      isCompact = !isCompact;
+      e.currentTarget.classList.toggle('on-purple', isCompact);
+      renderStream();
+    });
+
+    let isFollow = true;
+    const followBtn = document.getElementById('followBtn');
+    function setFollow(on) {
+      isFollow = on;
+      followBtn.classList.toggle('on-green', on);
+      if (on) {
+        const stream = document.getElementById('logStream');
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+    followBtn.addEventListener('click', () => setFollow(!isFollow));
+    document.getElementById('logStream').addEventListener('scroll', e => {
+      const st = e.currentTarget;
+      const atEnd = st.scrollTop + st.clientHeight >= st.scrollHeight - 40;
+      if (atEnd !== isFollow) setFollow(atEnd);
+    });
+
+    // ---- Render do snapshot de sistema (GET /api/snapshot) ----
+    function pctClass(p) { return p >= 95 ? 'crit' : (p >= 85 ? 'warn' : ''); }
+
+    function buildSegs(elId, entries, total) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (total == null || total <= 0) return;
+      let used = 0;
+      for (const e of entries) {
+        const b = e.bytes || 0;
+        if (b <= 0) continue;
+        used += b;
+        const d = document.createElement('div');
+        d.className = 'seg';
+        d.style.width = (b / total * 100).toFixed(2) + '%';
+        d.style.background = `var(${e.color})`;
+        d.title = `${e.name}: ${fmtSize(b)}`;
+        el.appendChild(d);
+      }
+      const rest = document.createElement('div');
+      rest.className = 'seg';
+      rest.style.width = Math.max(0, (total - used) / total * 100).toFixed(2) + '%';
+      rest.style.background = 'var(--os)';
+      rest.title = `Outros: ${fmtSize(Math.max(0, total - used))}`;
+      el.appendChild(rest);
+    }
+
+    const SEG_COLORS = { 'Qwen4': '--purple', 'Opera': '--red', 'Zed': '--blue', 'WSL / Ubuntu': '--green' };
+
+    function renderSystem(snap) {
+      if (!snap || !snap.global) return;
+      const g = snap.global;
+      const groups = snap.groups || [];
+      const others = snap.others || { count: 0, ram_bytes: 0, vram_bytes: 0 };
+
+      const qw = (groups.find(x => x.name === 'Qwen4') || {}).stats || null;
+      setCell('mQwenRam', qw ? qw.ram_bytes : null);
+
+      const named = [
+        ['rowOpera', 'mOperaRam', 'mOperaVram', 'Opera'],
+        ['rowZed', 'mZedRam', 'mZedVram', 'Zed'],
+        ['rowWsl', 'mWslRam', 'mWslVram', 'WSL / Ubuntu'],
+      ];
+      for (const [rowId, ramId, vramId, name] of named) {
+        const st = (groups.find(x => x.name === name) || {}).stats || null;
+        const active = st && (st.ram_bytes > 0 || st.vram_bytes > 0 || st.count > 0);
+        const row = document.getElementById(rowId);
+        if (row) row.style.display = active ? '' : 'none';
+        setCell(ramId, st ? st.ram_bytes : null);
+        setCell(vramId, st ? st.vram_bytes : null);
+      }
+
+      document.getElementById('mOthersName').textContent = `Others (${fmtNum(others.count || 0)})`;
+      setCell('mOthersRam', others.ram_bytes || null);
+      setCell('mOthersVram', others.vram_bytes || null);
+
+      // CPU% reais por grupo (GroupStats.cpu_pct do coletor)
+      const setCpu = (id, st) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = st ? fmtCpu(st.cpu_pct) : '';
+      };
+      setCpu('mQwenCpu', qw);
+      for (const [cpuId, name] of [['mOperaCpu', 'Opera'], ['mZedCpu', 'Zed'], ['mWslCpu', 'WSL / Ubuntu']]) {
+        setCpu(cpuId, (groups.find(x => x.name === name) || {}).stats || null);
+      }
+      setCpu('mOthersCpu', others);
+
+      // VRAM real do processo Qwen4 (soma por GPU do sysinfo) — substitui a
+      // estimativa vinda do log quando o dado do sistema chega.
+      if (qw && qw.vram_bytes > 0) setCell('mTotalVram', qw.vram_bytes);
+
+      // Uptime real do servidor (parse_model_stats no backend)
+      const up = document.getElementById('topUp');
+      if (up) up.textContent = snap.model ? fmtUptime(snap.model.uptime_secs) : '';
+
+      const segGroups = groups.map(x => ({ name: x.name, bytes: x.stats.ram_bytes || 0, color: SEG_COLORS[x.name] || '--gray' }));
+      if ((others.ram_bytes || 0) > 0) segGroups.push({ name: 'Others', bytes: others.ram_bytes, color: '--gray' });
+      buildSegs('ramSegs', segGroups, g.ram_total);
+
+      const segVram = groups.map(x => ({ name: x.name, bytes: x.stats.vram_bytes || 0, color: SEG_COLORS[x.name] || '--gray' }));
+      if ((others.vram_bytes || 0) > 0) segVram.push({ name: 'Others', bytes: others.vram_bytes, color: '--gray' });
+      buildSegs('vramSegs', segVram, g.vram_total);
+
+      const ramPct = g.ram_total > 0 ? (g.ram_used / g.ram_total * 100) : null;
+      const ramEl = document.getElementById('mRamPct');
+      if (ramPct != null) {
+        ramEl.textContent = ramPct.toFixed(1) + '%';
+        ramEl.className = 'mem-pct mono ' + pctClass(ramPct);
+      } else {
+        ramEl.textContent = '--';
+        ramEl.className = 'mem-pct mono dim';
+      }
+
+      let vu = g.vram_used;
+      if (vu == null) vu = segVram.reduce((a, s) => a + s.bytes, 0) || null;
+      const vt = g.vram_total;
+      const vramEl = document.getElementById('mVramPct');
+      if (vt != null && vu != null && vt > 0) {
+        const p = vu / vt * 100;
+        vramEl.textContent = p.toFixed(1) + '%';
+        vramEl.className = 'mem-pct mono ' + pctClass(p);
+      } else {
+        vramEl.textContent = '--';
+        vramEl.className = 'mem-pct mono dim';
+      }
+    }
+
+    async function pollSystem() {
+      const snap = await apiJson('/api/snapshot');
+      if (snap) renderSystem(snap);
+      const st = await apiJson('/api/status');
+      if (st && st.color) {
+        const sq = document.getElementById('statusSq');
+        sq.style.background = st.color;
+        sq.style.boxShadow = `0 0 10px ${st.color}`;
+      }
+    }
+
+    let lastLogText = null;
+    async function pollLogs() {
+      const text = await apiText('/api/log');
+      if (text == null) return;
+      if (text !== lastLogText) {
+        lastLogText = text;
+        renderAll(text);
+      }
+    }
+
+    (function bootstrap() {
+      pollSystem();
+      pollLogs();
+      setInterval(pollSystem, 2000);
+      setInterval(pollLogs, 1500);
+    })();
+  </script>
+</body>
+</html>

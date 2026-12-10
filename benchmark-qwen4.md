@@ -1,6 +1,6 @@
-﻿# Benchmark - Qwen4-35B-A3B (UD-IQ2_XXS)
+﻿# Benchmark - Qwen4-35B-A3B (IQ2_S)
 
-- Gerado em: **2026-12-08 19:21:27**
+- Gerado em: **2026-12-10 17:19:00**
 - Servidor: `http://127.0.0.1:8081`
 - Modelo (id): `qwen4-35b`
 - Execucoes por cenario: 3 (valores = mediana)
@@ -9,11 +9,11 @@
 
 | Metrica | Valor |
 |---|---|
-| Geracao (decode) | 70.5 tokens/s |
-| Leitura de contexto (prefill) | 1491.9 tokens/s |
-| Tempo ate o 1o token (TTFT) | 406 ms |
-| Latencia total (resposta curta) | 4.04 s |
-| VRAM em uso (pico) | 7.4 GB de 8 GB |
+| Geracao (decode) | 57.4 tokens/s |
+| Leitura de contexto (prefill) | 996.4 tokens/s |
+| Tempo ate o 1o token (TTFT) | 650 ms |
+| Latencia total (resposta curta) | 5.07 s |
+| VRAM em uso (pico) | 7.5 GB de 8 GB |
 
 ## Hardware (GPU e memoria)
 
@@ -22,10 +22,10 @@
 | GPU | #0 NVIDIA GeForce RTX 4060 Ti |
 | Driver NVIDIA | 610.88 |
 | VRAM total | 8 GB |
-| VRAM em uso (pico no teste) | 7.4 GB |
-| VRAM livre (fim do teste) | 0.4 GB |
-| Temperatura (pico) | 58 C |
-| Uso da GPU (pico) | 88 % |
+| VRAM em uso (pico no teste) | 7.5 GB |
+| VRAM livre (fim do teste) | 0.3 GB |
+| Temperatura (pico) | 54 C |
+| Uso da GPU (pico) | 87 % |
 | CPU | AMD Ryzen 9 7900 12-Core Processor |
 | RAM do sistema | 15.1 GB |
 
@@ -33,23 +33,23 @@
 
 | Item | Valor |
 |---|---|
-| Motor | llama.cpp |
-| Arquivo | Qwen4-35B-A3B-UD-IQ2_XXS |
-| Quantizacao | UD-IQ2_XXS |
+| Motor | RustingStrata |
+| Arquivo | Qwen4-35B-A3B-GSQ-RCO-IQ2_S |
+| Quantizacao | IQ2_S |
 | Contexto (n_ctx) | 65536 tokens |
 | Contexto de treino (n_ctx_train) | 1048576 tokens |
 | Slots paralelos | 1 |
-| Build llama.cpp | rustingstrata 1.8.0 |
+| Build do motor | rustingstrata 1.8.2 |
 
 ## Metricas por cenario
 
 | Metrica | Curto (geracao) | Longo (prefill) | O que impacta no uso com agentes |
 |---|---|---|---|
-| TTFT - tempo ate o 1o token | 406 ms | 8086 ms | Quanto o agente demora para 'comecar a responder'. Alto TTFT = sensacao de travado a cada chamada. |
-| Prefill - leitura do prompt | 106.6 tok/s | 1491.9 tok/s | Velocidade de processar system prompt, arquivos e historico. Cai muito com contexto grande; define o quanto de codigo o agente pode receber. |
-| Decode - geracao de tokens | 70.5 tok/s | 69 tok/s | Velocidade de escrever a resposta e as chamadas de ferramenta. Afeta o tempo total de tarefas com muitas etapas. |
-| Latencia total | 4.04 s | 8.97 s | Tempo de ponta a ponta de uma resposta completa (prompt + geracao). |
-| Tokens de entrada | 43 | 12042 | Tamanho do contexto enviado. Contextos maiores custam mais prefill. |
+| TTFT - tempo ate o 1o token | 650 ms | 12106 ms | Quanto o agente demora para 'comecar a responder'. Alto TTFT = sensacao de travado a cada chamada. |
+| Prefill - leitura do prompt | 64.9 tok/s | 996.4 tok/s | Velocidade de processar system prompt, arquivos e historico. Cai muito com contexto grande; define o quanto de codigo o agente pode receber. |
+| Decode - geracao de tokens | 57.4 tok/s | 65.7 tok/s | Velocidade de escrever a resposta e as chamadas de ferramenta. Afeta o tempo total de tarefas com muitas etapas. |
+| Latencia total | 5.07 s | 13.08 s | Tempo de ponta a ponta de uma resposta completa (prompt + geracao). |
+| Tokens de entrada | 44 | 12043 | Tamanho do contexto enviado. Contextos maiores custam mais prefill. |
 | Tokens de saida | 256 | 64 | Quantidade gerada no teste; define o quanto do decode foi exercitado. |
 
 ## Legenda das metricas (impacto no dia a dia com agentes)
@@ -66,17 +66,17 @@
 
 | Run | TTFT (ms) | Prefill (tok/s) | Decode (tok/s) | Total (s) | In | Out |
 |---|---|---|---|---|---|---|
-| 1 | 666 | 64.8 | 45.7 | 6.27 | 43 | 256 |
-| 2 | 406 | 106.6 | 70.5 | 4.04 | 43 | 256 |
-| 3 | 297 | 152.4 | 75.8 | 3.68 | 45 | 256 |
+| 1 | 688 | 64.4 | 43.7 | 6.27 | 44 | 244 |
+| 2 | 489 | 92.5 | 57.4 | 4.95 | 45 | 256 |
+| 3 | 650 | 64.9 | 58 | 5.07 | 42 | 256 |
 
 ## Detalhe por execucao (longo / prefill)
 
 | Run | TTFT (ms) | Prefill (tok/s) | Decode (tok/s) | Total (s) | In | Out |
 |---|---|---|---|---|---|---|
-| 1 | 8866 | 1360.4 | 59 | 9.95 | 12041 | 64 |
-| 2 | 8086 | 1491.9 | 69 | 8.97 | 12042 | 61 |
-| 3 | 7745 | 1557.6 | 93.5 | 8.43 | 12042 | 64 |
+| 1 | 13759 | 875.9 | 43.5 | 15.21 | 12040 | 63 |
+| 2 | 12106 | 996.4 | 65.7 | 13.08 | 12043 | 64 |
+| 3 | 11320 | 1065.3 | 77.4 | 12.15 | 12043 | 64 |
 
 ---
 

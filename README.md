@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\benchmark-qwen4.ps1
 
 - `scripts\` — scripts PowerShell/Python (instalação, inicialização, benchmark, ferramentas de debug)
 - `tools\` — artefatos grandes e binários (não versionados): `llama\`, `rustingstrata\`, `Qwen4-35B-A3B-GGUF\`, `loras\`
-- `tray\` — código-fonte do app de bandeja (Rust/egui) + referências de design
+- `tray\` — código-fonte do app de bandeja (Rust; monitor servido via HTTP em `http://127.0.0.1:8082`) + referências de design
 
 ## Reconhecimento de imagens
 

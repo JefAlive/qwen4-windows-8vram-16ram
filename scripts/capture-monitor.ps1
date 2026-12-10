@@ -1,7 +1,8 @@
 $ErrorActionPreference = "Stop"
-$exe = "C:\Users\T-GAMER\Qwen4\qwen4-tray.exe"
-$log = "C:\Users\T-GAMER\Qwen4\qwen4-tray.log"
-$out = "C:\Users\T-GAMER\Qwen4\monitor-screenshot.png"
+$root = Split-Path $PSScriptRoot -Parent
+$exe = Join-Path $root "qwen4-tray.exe"
+$log = Join-Path $root "qwen4-tray.log"
+$out = Join-Path $root "monitor-screenshot.png"
 
 Start-Process -FilePath $exe -ArgumentList "--monitor", $log
 

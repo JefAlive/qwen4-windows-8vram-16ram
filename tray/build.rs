@@ -5,6 +5,7 @@ use std::process::Command;
 fn main() {
     println!("cargo:rerun-if-changed=assets/qwen.ico");
     println!("cargo:rerun-if-changed=assets/qwen.rc");
+    println!("cargo:rerun-if-changed=assets/qwen.manifest");
 
     if env::var("CARGO_CFG_TARGET_OS").unwrap_or_default() != "windows" {
         return;
