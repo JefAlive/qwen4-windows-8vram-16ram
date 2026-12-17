@@ -1,15 +1,15 @@
 ﻿# === OPCOES RAPIDAS DE EXECUCAO (8V16D + RustingStrata + Pi no WSL) ===
-$QuantNome       = "GSQ-RCO-IQ2_S"      # "GSQ-RCO-IQ2_S" (exotico 96.8%, 13.39GB) | "UD-IQ2_XXS" (11.9GB)
+$QuantNome       = "QUASAR-IQ2_S"      # "QUASAR-IQ2_S" | "QUASAR-IQ2_XXS" | "UD-IQ2_XXS"
 $ModoRapido      = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
 $UsarMTP         = $true            # Decodificacao especulativa nativa
-$MtpDrafts       = 1   # 2 p/ GSQ-RCO-IQ2_S (calibrado) | 1 p/ UD-IQ2_XXS
+$MtpDrafts       = 1   # 1 e o ponto otimo em 64K na 4060 Ti 8GB (pode testar 2 no QUASAR)
 $ChunkSize       = "1024"           # 1024 mantem folga de VRAM em 65K + Visao (evite "dynamic" em 16GB RAM)
 $VramMarginMB    = 0                # 0 = nao passa --vram-margin (mantem pool maior de experts com Visao)
-$Threads         = 10      # 10 p/ GSQ-RCO-IQ2_S (calibrado) | 6 p/ UD-IQ2_XXS
+$Threads         = 10      # 10 p/ 13.4GB (IQ2_S) | 6 p/ 11.9GB (IQ2_XXS)
 $ThinkingBudget  = 3072             # Corta overthinking travando </think> em 3072 tokens (0 = sem limite)
-$KvCache         = "turbo4"         # "turbo4" (atencao TurboQuant 4-bit) ou "q4" (max velocidade pura)
+$KvCache         = "q4"             # "q4" (nativo QAT no Qwen4, max velocidade) ou "turbo4"
 $Contexto        = 65536            # 65536 tokens para o Pi
-$CacheRamMB      = 1024    # 1024 p/ GSQ-RCO-IQ2_S | 2048 p/ UD-IQ2_XXS
+$CacheRamMB      = 1024    # 1024 p/ IQ2_S | 2048 p/ IQ2_XXS
 $UsarVisao       = $true   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $UsarPromptCache = $false           # $true persiste cache em disco no uso diario; $false p/ benchmark limpo
 $Porta           = 8081

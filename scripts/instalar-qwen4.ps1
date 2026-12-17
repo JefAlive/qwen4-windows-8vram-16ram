@@ -8,15 +8,16 @@ $StrataDir = Join-Path $ToolsDir "rustingstrata"
 $ModelDir  = Join-Path $ToolsDir "Qwen4-35B-A3B-GGUF"
 
 # Opcoes para 8GB VRAM + 16GB RAM (8V16D):
-#   "UD-IQ2_XXS"    -> Unsloth 23.4 GB | 11.9 GB ativos | 93.6% | mais folga de RAM
-#   "UD-IQ2_XS"     -> Unsloth 24.5 GB | 13.0 GB ativos | 93.8% | mais qualidade
-#   "GSQ-RCO-IQ2_S" -> ISTA-DASLab ~35.15 GB (13.39 GB shard 1 + 21.76 GB ngram Q8_0 no SSD) | ~95.3-96.8%
-$Quant = "GSQ-RCO-IQ2_S"
+#   "QUASAR-IQ2_S"   -> QUASAR-QAT ~24.9 GB (13.38 GB shard 1 + 11.52 GB ngram pareado) | ~96.8%+ / menor KLD
+#   "QUASAR-IQ2_XXS" -> QUASAR-QAT ~23.4 GB (11.86 GB shard 1 + 11.52 GB ngram pareado) | mais folga de RAM
+#   "UD-IQ2_XXS"     -> Unsloth 23.4 GB | 11.9 GB ativos
+#   "GSQ-RCO-IQ2_S"  -> ISTA-DASLab ~35.15 GB
+$Quant = "QUASAR-IQ2_S"
 
 $BaixarVisao     = $true   # $true baixa o mmproj (~0.90 GB) p/ visao
 $ConfigurarPiWSL = $false  # $true instala Node 22+ e Pi no Ubuntu WSL
 $WslDistro       = ""      # Vazio = distro padrao do WSL
-$CalibrarStrata  = $false  # $true roda calibracao longa (64K, turbo4)
+$CalibrarStrata  = $false  # $true roda calibracao longa (64K, q4)
 $Porta           = 8081
 
 New-Item -ItemType Directory -Force -Path $BaseDir, $ToolsDir, $StrataDir, $ModelDir | Out-Null
@@ -84,11 +85,49 @@ if (-not (Get-HostNvrtc)) {
     Write-Host "  [OK] NVRTC disponivel para CUDA no RustingStrata." -ForegroundColor DarkGreen
 }
 
-# 2. Modelo (Unsloth ou ISTA-DASLab GSQ-RCO)
+# 2. Modelo (QUASAR-QAT, ISTA-DASLab GSQ-RCO ou Unsloth)
 $quantPath = Join-Path $ModelDir $Quant
 New-Item -ItemType Directory -Force -Path $quantPath | Out-Null
 
-if ($Quant -eq "GSQ-RCO-IQ2_S") {
+if ($Quant -match '^QUASAR-(.+)$') {
+    $qTier = $Matches[1]
+    Write-Host "[2/4] Baixando QUASAR-QAT/Qwen4-35B-A3B-GGUF ($qTier)..." -ForegroundColor Cyan
+    $s1Name = "Qwen4-35B-A3B-QUASAR-$qTier-00001-of-00002.gguf"
+    $s2Name = "Qwen4-35B-A3B-QUASAR-$qTier-00002-of-00002.gguf"
+    $s1Path = Join-Path $quantPath $s1Name
+    $s2Path = Join-Path $quantPath $s2Name
+
+    $treeAll = Invoke-RestMethod "https://huggingface.co/api/models/QUASAR-QAT/Qwen4-35B-A3B-GGUF/tree/main?recursive=true"
+    $f1 = $null; $f2 = $null; $fNgram = $null
+    foreach ($i in $treeAll) {
+        if ($i.type -ne "file") { continue }
+        $leaf = Split-Path $i.path -Leaf
+        if ($leaf -eq $s1Name) { $f1 = $i }
+        elseif ($leaf -eq $s2Name) { $f2 = $i }
+        elseif ($leaf -match '^Qwen4-35B-A3B-ngram-IQ4_NL\.gguf') { $fNgram = $i }
+    }
+    if (-not $f1) { throw "Nao encontrei $s1Name em QUASAR-QAT/Qwen4-35B-A3B-GGUF." }
+    if (-not $f2) {
+        if ($fNgram) { $f2 = $fNgram }
+        else { throw "Nao encontrei $s2Name nem ngram-IQ4_NL em QUASAR-QAT/Qwen4-35B-A3B-GGUF." }
+    }
+
+    $sz1 = if ($f1.lfs -and $f1.lfs.size) { [int64]$f1.lfs.size } else { [int64]$f1.size }
+    $sz2 = if ($f2.lfs -and $f2.lfs.size) { [int64]$f2.lfs.size } else { [int64]$f2.size }
+
+    if ((Test-Path $s1Path) -and ((Get-Item $s1Path).Length -eq $sz1)) {
+        Write-Host "  [OK] Completo: $s1Name" -ForegroundColor DarkGreen
+    } else {
+        Write-Host "  Baixando $s1Name ($([math]::Round($sz1 / 1GB, 2)) GB)..." -ForegroundColor Yellow
+        curl.exe -L -C - --fail -o $s1Path "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/$($f1.path)"
+    }
+    if ((Test-Path $s2Path) -and ((Get-Item $s2Path).Length -eq $sz2)) {
+        Write-Host "  [OK] Completo: $s2Name" -ForegroundColor DarkGreen
+    } else {
+        Write-Host "  Baixando $s2Name ($([math]::Round($sz2 / 1GB, 2)) GB)..." -ForegroundColor Yellow
+        curl.exe -L -C - --fail -o $s2Path "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/$($f2.path)"
+    }
+} elseif ($Quant -eq "GSQ-RCO-IQ2_S") {
     Write-Host "[2/4] Verificando ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF (IQ2_S + ngram Q8_0)..." -ForegroundColor Cyan
     $s1Name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf"
     $s2Name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf"
@@ -154,15 +193,16 @@ if ($BaixarVisao) {
 $ggufFile = Get-ChildItem -Path $quantPath -Filter "*-00001-of-*.gguf" | Select-Object -First 1
 if (-not $ggufFile) { throw "Arquivo -00001-of-*.gguf nao encontrado em $quantPath." }
 
-$cacheRamVal = if ($Quant -eq "GSQ-RCO-IQ2_S") { "1024" } else { "2048" }
-$threadsVal  = if ($Quant -eq "GSQ-RCO-IQ2_S") { "10" } else { "6" }
-$mtpVal      = if ($Quant -eq "GSQ-RCO-IQ2_S") { "2" } else { "1" }
+$isHeavy2S   = ($Quant -eq "GSQ-RCO-IQ2_S" -or $Quant -eq "QUASAR-IQ2_S")
+$cacheRamVal = if ($isHeavy2S) { "1024" } else { "2048" }
+$threadsVal  = if ($isHeavy2S) { "10" } else { "6" }
+$mtpVal      = "1"
 
 # 3. Calibracao do RustingStrata (textos longos reais)
 if ($CalibrarStrata) {
-    Write-Host "[3/4] Calibrando RustingStrata para a RTX 4060 Ti (--ctx 65536 --kv turbo4 --pp 512,4096,12000)..." -ForegroundColor Cyan
+    Write-Host "[3/4] Calibrando RustingStrata para a RTX 4060 Ti (--ctx 65536 --kv q4 --pp 512,4096,12000)..." -ForegroundColor Cyan
     $env:PATH = "$StrataDir;$env:PATH"
-    & $strataExe calibrate --model $ggufFile.FullName --gpu --ctx 65536 --kv turbo4 --pp 512,4096,12000 --tg 64 --cache-ram $cacheRamVal --threads $threadsVal
+    & $strataExe calibrate --model $ggufFile.FullName --gpu --ctx 65536 --kv q4 --pp 512,4096,12000 --tg 64 --cache-ram $cacheRamVal --threads $threadsVal
 }
 
 # 4. Instalar e configurar Pi no Ubuntu WSL
@@ -311,17 +351,17 @@ echo "[wsl] Pi instalado: $(pi --version)"
 $mmprojPath = Join-Path $ModelDir "mmproj-BF16.gguf"
 $runScript = @'
 # === OPCOES RAPIDAS DE EXECUCAO (8V16D + RustingStrata + Pi no WSL) ===
-$QuantNome       = "__QUANT__"      # "GSQ-RCO-IQ2_S" (exotico 96.8%, 13.39GB) | "UD-IQ2_XXS" (11.9GB)
+$QuantNome       = "__QUANT__"      # "QUASAR-IQ2_S" | "QUASAR-IQ2_XXS" | "UD-IQ2_XXS"
 $ModoRapido      = $false           # $true = Non-thinking | $false = Thinking (codigo/raciocinio)
 $UsarMTP         = $true            # Decodificacao especulativa nativa
-$MtpDrafts       = __MTP_DRAFTS__   # 2 p/ GSQ-RCO-IQ2_S (calibrado) | 1 p/ UD-IQ2_XXS
+$MtpDrafts       = __MTP_DRAFTS__   # 1 e o ponto otimo em 64K na 4060 Ti 8GB (pode testar 2 no QUASAR)
 $ChunkSize       = "1024"           # 1024 mantem folga de VRAM em 65K + Visao (evite "dynamic" em 16GB RAM)
 $VramMarginMB    = 0                # 0 = nao passa --vram-margin (mantem pool maior de experts com Visao)
-$Threads         = __THREADS__      # 10 p/ GSQ-RCO-IQ2_S (calibrado) | 6 p/ UD-IQ2_XXS
+$Threads         = __THREADS__      # 10 p/ 13.4GB (IQ2_S) | 6 p/ 11.9GB (IQ2_XXS)
 $ThinkingBudget  = 3072             # Corta overthinking travando </think> em 3072 tokens (0 = sem limite)
-$KvCache         = "turbo4"         # "turbo4" (atencao TurboQuant 4-bit) ou "q4" (max velocidade pura)
+$KvCache         = "q4"             # "q4" (nativo QAT no Qwen4, max velocidade) ou "turbo4"
 $Contexto        = 65536            # 65536 tokens para o Pi
-$CacheRamMB      = __CACHE_RAM__    # 1024 p/ GSQ-RCO-IQ2_S | 2048 p/ UD-IQ2_XXS
+$CacheRamMB      = __CACHE_RAM__    # 1024 p/ IQ2_S | 2048 p/ IQ2_XXS
 $UsarVisao       = __USAR_VISAO__   # $true carrega o mmproj (reconhecimento de imagens do proprio Qwen4)
 $UsarPromptCache = $false           # $true persiste cache em disco no uso diario; $false p/ benchmark limpo
 $Porta           = __PORTA__
