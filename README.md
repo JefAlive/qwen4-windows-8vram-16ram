@@ -1,79 +1,59 @@
 # Qwen4 no Windows
 
-Roda o **Qwen4-35B-A3B** localmente no Windows via **RustingStrata (CUDA)** (com fallback para **llama.cpp**) com API compatível com OpenAI em `http://127.0.0.1:8081`.  
-Perfil base testado: **8 GB VRAM + 16 GB RAM** (padrão atual: `UD-IQ2_XXS`, com mais folga de RAM).
-Inclui o **reconhecimento de imagens do próprio Qwen4** via `mmproj-BF16.gguf` (o mesmo modelo atende texto e imagem).
+Roda o **Qwen4-35B-A3B** localmente no Windows via **RustingStrata (CUDA)**, com API compatível com OpenAI em `http://127.0.0.1:8081` e um app de bandeja (tray) para iniciar/parar o servidor.
 
-## Instalação e Uso
+**Requisitos:** Windows 10/11, GPU NVIDIA (8 GB+ VRAM recomendado), ~24 GB de disco livre, PowerShell.
 
-No **PowerShell** (dentro da pasta do repositório):
+## Instalação
 
 ```powershell
-# 1. Baixa llama.cpp + modelo + mmproj (~24 GB, UD-IQ2_XXS) em %USERPROFILE%\Qwen4\tools e gera os caminhos do usuário
 powershell -ExecutionPolicy Bypass -File .\scripts\instalar-qwen4.ps1
+```
 
-# 2. Inicia o servidor (mantenha aberto)
+Baixa o RustingStrata, o modelo e o `mmproj` (visão) para `tools\`, e reescreve o `scripts\iniciar-qwen4.ps1` com os caminhos locais. Rode este script uma vez em cada máquina nova.
+
+## Rodar o servidor
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\iniciar-qwen4.ps1
+```
 
-# 3. Em outro PowerShell, roda o benchmark e gera o benchmark-qwen4.md
+Deixe a janela aberta. A API OpenAI-compatível fica em `http://127.0.0.1:8081` (o próprio servidor também tem uma web UI nesse endereço, com suporte a anexar imagens).
+
+## Benchmark
+
+Requer o servidor já rodando:
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\benchmark-qwen4.ps1
 ```
 
-> Rode `scripts\instalar-qwen4.ps1` primeiro em qualquer máquina nova, pois ele reescreve o `scripts\iniciar-qwen4.ps1` com os caminhos locais e já deixa a visão habilitada.
+Gera `benchmark-qwen4.md` com TTFT, prefill e decode. Opções: `-Runs 5`, `-LongReps 800`, `-OutputFile .\meu-benchmark.md`.
+
+## Tray (app de bandeja, Rust)
+
+O tray sobe o servidor com 2 cliques, mostra status na bandeja e serve um monitor do sistema em `http://127.0.0.1:8082`.
+
+**Compilar** (requer Rust/rustup; pode ser feito a partir do WSL/Ubuntu via `cargo-xwin`):
+
+```bash
+cargo install cargo-xwin   # uma vez
+cd tray
+./build-windows.sh         # gera qwen4-tray.exe na raiz do repo
+```
+
+**Rodar:** dê 2 cliques em `qwen4-tray.exe` (config em `qwen4-tray.toml`, ao lado do `.exe`). Para iniciar com o Windows: `Win+R` → `shell:startup` → atalho para o `.exe`.
+
+Detalhes (build, dev do frontend, config): [`tray/README.md`](tray/README.md).
 
 ## Estrutura
 
-- `scripts\` — scripts PowerShell/Python (instalação, inicialização, benchmark, ferramentas de debug)
-- `tools\` — artefatos grandes e binários (não versionados): `llama\`, `rustingstrata\`, `Qwen4-35B-A3B-GGUF\`, `loras\`
-- `tray\` — código-fonte do app de bandeja (Rust; monitor servido via HTTP em `http://127.0.0.1:8082`) + referências de design
+- `scripts\` — instalação, inicialização, benchmark e ferramentas auxiliares
+- `tools\` — binários e modelo (não versionados)
+- `tray\` — código-fonte do app de bandeja (Rust)
 
-## Reconhecimento de imagens
+## Calibrar para o seu PC
 
-Com `$UsarVisao = $true`, o servidor carrega o `mmproj-BF16.gguf` e aceita imagens pela mesma API OpenAI em `http://127.0.0.1:8081/v1`:
+Os scripts têm opções no topo (`$Quant`, `$UsarVisao`, `$ModoRapido`, `$UsarMTP`, contexto, threads, batch). Para ajustar automaticamente à sua máquina, peça à sua IA:
 
-```json
-{
-  "model": "qwen4-35b",
-  "messages": [{
-    "role": "user",
-    "content": [
-      { "type": "text", "text": "Descreva esta imagem." },
-      { "type": "image_url", "image_url": { "url": "data:image/png;base64,..." } }
-    ]
-  }]
-}
-```
-
-`image_url` aceita URL `http(s)` ou data URL base64. A página web do próprio servidor (`http://127.0.0.1:8081/`) também permite anexar imagens, e o Pi no WSL já configura o modelo com `input: ['text', 'image']`.
-
-## Como calibrar para o seu PC (com sua IA)
-
-Se quiser que sua IA (Claude Code, Codex, Cursor, etc.) ajuste tudo para a sua máquina, mande este prompt para ela:
-
-> *"Verifique minha CPU, RAM e VRAM disponível. Leia `scripts\instalar-qwen4.ps1`, `scripts\iniciar-qwen4.ps1` e `scripts\benchmark-qwen4.ps1`, ajuste os parâmetros para maximizar tok/s mantendo de 0,5 a 1 GB de folga na VRAM, e rode o benchmark antes e depois para comparar TTFT, prefill e decode."*
-
-### Referência rápida de parâmetros
-
-- **`scripts\instalar-qwen4.ps1`**:
-  - `$Quant`: `UD-IQ2_XXS` (padrão, mais folga de RAM), `UD-IQ2_XS` (um pouco mais de qualidade), `UD-IQ3_XXS` (apertado em 16 GB).
-  - `$BaixarVisao`: `$true` (padrão) baixa o `mmproj-BF16.gguf` (+~0,9 GB) para análise de imagens.
-- **`scripts\iniciar-qwen4.ps1`**:
-  - `$UsarVisao`: `$true` (padrão) carrega o mmproj e habilita o reconhecimento de imagens do próprio Qwen4. Use `$false` para economizar ~0,9 GB de VRAM/RAM quando for só código.
-  - `$ModoRapido`: `$true` (respostas diretas) | `$false` (raciocínio/código).
-  - `$UsarMTP`: decodificação especulativa (testar ligado/desligado).
-  - `$UsarMoECache` / `$MoECacheMiB`: cache MoE na VRAM (reduza de `2560` para `2048` ou `1536` se travar/estourar VRAM).
-  - `-c`: contexto (`65536` padrão; `32768`/`16384` opcionais) — reduzir ajuda na folga de RAM.
-  - `-t` / `-tb`: threads da CPU (testar próximo aos núcleos físicos).
-  - `-b` / `-ub`: batch size (reduzir se o prefill ficar instável).
-- **`scripts\benchmark-qwen4.ps1`**:
-  - Flags opcionais: `-Runs 5 -LongReps 800 -OutputFile .\meu-benchmark.md`.
-
-## Pi no Ubuntu WSL + Atualizacoes aplicadas
-
-- O `scripts\iniciar-qwen4.ps1` nao invoca mais o `wsl.exe` (evita travamentos ao iniciar via terminal ou `qwen4-tray.toml`).
-- Para o `pi` no Ubuntu WSL sempre achar o IP atual do Windows automaticamente, adicione ao `~/.bashrc`:
-
-      alias pi='[ -f ~/.pi/agent/sync-url.mjs ] && node ~/.pi/agent/sync-url.mjs 8081 >/dev/null; command pi'
-
-- MTP configurado com `--mtp 2` (`--spec-draft-n-max 2` no `llama.cpp`) para aproveitar a atualizacao oficial do MTP da Qwen4/Unsloth (+15-20% de decode).
-- LoRA do Pi atualizada para a **v3** (`Qwen4-35B-A3B-Pi-Agent-v3-LoRA-F16.gguf`). Em 8 GB VRAM, use `$Motor = "llama"` caso ative `$UsarLoRAPi = $true`.
+> *"Verifique minha CPU, RAM e VRAM disponível. Leia `scripts\instalar-qwen4.ps1`, `scripts\iniciar-qwen4.ps1` e `scripts\benchmark-qwen4.ps1`, ajuste os parâmetros para maximizar tok/s mantendo de 0,5 a 1 GB de folga na VRAM, e rode o benchmark antes e depois para comparar."*

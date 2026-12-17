@@ -8,7 +8,7 @@ Thumbs.db
 .DS_Store
 benchmark*.md
 # Artefatos de runtime/testes (nao versionar)
-qwen4-tray*.log
+*.log
 *-dbg.exe
 *-new.exe
 *-old.exe
